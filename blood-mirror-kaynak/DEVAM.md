@@ -46,7 +46,16 @@ Kaynak `blood-mirror-kaynak/`, derlenmiş oyun `blood-mirror/` (`npx vite build 
 
 Denemek için `?test` ( `window.BM` açılır), `?elle` (kare elle ilerler), `?k=dusuk|orta|yuksek|ultra`, `?ag=localhost:9000` (yerel eşleştirme sunucusu).
 Denendi: beş gece ve günün gecesi test oyuncusuyla baştan sona, klavye, fare, dokunmatik, üç tarayıcıyla online (kopma dahil).
-Denenmedi: gerçek ekran kartında hız, gerçek PeerJS sunucusu, gerçek telefon. TURN yok: bazı ağlarda online bağlanamaz.
+Denenmedi: gerçek ekran kartında hız, gerçek telefon.
+
+### Büyük güncelleme (26 Aralık 2026)
+- Canavar: `blender/canavar.py` modeli üretir (`public/a/canavar.bin`), `src/canavar.js` canlandırır. Yakından kovalarken, aynada donunca ve finalde çıplak gözle de görünür.
+- Mikrofon: `SES.mikAc/mikOku`. Yalnız ses yüksekliği ölçülür, sunucuya 0..1 arası sayı gider. Kural `oyun.js` içinde `o.kon`.
+- Görevler: anahtar, akü, bidon (`ESYA`), dört radyo (`RADYO`), liste `gorev()` içinde. Eşyalar tamamlanmadan son kırık takılmaz.
+- Dışarısı: `src/dis.js`. z > 7.9 bahçedir, evle arası `gec()` ile kararıp açılır. Canavar oraya `yol` sarmalayıcısıyla gelir. Kaçış sahnesi `kacisCiz()`, x=300'de kurulu.
+- Pencere camları `D.cam`: aynalarla aynı yansıma sistemi, önceliği düşük, canavarı dondurmaz.
+- Online artık `/online.js` üzerinden (`src/ag.js` ara katman, üst sınır 4 kişi).
+- Denendi: beş gece test oyuncusuyla, üç tarayıcıyla online kaçış ve kopma, sahte mikrofon. Denenmedi: gerçek mikrofon, gerçek telefon, gerçek ekran kartında hız.
 
 ### Kurallar
 - Katmanlar: 0 herkes görür, 1 yalnız aynalar görür (Suret, kan yazıları, kendi bedenin). Kendi bedenin gölge düşürmesin, feneri keser.

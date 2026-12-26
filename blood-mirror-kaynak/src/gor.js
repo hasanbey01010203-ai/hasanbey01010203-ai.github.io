@@ -2,7 +2,7 @@
 import { T, U } from './mal.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
-export const KAL = { dusuk: { ad: 'Düşük', pr: .8, ayna: .45, n: 1, golge: 512, msaa: 0, ao: 0 }, orta: { ad: 'Orta', pr: 1.1, ayna: .6, n: 1, golge: 1024, msaa: 2, ao: 0 }, yuksek: { ad: 'Yüksek', pr: 1.5, ayna: .85, n: 2, golge: 1536, msaa: 4, ao: 1 }, ultra: { ad: 'Ultra', pr: 2, ayna: 1, n: 2, golge: 2048, msaa: 4, ao: 1 } };
+export const KAL = { dusuk: { ad: 'Düşük', pr: .8, ayna: .6, el: .8, n: 1, golge: 512, msaa: 0, ao: 0 }, orta: { ad: 'Orta', pr: 1.1, ayna: .85, el: 1.1, n: 1, golge: 1024, msaa: 2, ao: 0 }, yuksek: { ad: 'Yüksek', pr: 1.5, ayna: 1, el: 1.5, n: 2, golge: 1536, msaa: 4, ao: 1 }, ultra: { ad: 'Ultra', pr: 2, ayna: 1.25, el: 2, n: 3, golge: 2048, msaa: 4, ao: 1 } };
 const VS = 'varying vec2 v; void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}';
 const sm = (u, f) => new T.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: f, depthTest: false, depthWrite: false, toneMapped: false });
 export class Gor {
@@ -26,17 +26,17 @@ export class Gor {
     const w = innerWidth, h = innerHeight, k = this.k, r = this.r, d = devicePixelRatio || 1; r.setPixelRatio(Math.min(k.pr < 1 ? k.pr * Math.min(d, 1.5) : Math.min(d, k.pr) * (d < 1.2 && k.pr >= 1.5 ? 1.15 : 1)) * this.olc); r.setSize(w, h, false); this.c.aspect = w / h; this.c.updateProjectionMatrix(); const s = r.getDrawingBufferSize(new T.Vector2()), W = Math.max(8, s.x), H = Math.max(8, s.y);
     for (const n of ['m', 'a1', 'a2', 'c1']) { this[n]?.depthTexture?.dispose(); this[n]?.dispose(); } const o = { type: T.HalfFloatType };
     this.m = new T.WebGLRenderTarget(W, H, { ...o, samples: k.msaa, depthTexture: new T.DepthTexture(W, H, T.UnsignedIntType) }); this.c1 = new T.WebGLRenderTarget(W, H, { ...o, depthBuffer: false }); this.a1 = new T.WebGLRenderTarget(W >> 1, H >> 1, { ...o, depthBuffer: false }); this.a2 = this.a1.clone(); this.bloom.setSize(W, H); this.W = W; this.H = H;
-    this.arts?.forEach(x => x.dispose()); this.arts = [0, 1].map(() => new T.WebGLRenderTarget(Math.max(8, W * k.ayna | 0), Math.max(8, H * k.ayna | 0), { ...o, samples: k.msaa ? 2 : 0 })); this.elrt?.dispose(); this.elrt = new T.WebGLRenderTarget(512 * Math.max(.7, k.ayna) | 0, 640 * Math.max(.7, k.ayna) | 0, { ...o, samples: k.msaa ? 2 : 0 });
+    this.arts?.forEach(x => x.dispose()); this.arts = Array.from({ length: k.n }, () => new T.WebGLRenderTarget(Math.max(8, W * k.ayna | 0), Math.max(8, H * k.ayna | 0), { ...o, samples: k.msaa })); this.elrt?.dispose(); this.elrt = new T.WebGLRenderTarget(512 * k.el | 0, 640 * k.el | 0, { ...o, samples: k.msaa });
   }
   gec(m, t) { this.q.material = m; this.r.setRenderTarget(t); this.q.render(this.r); }
   // ayna: düzlemsel yansıma
   aynaKur(A) { this.ay = A; this.ac = new T.PerspectiveCamera(); this.ac.layers.enable(1); this.ac.matrixAutoUpdate = false; this.ec = new T.PerspectiveCamera(62, .8, .05, 40); this.ec.layers.enable(1); }
   aynalar(dt, el) {
     const c = this.c, P = c.getWorldPosition(new T.Vector3()), D = c.getWorldDirection(new T.Vector3()), F = (this.fr ||= new T.Frustum()).setFromProjectionMatrix(this.pm ||= new T.Matrix4()); this.pm.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); F.setFromProjectionMatrix(this.pm);
-    const L = []; for (const a of this.ay) { const v = P.clone().sub(a.p), d = v.dot(a.n), uz = v.length(); a.akt = null; if (d < .02 || uz > (a.b ? 14 : 8.5) || !F.intersectsSphere(a.kur) || (a.gorunmez && a.gorunmez(P))) continue; L.push([uz - (a.b ? 3 : 0) - (a === this.sonA ? .5 : 0), a]); } L.sort((x, y) => x[0] - y[0]); this.sonA = L[0]?.[1];
+    const L = []; for (const a of this.ay) { const v = P.clone().sub(a.p), d = v.dot(a.n), uz = v.length(); a.akt = null; if (d < .02 || uz > (a.b ? 14 : a.cam ? 6.5 : 8.5) || !F.intersectsSphere(a.kur) || (a.gorunmez && a.gorunmez(P))) continue; L.push([uz - (a.b ? 3 : 0) + (a.cam ? 3.5 : 0) - (a === this.sonA ? .5 : 0), a]); } L.sort((x, y) => x[0] - y[0]); this.sonA = L[0]?.[1];
     this.gol(); L.slice(0, this.k.n).forEach(([, a], i) => this.birAyna(a, this.arts[i], P));
     for (const a of this.ay) { const u = a.m.material.uniforms; u.akt.value += ((a.akt ? 1 : 0) - u.akt.value) * Math.min(1, dt * 9); if (a.akt) u.t.value = a.akt.texture; }
-    if (el) { const e = this.ec; e.position.copy(P); e.quaternion.copy(c.quaternion).multiply(this.yq ||= new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI)); e.position.addScaledVector(D, .12); e.updateMatrixWorld(); if (this.kendi) this.kendi.visible = false; this.r.setRenderTarget(this.elrt); this.r.render(this.s, e); if (this.kendi) this.kendi.visible = true; }
+    if (el) { const e = this.ec; if (el.p) { e.position.copy(el.p); e.quaternion.copy(el.q); } else { e.position.copy(P); e.quaternion.copy(c.quaternion).multiply(this.yq ||= new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI)); e.position.addScaledVector(D, .12); } e.updateMatrixWorld(); if (this.kendi) this.kendi.visible = false; this.r.setRenderTarget(this.elrt); this.r.render(this.s, e); if (this.kendi) this.kendi.visible = true; }
     this.r.setRenderTarget(null);
   }
   gol() { this.r.shadowMap.needsUpdate = true; }

@@ -21,6 +21,9 @@ Mektubu yazan Ela dışarıda yaşlanmış, kardeşini kurtarmaya çalışmaktad
 - **Aynayı kır:** Suret yok olur. Deniz içeride kalır ama Ela artık güvendedir. Son görüntü: aynanın öbür yanında ağlayan bir kadın.
 - **Aynadan geç:** Deniz yirmi yıl sonra dışarı çıkar, Ela'ya sarılır. Arkalarındaki aynada ise Suret yoktur. Çünkü o da çıkmıştır.
 
+## Kaçış
+Ayna tamamlanınca ön kapı açılır. Deniz arabaya binip kaçar; Suret önce yolda, sonra arka koltukta görünür. Sonunda tabela KARACA KONAĞI yazar ve ters yazılıdır: Deniz evden çıkmış ama aynadan çıkamamıştır.
+
 ## Oynanış
 1. Evde saklı 6 ayna kırığını bul. Yerleri her oyunda değişir.
 2. Biri kasada. Şifrenin rakamları duvarlarda kanla yazılı ama yalnızca aynadan görünür.

@@ -1,20 +1,23 @@
-// Online: tarayıcıdan tarayıcıya (PeerJS). Odayı kuran bilgisayar oyunu yönetir.
-import { Peer } from 'peerjs';
-const ON = 'bloodmirror-v1-', H = 'ABCDEFGHJKMNPRSTUVYZ23456789';
-const ayar = () => { const q = new URLSearchParams(location.search).get('ag'); if (q) { const [host, port] = q.split(':'); return { host, port: +port, path: '/', secure: false, config: { iceServers: [] } }; } return { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] } }; };
-const HATA = { 'peer-unavailable': 'Bu kodla açık oda yok. Kodu kontrol et.', network: 'Sunucuya ulaşılamadı. İnternetini kontrol et.', 'server-error': 'Eşleştirme sunucusu yanıt vermiyor. Biraz sonra dene.', 'browser-incompatible': 'Tarayıcın online oyunu desteklemiyor.', webrtc: 'Bağlantı kurulamadı.' };
+// Online: sitedeki ortak oda sistemi (/online.js) üzerinden. Odayı kuran cihaz oyunu yönetir; bağ koparsa kendiliğinden geri gelir.
+const H = 'ABCDEFGHJKMNPRSTUVYZ23456789', bekle = n => new Promise(r => setTimeout(r, n));
 export class Ag {
-  constructor(olay) { this.o = olay; this.b = new Map(); this.host = false; this.zam = setInterval(() => this.yokla(), 2000); this.ph = () => this.kapat(); addEventListener('pagehide', this.ph); }
-  // iki saniyede bir yokla; on iki saniye ses çıkmayan gitmiş sayılır
-  yokla() { const n = performance.now(); if (this.yn && n - this.yn > 6000) { this.b.forEach(c => { c.son = n; }); if (this.h) this.h.son = n; } this.yn = n; if (this.host) for (const [i, c] of [...this.b]) { if (n - (c.son ||= n) > 12000) { this.b.delete(i); try { c.close(); } catch {} this.o('cikis', i); } else if (c.open) c.send({ t: 'n' }); } else if (this.h && this.id) { if (n - (this.h.son ||= n) > 12000) { this.kapat(); this.o('koptu'); } else this.yolla({ t: 'n' }); } }
-  kod() { return [...crypto.getRandomValues(new Uint8Array(5))].map(x => H[x % H.length]).join(''); }
-  kur(ad) { return new Promise((ok, no) => { let n = 0; const dene = () => { const k = this.kod(), p = this.p = new Peer(ON + k, ayar()); let a = 0; p.on('open', () => { a = 1; this.host = true; this.oda = k; this.id = 0; ok(k); }); p.on('error', e => { if (e.type === 'unavailable-id' && n++ < 4) { p.destroy(); dene(); } else if (!a) no(new Error(HATA[e.type] || 'Oda kurulamadı (' + e.type + ').')); }); p.on('disconnected', () => { if (!this.bitti) try { p.reconnect(); } catch {} }); p.on('connection', c => this.gelen(c)); }; dene(); }); }
-  gelen(c) {
-    c.on('data', m => { c.son = performance.now(); if (!m || typeof m !== 'object' || m.t === 'n') return; if (m.t === 'katil') { if (c.oid) return; if (this.b.size >= 3 || this.kilit) { c.send({ t: 'dolu', n: this.kilit ? 'Oyun başlamış.' : 'Oda dolu.' }); setTimeout(() => c.close(), 400); return; } let i = 1; while ([...this.b.values()].some(q => q.oid === i)) i++; c.oid = i; c.ad = String(m.ad || 'Misafir').slice(0, 14); this.b.set(i, c); c.send({ t: 'hos', id: i }); this.o('giris', i, c.ad); return; } if (c.oid) this.o('veri', c.oid, m); });
-    const k = () => { if (c.oid && this.b.get(c.oid) === c) { this.b.delete(c.oid); this.o('cikis', c.oid); } }; c.on('close', k); c.on('error', k); c.on('iceStateChanged', s => { if (s === 'failed' || s === 'closed') k(); });
+  constructor(olay) { this.o = olay; this.K = new Map(); this.bitti = 0; addEventListener('pagehide', () => { if (!this.bitti) this.r?.send({ t: 'gitti' }); }); }
+  async gir(k) { if (!window.KryzeOnline) throw new Error('Online açılamadı. Sayfayı yenile.'); this.oda = k; const r = await window.KryzeOnline.Oda.gir('blood-mirror-' + k, 4); if (this.bitti) { r.leave(); throw new Error('Vazgeçildi.'); } this.r = r; return r; }
+  async kur(ad) {
+    const r = await this.gir([...crypto.getRandomValues(new Uint8Array(5))].map(x => H[x % H.length]).join('')); this.yon = 1; await r.presence({ ad, yon: 1 });
+    r.onMsg((f, m) => { if (!m || typeof m !== 'object') return; let q = this.K.get(f);
+      if (m.t === 'katil') { if (!q) { if (this.kilit || this.K.size >= 3) return r.send({ t: 'dolu', kime: f, n: this.kilit ? 'Oyun başlamış.' : 'Oda dolu.' }); let i = 1; while ([...this.K.values()].some(x => x.i === i)) i++; this.K.set(f, (q = { i, yok: 0 })); r.send({ t: 'hos', kime: f, id: i }); this.o('giris', i, String(m.ad || 'Misafir').slice(0, 14)); } else r.send({ t: 'hos', kime: f, id: q.i }); return; }
+      if (q && m.t === 'gitti') { this.K.delete(f); return this.o('cikis', q.i); } if (q) this.o('veri', q.i, m); });
+    // bağı kopan on beş saniye beklenir, dönmezse çıkmış sayılır
+    this.z = setInterval(() => { const L = new Set(r.peers().map(p => p.id)); for (const [f, q] of [...this.K]) { q.yok = L.has(f) ? 0 : q.yok + 1; if (q.yok > 10) { this.K.delete(f); this.o('cikis', q.i); } } }, 1000); r.onPeers(() => 0, () => this.kop()); return this.oda;
   }
-  katil(k, ad) { return new Promise((ok, no) => { const p = this.p = new Peer(ayar()); let a = 0; const z = setTimeout(() => { if (!a) { no(new Error('Odaya bağlanılamadı. İki taraftan birinin ağı buna izin vermiyor olabilir.')); this.kapat(); } }, 15000); p.on('error', e => { if (!a) { clearTimeout(z); no(new Error(HATA[e.type] || 'Bağlanılamadı (' + e.type + ').')); } }); p.on('open', () => { const c = this.h = p.connect(ON + k.toUpperCase().trim(), { reliable: true, serialization: 'json' }); c.on('open', () => c.send({ t: 'katil', ad })); c.on('data', m => { c.son = performance.now(); if (m.t === 'n') return; if (m.t === 'hos') { a = 1; clearTimeout(z); this.id = m.id; this.oda = k.toUpperCase().trim(); ok(m.id); } else if (m.t === 'dolu') { clearTimeout(z); no(new Error(m.n)); } else this.o('veri', 0, m); }); const f = () => { if (a && !this.bitti) this.o('koptu'); }; c.on('close', f); c.on('iceStateChanged', s => { if (s === 'failed') f(); }); }); }); }
-  yay(m, haric) { for (const [i, c] of this.b) if (i !== haric && c.open) c.send(m); }
-  yolla(m) { this.h?.open && this.h.send(m); }
-  kapat() { this.bitti = 1; clearInterval(this.zam); removeEventListener('pagehide', this.ph); try { this.p?.destroy(); } catch {} this.b.clear(); }
+  async katil(k, ad) {
+    const r = await this.gir(k.toUpperCase().trim()); await r.presence({ ad }); const yon = () => r.peers().find(p => p.presence?.yon)?.id; for (let i = 0; i < 12 && !yon(); i++) await bekle(250); this.ev = yon(); if (!this.ev) { this.kapat(); throw new Error('Bu kodla açık oda yok. Kodu kontrol et; arkadaşının oyunu da ekranda açık olsun.'); }
+    return new Promise((ok, no) => { let a = 0, n = 0; const son = e => { a = 1; clearInterval(s); this.kapat(); no(e); }, s = setInterval(() => { if (n++ > 9) son(new Error('Oda yanıt vermedi. İkiniz de oyunu açık tutup yeniden deneyin.')); else r.send({ t: 'katil', ad }); }, 900); r.send({ t: 'katil', ad });
+      r.onMsg((f, m) => { if (f !== this.ev || !m || typeof m !== 'object') return; if (m.kime && m.kime !== r.ben) return; if (m.t === 'gitti') return this.kop(); if (m.t === 'dolu') return a ? 0 : son(new Error(m.n)); if (m.t === 'hos') { if (!a) { a = 1; clearInterval(s); this.id = m.id; let yok = 0; this.z = setInterval(() => { yok = r.peers().some(p => p.id === this.ev) ? 0 : yok + 1; if (yok > 12) this.kop(); }, 1000); r.onPeers(() => 0, () => this.kop()); ok(m.id); } return; } if (a) this.o('veri', 0, m); }); });
+  }
+  kop() { if (this.bitti) return; this.kapat(); this.o('koptu'); }
+  yay(m) { this.r?.send(m); }
+  yolla(m) { this.r?.send(m); }
+  kapat() { if (this.bitti) return; this.bitti = 1; clearInterval(this.z); this.r?.send({ t: 'gitti' }); setTimeout(() => this.r?.leave(), 250); }
 }
