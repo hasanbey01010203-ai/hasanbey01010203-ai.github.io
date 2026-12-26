@@ -14,7 +14,10 @@ import {store as abyssal} from '../abyssal/goods.js?v=2';
 // Yalnız TL puanla alınan özel ürünler. d: 0 oyunda dengi var, 1 yalnız görünüş, 2 oyundaki her şeyden güçlü. g: kart renkleri, ik: kart resmi
 const var_ = (k, id) => !!k.tlz?.[id], tlz = (id, ad, tl, d, ac, g, ik, ek) => k => ({ id, ad, tl, d, ac, g, ik, ozel: 1, yok: var_(k, id), al: q => { (q.tlz ||= {})[id] = 1; ek?.(q); } });
 const PET = [['b_seker', 'Şeker Arı', 10, 0, 'Destansı bir yumurta arısı kadar güçlü.', ['#ffb3dc', '#d94f9a']], ['b_neon', 'Neon Arı', 40, 0, 'En güçlü normal arına hep denk kalır.', ['#5ff5ff', '#1670d8']], ['b_altin', 'Altın Kraliçe', 120, 2, 'En güçlü arından her zaman %40 güçlü. Tacı var.', ['#ffe58a', '#c98508']], ['b_kryze', 'Kryze Ejderi', 250, 2, 'Oyunun en iyi peti: en güçlü arının 2 katı.', ['#d59bff', '#5a1fb8']]];
-const petVar = (k, id) => k.bees.some(b => b.id === id), petAl = (k, id) => { if (petVar(k, id)) return; const n = k.bees.filter(b => b.a), b = { id, lv: 1, xp: 0, st: 0, a: 1 }; if (n.length >= say(k.slots, 3)) (n.find(x => !PET.some(p => p[0] === x.id)) || b).a = 0; k.bees.push(b); };
+const petVar = (k, id) => k.bees.some(b => b.id === id), petSay = (k, id) => k.bees.filter(b => b.id === id).length, petAl = (k, id, kac = 1) => { for (; kac > 0; kac--) petTek(k, id); }, petTek = (k, id) => { const n = k.bees.filter(b => b.a), b = { id, lv: 1, xp: 0, st: 0, a: 1 }; if (n.length >= say(k.slots, 3)) (n.find(x => !PET.some(p => p[0] === x.id)) || b).a = 0; k.bees.push(b); };
+const KOVAN = 150; // honey: progress.js hatch() ile aynı depo sınırı
+/** Adetli ürünlerde (cok) geçerli adet ve toplam fiyat */
+export const adetli = (u, n) => (u.cok ? Math.max(1, Math.min(u.cok, Math.floor(+n) || 1)) : 1), fiyat = (u, n) => (n > 1 ? u.fiyat?.(n) ?? u.tl * n : u.tl);
 const KGIY = ['ust_deri_mont_deri_kryze', 'goz_gozluk2_metal_kryze', 'boyun_zincir_metal_kryze'], arabaAl = id => k => { (k.arb ||= []).push({ id, mod: id === 'kserce' ? { motor: 2, neon: '#36f2ff', jant: 'c', egzoz: 2, spoiler: 1 } : { motor: 1, neon: '#a04bff', jant: 'c', egzoz: 2, cam: 1 }, kir: 0, yakit: 1, hasar: 0, yeni: 1 }); };
 export const MAGAZA = {
   abyssal,
@@ -25,10 +28,10 @@ export const MAGAZA = {
       const adim = L.length ? Math.min(...L) * 2 : 2e18 * 1.2 ** say(k.altin); return { n: yuvarla(Math.max(100, say(k.gelir) * 20, adim / 7)), neden: `${l}. seviye, ${a} bölge açık, sıradaki alet ya da çanta ${yaz(adim / 2)} bal` };
     },
     ver(k, n) { k.honey = say(k.honey) + n; },
-    liste: k => [{ id: 'paket', ad: 'Kryze Pet Paketi', tl: Math.round(PET.filter(p => !petVar(k, p[0])).reduce((t, p) => t + p[2], 0) * .8), d: 2, ac: 'Sende olmayan bütün özel petler, %20 indirimli. Dördü bir arada polen +%25.', g: ['#ffd75e', '#e0407f'], ik: 'paket', ozel: 1, yok: PET.every(p => petVar(k, p[0])), al: q => [...PET].reverse().forEach(p => petAl(q, p[0])) },
+    liste: k => [{ id: 'paket', ad: 'Kryze Pet Paketi', tl: Math.round(PET.filter(p => !petVar(k, p[0])).reduce((t, p) => t + p[2], 0) * .8), d: 2, ac: 'Sende olmayan bütün özel petler, %20 indirimli. Dördü bir arada polen +%25.', g: ['#ffd75e', '#e0407f'], ik: 'paket', ozel: 1, yok: PET.every(p => petVar(k, p[0])), al: q => [...PET].reverse().forEach(p => petVar(q, p[0]) || petAl(q, p[0])) },
       tlz('canta', 'Sınırsız Çanta', 380, 2, 'Hiç dolmaz. Kovana dönmeden istediğin kadar polen topla.', ['#c98bff', '#ff9a2a'], 'canta')(k),
-      ...PET.map(([id, ad, tl, d, ac, g]) => ({ id, ad, tl, d, ac, g, ik: 'pet', ozel: 1, yok: petVar(k, id), al: q => petAl(q, id) })),
-      { id: 'jole', ad: '1 Kraliyet Jölesi', tl: 5, g: ['#ff9ad0', '#b8357e'], ik: 'jole', al: k => { k.jelly = say(k.jelly) + 1; } }, { id: 'jole10', ad: '10 Kraliyet Jölesi', tl: 40, g: ['#ff9ad0', '#b8357e'], ik: 'jole', al: k => { k.jelly = say(k.jelly) + 10; } }, { id: 'kur', ad: '50 arı kurabiyesi', tl: 5, g: ['#f2c98a', '#a0622a'], ik: 'kur', al: k => { k.treats = say(k.treats) + 50; } }],
+      ...PET.map(([id, ad, tl, d, ac, g]) => ({ id, ad, tl, d, ac, g, ik: 'pet', ozel: 1, sende: petSay(k, id), cok: Math.min(99, KOVAN - k.bees.length), yok: k.bees.length >= KOVAN, yokAd: 'Kovan deposu dolu', al: (q, n) => petAl(q, id, n) })),
+      { id: 'jole', ad: 'Kraliyet Jölesi', tl: 5, cok: 999, sende: say(k.jelly), ac: 'Tanesi 5 TL, her 10 tanesi 40 TL.', fiyat: n => Math.floor(n / 10) * 40 + Math.min(40, n % 10 * 5), g: ['#ff9ad0', '#b8357e'], ik: 'jole', al: (k, n = 1) => { k.jelly = say(k.jelly) + n; } }, { id: 'kur', ad: '50 arı kurabiyesi', tl: 5, cok: 99, g: ['#f2c98a', '#a0622a'], ik: 'kur', al: (k, n = 1) => { k.treats = say(k.treats) + 50 * n; } }],
   },
   hirt: {
     ad: 'lira', anahtar: () => 'hirt-kayit-' + (ls.getItem('hirt-son') ?? 0), gecer: k => k.st && typeof k.para === 'number',
@@ -75,9 +78,9 @@ export async function al(istek) {
   }
   return satinAl(istek);
 }
-async function satinAl({ F, db, uid, oyun, tl, urun }) {
+async function satinAl({ F, db, uid, oyun, tl, urun, adet }) {
   const B = await import('./bulut.js'); const c = await B.indir(oyun); if (c) throw { tr: 'Hesabındaki kayıt ile bu cihazdaki farklı. Önce oyuna bir kez gir, hangisiyle devam edeceğini seç.' };
-  const d = durum(oyun); if (!d?.k) throw { tr: 'Önce oyuna bir kez gir.' }; const u = urun && d.liste.find(q => q.id === urun); if (urun && (!u || u.yok)) throw { tr: 'Bunu artık alamazsın.' }; if (u) tl = u.tl; if (!Number.isInteger(tl) || tl < 1) throw { tr: 'Tam sayı yaz.' };
+  const d = durum(oyun); if (!d?.k) throw { tr: 'Önce oyuna bir kez gir.' }; const u = urun && d.liste.find(q => q.id === urun); if (urun && (!u || u.yok)) throw { tr: 'Bunu artık alamazsın.' }; const kac = u ? adetli(u, adet) : 1; if (u) tl = fiyat(u, kac); if (!Number.isInteger(tl) || tl < 1) throw { tr: 'Tam sayı yaz.' };
   if (oyun === 'abyssal') {
     // Depolama engelliyse veya doluysa puan düşmeden dur.
     const probe = 'kryze-satis-kontrol:' + oyun;
@@ -87,15 +90,15 @@ async function satinAl({ F, db, uid, oyun, tl, urun }) {
   await ode(F, db, uid, tl);
   // Sunucunun yanıtını beklerken başka sekmede kaydedilen ilerlemeyi koru.
   if (oyun === 'abyssal') { const son = oku(d.M.anahtar()); if (son && d.M.gecer(son)) d.k = son; }
-  let n = 0; if (u) u.al(d.k); else { n = d.oran.n * tl; d.M.ver(d.k, n); }
+  let n = 0; if (u) u.al(d.k, kac); else { n = d.oran.n * tl; d.M.ver(d.k, n); }
   try { ls.setItem(d.M.anahtar(), JSON.stringify(d.k)); } catch (e) { console.warn(e); throw { tr: 'Tarayıcı kaydetmeye izin vermedi. Yönetime yaz, puanın geri verilsin.' }; }
-  await B.yukle(oyun).catch(e => console.warn('kayıt sonra yüklenecek', e)); return u ? u.ad : `${yaz(n)} ${d.M.ad}`;
+  await B.yukle(oyun).catch(e => console.warn('kayıt sonra yüklenecek', e)); return u ? (kac > 1 ? `${kac} × ${u.ad}` : u.ad) : `${yaz(n)} ${d.M.ad}`;
 }
 async function ode(F, db, uid, tl) { const r = F.doc(db, 'kullanici', uid); await F.runTransaction(db, async t => { const v = (await t.get(r)).data()?.tl || 0; if (v < tl) throw { tr: `Puanın yetmiyor. Sende ${v} TL puan var.` }; t.update(r, { tl: v - tl }); }); }
 /** Oyun açıkken satın alma: canlı kayda eklenir. canli: { kayit(), bitti(urunId) } */
 export const canliDurum = (oyun, k) => { const M = MAGAZA[oyun]; return { M, k, oran: M.oran?.(k), liste: M.liste?.(k) || [] }; };
-async function canliAl({ F, db, uid, oyun, tl, urun, canli }) {
-  const M = MAGAZA[oyun], bul = () => M.liste?.(canli.kayit()).find(q => q.id === urun), u = urun && bul(); if (urun && (!u || u.yok)) throw { tr: 'Bu zaten sende.' }; if (u) tl = u.tl; if (!Number.isInteger(tl) || tl < 1) throw { tr: 'Tam sayı yaz.' };
+async function canliAl({ F, db, uid, oyun, tl, urun, adet, canli }) {
+  const M = MAGAZA[oyun], bul = () => M.liste?.(canli.kayit()).find(q => q.id === urun), u = urun && bul(); if (urun && (!u || u.yok)) throw { tr: u?.yokAd ? 'Kovan deposunda yer kalmadı.' : 'Bu zaten sende.' }; const kac = u ? adetli(u, adet) : 1; if (u) tl = fiyat(u, kac); if (!Number.isInteger(tl) || tl < 1) throw { tr: 'Tam sayı yaz.' };
   if (oyun === 'abyssal') {
     const live = canli.kayit(), meta = oku('kryze-ks:abyssal');
     if (!uid || (meta?.u && meta.u !== uid) || (ls.getItem('kryze-uid') && ls.getItem('kryze-uid') !== uid))
@@ -107,6 +110,6 @@ async function canliAl({ F, db, uid, oyun, tl, urun, canli }) {
     catch { throw { tr: 'Cihazda kayıt alanı yok. Puan harcanmadı.' }; }
   }
   const n = u ? 0 : M.oran(canli.kayit()).n * tl; await ode(F, db, uid, tl);
-  if (u) u.al(canli.kayit()); else M.ver(canli.kayit(), n); canli.bitti(urun || 'para');
-  const B = await import('./bulut.js'); B.yenile(); B.yukle(oyun).catch(e => console.warn('kayıt sonra yüklenecek', e)); return u ? u.ad : `${yaz(n)} ${M.ad}`;
+  if (u) u.al(canli.kayit(), kac); else M.ver(canli.kayit(), n); canli.bitti(urun || 'para');
+  const B = await import('./bulut.js'); B.yenile(); B.yukle(oyun).catch(e => console.warn('kayıt sonra yüklenecek', e)); return u ? (kac > 1 ? `${kac} × ${u.ad}` : u.ad) : `${yaz(n)} ${M.ad}`;
 }
