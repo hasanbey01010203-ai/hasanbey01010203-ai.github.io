@@ -3,7 +3,7 @@ window.KRYZE = {
   // Firebase > Proje ayarları > Web uygulaması bölümündeki bilgiler. null iken giriş ve yorum "yakında" görünür.
   firebase: { apiKey: 'AIzaSyCRHAILIYv4zJdU2tfLpiyNGFw89UmQxXE', authDomain: 'kryze-f1ce2.firebaseapp.com', projectId: 'kryze-f1ce2', storageBucket: 'kryze-f1ce2.firebasestorage.app', messagingSenderId: '206385716867', appId: '1:206385716867:web:74d3847f680eea91e605b6' },
   // VIP okulda elden ödenir, karşılığında tek kullanımlık kod verilir. Kodlar sitedeki Yönetim bölümünde üretilir.
-  // Sıra önemlidir: 1. VIP, 2. VIP+ ... Oy ve istek sayısı değişirse site-kaynak/firestore.rules içindeki deger() ve kota() da değişmeli.
+  // Sıra önemlidir: 1. VIP, 2. VIP+ ... Oy, istek sayısı ya da fiyat değişirse site-kaynak/firestore.rules içindeki deger(), kota() ve TL puan listesi de değişmeli.
   vipler: [
     { ad: 'VIP', fiyat: '100 lira', oy: 5, istek: 0, renk: '#c9ced8', ozel: ['Yorumların öne çıkar', 'Adının yanında VIP yazar'] },
     { ad: 'VIP+', fiyat: '250 lira', oy: 15, istek: 3, renk: '#f0c33c', ozel: ['İsteğine cevap alırsın', 'Yorumların VIP\'lerin üstünde çıkar'] },
@@ -16,9 +16,9 @@ window.KRYZE = {
     { id: 'moto', ad: 'Çiçek Moto', url: '/cicek-moto/', img: 'moto', tarih: '2026-12-27', yazi: 'Üç motordan birini seç, ön kaldır, rampadan uç, arkadaşlarınla yarış.', yeni: 'Yeni oyun: birlikte sür, asfalt ve motokros yarışı', tur: 'Motosiklet · tek kişi ya da 2-8 arkadaş' },
     { id: 'blood-mirror', ad: 'Blood Mirror', url: '/blood-mirror/', img: 'blood-mirror', tarih: '2026-12-26', yazi: 'Evde yalnız değilsin ve onu yalnız aynada görebiliyorsun. Eşyaları topla, arabana binip kaç.', yeni: 'Yeni canavar, mikrofon, radyolar, arabayla kaçış', tur: 'Korku · tek kişi ya da 2-4 arkadaş' },
     { id: 'ucak', ad: 'Çiçek Simulator', url: '/ucak-atolyesi/', img: 'ucak', tarih: '2026-12-26', yazi: 'Uçağını seç, havalan, kariyer yap ya da hava savaşına gir.', yeni: 'Birlikte uç, kolay kilitlen', tur: 'Uçuş ve hava savaşı' },
-    { id: 'honey', ad: 'Honey Legends', url: '/honey-legends-simulator/', img: 'honey', tarih: '2026-12-26', yazi: 'Polen topla, arılarını büyüt, adaları tek tek aç.', yeni: '20 boss, 3 arena, 3 yeni ada, 7 yeni yumurta, online', tur: 'Macera ve biriktirme' },
+    { id: 'honey', ad: 'Honey Legends', url: '/honey-legends-simulator/', img: 'honey', tarih: '2026-12-26', yazi: 'Polen topla, arılarını büyüt, adaları tek tek aç.', yeni: 'Dev galaksi, 4 gizli ada, 12 gizli sürpriz', tur: 'Macera ve biriktirme' },
     { id: 'hirt', ad: 'Hırt Simülatör', url: '/hirt-simulator/', img: 'hirt', tarih: '2026-12-26', yazi: 'Mahallenin efsanesi ol: al sat, araba modifiye et, yarış.', yeni: 'Online: birlikte gez, yarış', tur: 'Açık dünya' },
-    { id: 'satranc', ad: 'Hasan Çiçek\'in Satrancı', url: '/hasan-cicek-satranc/', img: 'satranc', tarih: '2026-12-26', yazi: '21 zorlukta bot, turnuvalar ve 219 bulmaca. Tahta iki ya da üç boyutlu.', yeni: 'Online oda, 3D tahta', tur: 'Zekâ' },
+    { id: 'satranc', ad: 'Hasan Çiçek\'in Satrancı', url: '/hasan-cicek-satranc/', img: 'satranc', tarih: '2026-12-26', yazi: '21 zorlukta bot, turnuvalar ve 219 bulmaca. Tahta iki ya da üç boyutlu.', yeni: 'Altın ve zümrüt tahta, altın taşlar', tur: 'Zekâ' },
   ],
   yakinda: [
   ],

@@ -31,9 +31,12 @@ service cloud.firestore {
         && request.resource.data.vipBit < request.time && request.resource.data.sy < request.time && request.resource.data.t == request.time
         && getAfter(/databases/$(d)/documents/adlar/$(request.resource.data.ad.lower())).data.uid == u;
       allow update: if (giris() && request.auth.uid == u && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sy']) && request.resource.data.sy == request.time)
-        || (yon() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vip', 'vipBit', 'yasak']) && request.resource.data.vip in [0, 1, 2, 3, 4, 5] && request.resource.data.vipBit is timestamp && request.resource.data.get('yasak', false) is bool);
+        // mağazada harcama: TL puan yalnız azalır
+        || (giris() && request.auth.uid == u && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tl']) && request.resource.data.tl is int && request.resource.data.tl >= 0 && request.resource.data.tl < resource.data.get('tl', 0))
+        || (yon() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vip', 'vipBit', 'yasak', 'tl']) && request.resource.data.get('tl', 0) is int && request.resource.data.get('tl', 0) >= 0 && request.resource.data.get('tl', 0) <= 1000000 && request.resource.data.vip in [0, 1, 2, 3, 4, 5] && request.resource.data.vipBit is timestamp && request.resource.data.get('yasak', false) is bool);
       // özel kod: okulda ödeyene verilir, bir kez kullanılır
-      allow update: if giris() && request.auth.uid == u && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vip', 'vipBit', 'kod'])
+      allow update: if giris() && request.auth.uid == u && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vip', 'vipBit', 'kod', 'tl'])
+        && request.resource.data.tl == resource.data.get('tl', 0) + [0, 100, 250, 300, 450, 800][request.resource.data.vip]
         && request.resource.data.kod is string && request.resource.data.kod.matches('^[A-Z0-9]{8}$')
         && get(/databases/$(d)/documents/kod/$(request.resource.data.kod)).data.uid == ''
         && getAfter(/databases/$(d)/documents/kod/$(request.resource.data.kod)).data.uid == u

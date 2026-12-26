@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kryze: tarayıcıda oyunlar</title>
-<meta name="description" content="Kryze oyunları: korku, uçuş, macera, açık dünya ve satranç. Tarayıcıda oyna, indirme yok.">
+<meta name="description" content="Kryze oyunları: korku, uçuş, motosiklet, macera, açık dünya ve satranç. Tarayıcıda oyna, indirme yok.">
 <meta name="theme-color" content="#0f1115">
 <meta property="og:title" content="Kryze"><meta property="og:description" content="Tarayıcıda oyna, indirme yok."><meta property="og:image" content="https://hasanbey01010203-ai.github.io/site/img/blood-mirror.webp">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23f0c33c'/><path d='M9 6h5v8l7-8h6l-8 9 8 11h-6l-7-10v10H9z' fill='%23111'/></svg>">
@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/site/stil.css">
 </head>
 <body>
-<header class="ust"><a class="logo" href="#ust">KRYZE</a><nav><a href="#oyunlar">Oyunlar</a><a href="#yakinda">Yakında</a><a href="#vip">VIP</a><a href="#yorumlar">Yorumlar</a></nav><button id="giris" class="dg">Giriş yap</button></header>
+<header class="ust"><a class="logo" href="#ust">KRYZE</a><nav><a href="#oyunlar">Oyunlar</a><a href="#yakinda">Yakında</a><a href="#vip">VIP</a><a href="#magaza">Mağaza</a><a href="#yorumlar">Yorumlar</a></nav><button id="giris" class="dg">Giriş yap</button></header>
 <main id="ust">
 <p id="duy" role="status" hidden></p>
 <section id="bas"></section>
@@ -23,6 +23,7 @@
 <div id="efs" hidden><h3>Kryze efsaneleri</h3><p id="ef"></p></div>
 <form id="kf"><label for="kk">VIP kodun mu var?</label><div><input id="kk" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX"><button class="dg an">Kodu kullan</button></div><p class="ht" id="kh" role="status"></p></form>
 <div id="istekler"><h3>Oyun istekleri</h3><p class="s" id="oh"></p><form id="if" hidden><textarea maxlength="500" rows="3" aria-label="İsteğin" placeholder="Nasıl bir oyun ya da güncelleme istersin?"></textarea><div><span class="s" id="ih"></span><button class="dg an">İsteği gönder</button></div></form><ul id="il"></ul></div></section>
+<section id="magaza"><h2>Mağaza</h2><p class="ac">VIP alınca ödediğin fiyat kadar TL puan hesabına gelir. Puanı istediğin oyunda harca. Oyunda ne kadar ilerlediysen 1 TL o kadar çok şey verir.</p><p id="mgp"></p><ul id="mgl"></ul></section>
 <section id="yorumlar"><h2>Yorumlar</h2><p class="ac">Oyunlarda ne eksik, ne eklensin, ne bozuk? Yaz, gönder; herkes hemen görür. Yapılanların yanına işaret koyuyoruz.</p><div class="sek" id="ys" role="tablist"></div><form id="yf"><textarea maxlength="400" rows="3" aria-label="Yorumun"></textarea><div><span class="s" id="yh"></span><button class="dg an">Gönder</button></div></form><ul id="yo"></ul></section>
 <section id="yonetim" hidden></section>
 </main>
