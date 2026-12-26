@@ -1,0 +1,53 @@
+rules_version = '2';
+// Firebase > Firestore Database > Kurallar bölümüne olduğu gibi yapıştırılır.
+service cloud.firestore {
+  match /databases/{d}/documents {
+    function giris() { return request.auth != null; }
+    function yon() { return giris() && exists(/databases/$(d)/documents/yonetici/$(request.auth.uid)); }
+    function k() { return get(/databases/$(d)/documents/kullanici/$(request.auth.uid)).data; }
+    function duzey() { return k().vipBit > request.time ? k().vip : 0; }
+    function yazan(v) { return giris() && v.uid == request.auth.uid && v.ad == k().ad && v.vip == duzey() && v.t == request.time; }
+
+    match /yonetici/{u} { allow get: if giris() && request.auth.uid == u; }
+
+    match /adlar/{a} {
+      allow get: if true;
+      allow create: if giris() && a.matches('^[a-z0-9_]{3,16}$') && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(d)/documents/kullanici/$(request.auth.uid)).data.ad.lower() == a;
+      allow delete: if giris() && resource.data.uid == request.auth.uid && !existsAfter(/databases/$(d)/documents/kullanici/$(request.auth.uid));
+    }
+
+    match /kullanici/{u} {
+      allow get: if giris() && (request.auth.uid == u || yon());
+      allow create: if giris() && request.auth.uid == u && request.resource.data.keys().hasOnly(['ad', 'vip', 'vipBit', 'sy', 't'])
+        && request.resource.data.ad is string && request.resource.data.ad.matches('^[A-Za-z0-9_]{3,16}$') && request.resource.data.vip == 0
+        && request.resource.data.vipBit < request.time && request.resource.data.sy < request.time && request.resource.data.t == request.time
+        && getAfter(/databases/$(d)/documents/adlar/$(request.resource.data.ad.lower())).data.uid == u;
+      allow update: if (giris() && request.auth.uid == u && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sy']) && request.resource.data.sy == request.time)
+        || (yon() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vip', 'vipBit']) && request.resource.data.vip in [0, 1, 2] && request.resource.data.vipBit is timestamp);
+      allow delete: if giris() && request.auth.uid == u;
+    }
+
+    match /yorum/{y} {
+      allow read: if true;
+      // en az yirmi saniye arayla
+      allow create: if yazan(request.resource.data) && request.resource.data.keys().hasOnly(['uid', 'ad', 'vip', 'oyun', 'y', 't'])
+        && request.resource.data.oyun is string && request.resource.data.oyun.size() < 30 && request.resource.data.y is string && request.resource.data.y.size() > 0 && request.resource.data.y.size() <= 400
+        && k().sy < request.time - duration.value(20, 's') && getAfter(/databases/$(d)/documents/kullanici/$(request.auth.uid)).data.sy == request.time;
+      allow delete: if yon() || (giris() && resource.data.uid == request.auth.uid);
+    }
+
+    match /istek/{i} {
+      allow read: if true;
+      // belge adı: uid_yılay_sıra. VIP ayda 1, VIP+ ayda 3 istek yazabilir.
+      allow create: if yazan(request.resource.data) && duzey() > 0 && request.resource.data.keys().hasOnly(['uid', 'ad', 'vip', 'y', 't'])
+        && request.resource.data.y is string && request.resource.data.y.size() > 0 && request.resource.data.y.size() <= 500
+        && i.matches('^' + request.auth.uid + '_[0-9]{6}_[0-2]$') && int(i.split('_')[1]) == request.time.year() * 100 + request.time.month()
+        && int(i.split('_')[2]) < (duzey() == 2 ? 3 : 1);
+      allow update: if yon() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cevap']) && request.resource.data.cevap is string && request.resource.data.cevap.size() <= 200;
+      allow delete: if yon() || (giris() && resource.data.uid == request.auth.uid);
+    }
+
+    match /yakinda/{y} { allow read: if true; allow write: if yon(); }
+  }
+}

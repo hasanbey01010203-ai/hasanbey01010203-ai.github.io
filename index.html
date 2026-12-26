@@ -1,31 +1,32 @@
 <!doctype html>
 <html lang="tr">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kryze — Oyunlar</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
-<style>
-*{margin:0;box-sizing:border-box}
-body{background:#0b0c10;color:#ece8df;font:16px/1.6 Manrope,system-ui,sans-serif;padding:0 20px;background-image:radial-gradient(ellipse at 50% -10%,#2a2438 0,transparent 60%)}
-header{text-align:center;padding:72px 0 44px}
-h1{font:600 64px/1 'Cormorant Garamond',serif;letter-spacing:.28em;padding-left:.28em;color:#e9d6a8}
-header p{color:#9b97a6;margin-top:14px}
-main{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));max-width:920px;margin:auto}
-a{display:block;text-decoration:none;color:inherit;background:#14151c;border:1px solid #2a2a36;border-radius:18px;overflow:hidden;transition:.25s}
-a:hover,a:focus-visible{border-color:#e9d6a8;transform:translateY(-4px)}
-.art{aspect-ratio:16/9;display:grid;place-items:center;font-size:72px;background:center/cover}
-section{padding:20px}
-h2{font:600 28px/1.2 'Cormorant Garamond',serif}
-section p{color:#9b97a6;font-size:14px;margin:8px 0 16px}
-span{color:#e9d6a8;font-weight:600;font-size:14px}
-footer{text-align:center;color:#66636f;font-size:13px;padding:56px 0 28px}
-</style>
-<header><h1>KRYZE</h1><p>Tarayıcıda oyna, indirme yok.</p></header>
-<main>
-<a href="/ucak-atolyesi/"><div class="art" style="background-image:url(/ucak-atolyesi/models/menu-ucus.webp);background-color:#1d3557"></div><section><h2>Çiçek Simulator</h2><p>3D uçak oyunu: uçuş, kariyer, görevler ve hava savaşı.</p><span>Oyna →</span></section></a>
-<a href="/honey-legends-simulator/"><div class="art" style="background-image:url(https://raw.githubusercontent.com/hasanbey01010203-ai/honey-legends-simulator/main/docs/oyun.jpg);background-color:#6b4a12"></div><section><h2>Honey Legends</h2><p>Polen topla, pet arılar biriktir, bölgeleri keşfet.</p><span>Oyna →</span></section></a>
-<a href="/hirt-simulator/"><div class="art" style="background-color:#3a2030">🏍️</div><section><h2>Hırt Simülatör</h2><p>Üç boyutlu açık dünya mahalle oyunu.</p><span>Oyna →</span></section></a>
-<a href="/hasan-cicek-satranc/"><div class="art" style="background-color:#24322c">♞</div><section><h2>Satranç</h2><p>Bot seviyeleri, turnuva, bulmacalar; 2D ve 3D tahta.</p><span>Oyna →</span></section></a>
-<a href="/pet-similator99orj/"><div class="art" style="background-color:#4a2c4f">🐾</div><section><h2>Pet Similator</h2><p>Pet topla, yumurta aç, 12 bölgeyi keşfet.</p><span>Oyna →</span></section></a></main>
-<footer>© 2026 Kryze</footer>
+<title>Kryze: tarayıcıda oyunlar</title>
+<meta name="description" content="Kryze oyunları: korku, uçuş, macera, açık dünya ve satranç. Tarayıcıda oyna, indirme yok.">
+<meta name="theme-color" content="#0f1115">
+<meta property="og:title" content="Kryze"><meta property="og:description" content="Tarayıcıda oyna, indirme yok."><meta property="og:image" content="https://hasanbey01010203-ai.github.io/site/img/blood-mirror.webp">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23f0c33c'/><path d='M9 6h5v8l7-8h6l-8 9 8 11h-6l-7-10v10H9z' fill='%23111'/></svg>">
+<link rel="preload" href="/site/a1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site/stil.css">
+</head>
+<body>
+<header class="ust"><a class="logo" href="#ust">KRYZE</a><nav><a href="#oyunlar">Oyunlar</a><a href="#yakinda">Yakında</a><a href="#vip">VIP</a><a href="#yorumlar">Yorumlar</a></nav><button id="giris" class="dg">Giriş yap</button></header>
+<main id="ust">
+<section id="bas"></section>
+<section id="oyunlar"><h2>Diğer oyunlar</h2><div class="izg" id="liste"></div></section>
+<section id="yakinda"><h2>Yakında gelecekler</h2><ul id="yl"></ul></section>
+<section id="vip"><h2>VIP ve VIP+</h2><p class="ac">Oyunların hepsi herkese ücretsiz. VIP, bir sonraki oyunun ne olacağında söz sahibi olmak isteyenler için.</p>
+<div class="vk"><article><h3>VIP</h3><p class="fi" id="f1"></p><ul><li>Her ay 1 oyun ya da güncelleme isteği yaz</li><li>İsteğin listede görünür, cevap alırsın</li><li>Yorumların üstte durur</li><li>Adının yanında VIP yazar</li></ul><button class="dg an" data-al="vip">VIP ol</button></article>
+<article class="p"><h3>VIP+</h3><p class="fi" id="f2"></p><ul><li>Her ay 3 istek</li><li>İsteklerin bütün listenin önüne geçer</li><li>Yorumların en üstte durur</li><li>Adının yanında VIP+ yazar</li></ul><button class="dg an" data-al="vipplus">VIP+ ol</button></article></div>
+<div id="istekler"><h3>Oyun istekleri</h3><form id="if" hidden><textarea maxlength="500" rows="3" aria-label="İsteğin" placeholder="Nasıl bir oyun ya da güncelleme istersin?"></textarea><div><span class="s" id="ih"></span><button class="dg an">İsteği gönder</button></div></form><ul id="il"></ul></div></section>
+<section id="yorumlar"><h2>Yorumlar</h2><div class="sek" id="ys" role="tablist"></div><form id="yf"><textarea maxlength="400" rows="3" aria-label="Yorumun"></textarea><div><span class="s" id="yh"></span><button class="dg an">Gönder</button></div></form><ul id="yo"></ul></section>
+<section id="yonetim" hidden></section>
+</main>
+<footer><span>© 2026 Kryze</span><span>Yapan: Hasan Çiçek</span></footer>
+<dialog id="pen"></dialog>
+<div id="mes" role="status"></div>
+<script src="/cihaz.js" data-site></script><script src="/ayar.js"></script><script type="module" src="/site/site.js"></script>
+</body>
 </html>

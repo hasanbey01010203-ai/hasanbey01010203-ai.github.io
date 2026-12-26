@@ -97,7 +97,7 @@ with at(0,0,7,ry=pi):
 def hali(x,z,w,d,ry=0,m='hali'):
     with at(x,.012,z,ry=ry):
         n=int(d/.25); s=rng.random()*9
-        grid(lambda u,v:((.5-u)*w,.004*sin(v*17+s)*sin(u*9)+.006,(v-.5)*d),max(6,int(w/.25)),n,m); me=C.m; k=(max(6,int(w/.25))+1)*(n+1); V=me.UV[-1]; P0=np.array([[i/max(6,int(w/.25)),1-j/n] for i in range(max(6,int(w/.25))+1) for j in range(n+1)]); me.UV[-1]=P0[:len(V)] if len(V)==k else V
+        nu=max(6,int(w/.25)); G=[((.5-i/nu)*w,.004*sin(j/n*17+s)*sin(i/nu*9)+.006,(j/n-.5)*d) for i in range(nu+1) for j in range(n+1)]; V,N,F=smooth(G,[(i*(n+1)+j,(i+1)*(n+1)+j,(i+1)*(n+1)+j+1,i*(n+1)+j+1) for i in range(nu) for j in range(n)],80); V=np.asarray(V); add(V,N,F,m,np.c_[.5-V[:,0]/w,.5-V[:,2]/d])
         [box((0,.002,s2*d/2),(w,.006,.05),'puskul',.001) for s2 in (-1,1)]
 AY=[]   # aynalar: id, merkez, yön açısı, w,h, oda
 def ayna(x,y,z,ry,w,h,cer=True,buyuk=0):
@@ -292,7 +292,7 @@ C.room='hol'
 # ===== mesh, malzeme, pişirme
 if __name__=='__main__':
     import bpy, cv2, time
-    HIZ='hizli' in sys.argv; S=1024 if HIZ else 2048; SPP=24 if HIZ else 200
+    HIZ='hizli' in sys.argv; S=1024 if HIZ else 2048; SPP=24 if HIZ else 64
     bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; sc.render.engine='CYCLES'; cy=sc.cycles; cy.device='CPU'; cy.max_bounces=5; cy.diffuse_bounces=4; cy.sample_clamp_indirect=6; cy.sample_clamp_direct=0; cy.samples=SPP; cy.use_adaptive_sampling=False
     RGB={'parke':(.16,.09,.05),'lambri':(.1,.05,.03),'lambri_a':(.45,.42,.36),'siva':(.5,.46,.4),'siva_d':(.45,.42,.36),'siva_k':(.5,.47,.42),'siva_e':(.5,.47,.42),'karo':(.25,.24,.22),'fayans':(.4,.48,.44),'kagit_kirmizi':(.25,.06,.05),'kagit_yesil':(.1,.16,.1),'kagit_altin':(.32,.22,.1),'kagit_mavi':(.1,.14,.22),'kagit_cocuk':(.42,.34,.28),'kagit_mor':(.17,.09,.17),'ahsap':(.09,.045,.025),'mermer':(.5,.48,.44),'ortu':(.6,.58,.53),'carsaf':(.5,.48,.42),'tul':(.5,.5,.48),'perde':(.16,.03,.03),'hali':(.16,.06,.05),'altin':(.4,.26,.08),'pirinc':(.35,.22,.08)}
     M={}
@@ -365,8 +365,8 @@ if __name__=='__main__':
         t0=time.time(); kw=dict(type=ty); 
         if ty=='DIFFUSE': kw['pass_filter']={'DIRECT','INDIRECT'}
         else: sc.world.light_settings.distance=.9
-        cy.samples=SPP if g!='mum' else int(SPP*1.6); sel(AO); bpy.ops.object.bake(target='IMAGE_TEXTURES',**kw); px=np.empty(S*S*4,np.float32); img.pixels.foreach_get(px); lmap[:,:,ch]=px.reshape(S,S,4)[:,:,0]
-        print(g,'mimari',time.time()-t0,flush=True); cy.samples=48 if HIZ else 160; sel(BE); bpy.ops.object.bake(target='VERTEX_COLORS',**kw)
+        cy.samples=SPP if g!='mum' else int(SPP*1.4); sel(AO); bpy.ops.object.bake(target='IMAGE_TEXTURES',**kw); px=np.empty(S*S*4,np.float32); img.pixels.foreach_get(px); lmap[:,:,ch]=px.reshape(S,S,4)[:,:,0]
+        print(g,'mimari',time.time()-t0,flush=True); cy.samples=48 if HIZ else 64; sel(BE); bpy.ops.object.bake(target='VERTEX_COLORS',**kw)
         for o in BE: a=np.empty(len(o.data.vertices)*4,np.float32); o.data.color_attributes['isik'].data.foreach_get('color',a); vc[o.name][:,ch]=a.reshape(-1,4)[:,0]
         print(g,'eşya',time.time()-t0,flush=True)
     np.savez_compressed('/tmp/bm_bake.npz',lmap=lmap,**{'v_'+k:v for k,v in vc.items()})

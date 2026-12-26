@@ -1,0 +1,63 @@
+# DEVAM: Kryze oyun sitesi ve Blood Mirror
+
+Bu dosya, işi Claude Code'da sürdürmek için yazıldı. Kullanıcı Türkçe konuşur, teknik terim bilmez; kısa ve sade yaz.
+`main` dalına giren değişiklik siteye çıkar.
+
+## Hesap ve depolar (GitHub: hasanbey01010203-ai)
+| Depo | Ne | Yayın |
+|---|---|---|
+| `hasanbey01010203-ai.github.io` | Ana sayfa (tek `index.html`), adres https://hasanbey01010203-ai.github.io | main / kök |
+| `ucak-atolyesi` | Çiçek Simulator, 3D uçak oyunu. `src/` düzenlenir, `sh build.sh` `index.html` üretir | main / kök |
+| `honey-legends-simulator` | Three.js + Vite. `main` kaynak, yayın `gh-pages` dalındaki `dist` | gh-pages |
+| `hirt-simulator`, `hasan-cicek-satranc` | Diğer oyunlar | main / kök |
+| `pet-similator99orj` | Pet Similator. `.github/workflows/pages.yml`, `claude/determined-goldberg-a739tb` dalını derler | Actions |
+| `bee-similator`, `pet-similator99` | Gizli depolar: kullanıcı söylemeden açma, yayınlama | yok |
+
+## Bekleyen dallar
+1. `ucak-atolyesi` → `savas-guncellemesi`: denendi, kullanıcının yayın onayını bekliyor. Yayın: main'e birleştir.
+2. `honey-legends-simulator` → `kopru-grafik`: 10 köprü iki yönde yüründü. Onay bekliyor. Yayın: main'e birleştir, `npx vite build`, `dist` → `gh-pages`.
+3. `hasanbey01010203-ai.github.io` → `blood-mirror`: Blood Mirror + yeni ana sayfa. Onay bekliyor. Yayın: main'e birleştir.
+Pet Similator ana sayfadan çıkarıldı. Kendi deposunun yayını (Pages) ayrıca kapatılmadı.
+
+## Site
+- `ayar.js`: oyun listesi (tarihe göre kendisi sıralar), yakında listesi, Firebase bilgisi, ödeme adresleri, fiyatlar. `firebase: null` iken giriş/yorum/VIP "Yakında" görünür.
+- `site/site.js`, `site/stil.css`; `site/fb.js` paketlenmiş Firebase: `site-kaynak/fb.js` dosyasını `npm i firebase rolldown` olan bir klasörde `npx rolldown fb.js -f esm -m -o fb.js`.
+- `site-kaynak/firestore.rules`: Firebase'e yapıştırılacak kurallar. Yerel öykünücüde 28 adım denendi (hesap, yorum, VIP, istek, silme, hile girişimleri). Gerçek Firebase projesinde denenmedi.
+- Yönetici: Firestore'da `yonetici/{uid}` belgesi elle eklenir. Yönetici sitede VIP verir, yorum siler, isteklere cevap yazar, yakında listesine ekler.
+- Ödeme elle: alıcı sipariş notuna site adını yazar, yönetici VIP verir.
+- Satrancın "Hasan Taha mı tavuk mu?" yazısı herkese görünüyor; kullanıcı karar vermedi.
+
+## Blood Mirror
+Three.js + Vite, birinci şahıs korku. Hikâye `HIKAYE.md` (sonu da yazar). Ana fikir: **Suret yalnızca aynada görünür.** El aynası arkanı gösterir; Suret aynada kendini görürse donar, 3 saniye tutulursa kaçar. 4–7 kırık toplanır, büyük aynaya takılır, iki son var.
+
+### Durum: oynanıyor
+Kaynak `blood-mirror-kaynak/`, derlenmiş oyun `blood-mirror/` (`npx vite build --outDir ../blood-mirror --emptyOutDir`).
+| Dosya | İş |
+|---|---|
+| `src/main.js` | Sahne, oyuncu, el aynası, etkileşim, olaylar, menü, online, her kare |
+| `src/oyun.js` | Oyunun kuralları ve Suret'in yapay zekâsı; yalnız odayı kuranda çalışır |
+| `src/ui.js`, `stil.css` | Menü pencereleri, kayıt (`localStorage` `bloodmirror1`), göstergeler |
+| `src/veri.js` | Notlar, geceler, saklanma yerleri, günlük kurallar, başarılar, sonlar |
+| `src/mal.js`, `gor.js`, `dunya.js`, `kisi.js`, `ses.js`, `ag.js` | Malzeme, görüntü ve aynalar, çarpışma ve yol, modeller, ses, ağ |
+| `blender/` | Modelleri ve pişmiş ışığı üretir |
+
+Denemek için `?test` ( `window.BM` açılır), `?elle` (kare elle ilerler), `?k=dusuk|orta|yuksek|ultra`, `?ag=localhost:9000` (yerel eşleştirme sunucusu).
+Denendi: beş gece ve günün gecesi test oyuncusuyla baştan sona, klavye, fare, dokunmatik, üç tarayıcıyla online (kopma dahil).
+Denenmedi: gerçek ekran kartında hız, gerçek PeerJS sunucusu, gerçek telefon. TURN yok: bazı ağlarda online bağlanamaz.
+
+### Kurallar
+- Katmanlar: 0 herkes görür, 1 yalnız aynalar görür (Suret, kan yazıları, kendi bedenin). Kendi bedenin gölge düşürmesin, feneri keser.
+- Pişmiş ışık: r=ay, g=mum, b=köşe karartması; karekök kodlu, ölçek `konak.json` içindeki `mx`. Mimaride `uv1` + `isik.webp`, eşyada köşe rengi, hareketli cisimde `yerIsik()`.
+- Doku `_n.webp`: RG normal, B pürüz.
+- `konak.json`: odalar, duvar ve eşya kutuları, kapılar, aynalar, kırık ve not yerleri, kasa, müzik kutusu, zemin ışık ızgarası.
+- Koordinat: x sağ, y yukarı, z ileri, metre. Ana kapı z=7, büyük ayna z=-3.86.
+
+### Işığı yeniden pişirme
+`pip install bpy opencv-python-headless`, `cd blender && python3 konak.py`. Çıktı `/tmp/konak.glb`; `npx gltf-transform meshopt /tmp/konak.glb public/a/konak.glb`. `isik.png` depoya konmaz.
+
+## Telefon mu, bilgisayar mı? (`/cihaz.js`)
+- Ana sayfa ve beş oyun aynı dosyayı yükler. Oyunlar seçimi `window.KRYZE_C` içinden okur (`cihaz`, `yeni`, `guc`).
+- Bilgisayar: her oyunun en iyi görüntüsü (ekran kartı zayıfsa bir alt basamak). Telefon: normal görüntü. Klavye ve ekran tuşları ikisinde de açık.
+- Yayın sırası: önce bu depo (cihaz.js burada), sonra oyunlar. Hırt ve Satranç değişiklikleri `cihaz-sorusu` dalında.
+- Oyunlarda çözünürlük, çizimden hemen önce değişmeli; sonra değişirse ekran bir kare boş kalır.
+- Denenmedi: gerçek ekran kartı ve telefon, gerçek çevrimiçi sunucu, gerçek Firebase.
