@@ -26,6 +26,7 @@ export const MAGAZA = {
     },
     ver(k, n) { k.honey = say(k.honey) + n; },
     liste: k => [{ id: 'paket', ad: 'Kryze Pet Paketi', tl: Math.round(PET.filter(p => !petVar(k, p[0])).reduce((t, p) => t + p[2], 0) * .8), d: 2, ac: 'Sende olmayan bütün özel petler, %20 indirimli. Dördü bir arada polen +%25.', g: ['#ffd75e', '#e0407f'], ik: 'paket', ozel: 1, yok: PET.every(p => petVar(k, p[0])), al: q => [...PET].reverse().forEach(p => petAl(q, p[0])) },
+      tlz('canta', 'Sınırsız Çanta', 380, 2, 'Hiç dolmaz. Kovana dönmeden istediğin kadar polen topla.', ['#c98bff', '#ff9a2a'], 'canta')(k),
       ...PET.map(([id, ad, tl, d, ac, g]) => ({ id, ad, tl, d, ac, g, ik: 'pet', ozel: 1, yok: petVar(k, id), al: q => petAl(q, id) })),
       { id: 'jole', ad: '1 Kraliyet Jölesi', tl: 5, g: ['#ff9ad0', '#b8357e'], ik: 'jole', al: k => { k.jelly = say(k.jelly) + 1; } }, { id: 'jole10', ad: '10 Kraliyet Jölesi', tl: 40, g: ['#ff9ad0', '#b8357e'], ik: 'jole', al: k => { k.jelly = say(k.jelly) + 10; } }, { id: 'kur', ad: '50 arı kurabiyesi', tl: 5, g: ['#f2c98a', '#a0622a'], ik: 'kur', al: k => { k.treats = say(k.treats) + 50; } }],
   },
