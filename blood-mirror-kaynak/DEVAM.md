@@ -22,7 +22,7 @@ Pet Similator ana sayfadan çıkarıldı. Kendi deposunun yayını (Pages) ayrı
 ## Site
 - `ayar.js`: oyun listesi (tarihe göre kendisi sıralar), yakında listesi, Firebase bilgisi, ödeme adresleri, fiyatlar. `firebase: null` iken giriş/yorum/VIP "Yakında" görünür.
 - `site/site.js`, `site/stil.css`; `site/fb.js` paketlenmiş Firebase: `site-kaynak/fb.js` dosyasını `npm i firebase rolldown` olan bir klasörde `npx rolldown fb.js -f esm -m -o fb.js`.
-- `site-kaynak/firestore.rules`: Firebase'e yapıştırılacak kurallar. Yerel öykünücüde 56 adım denendi (hesap, yorum, kod, oy, kayıt, silme, hile girişimleri). Gerçek Firebase projesinde denenmedi.
+- `site-kaynak/firestore.rules`: Firebase'e yapıştırılacak kurallar. Yerel öykünücüde 56 adım denendi (hesap, yorum, kod, oy, kayıt, silme, hile girişimleri). Gerçek projede (kryze-f1ce2) hesap açma, giriş ve silme denendi.
 - Yönetici: Firestore'da `yonetici/{uid}` belgesi elle eklenir. Yönetici sitede VIP verir, yorum siler, isteklere cevap yazar, yakında listesine ekler.
 - Ödeme okulda elden: VIP 100, VIP+ 250, VIP++ 300, SüperVIP 450, KryzeVIP 800 lira (ayar.js `vipler`; oy/istek sayıları firestore.rules `deger()`/`kota()` ile aynı olmalı). Yönetici sitedeki Yönetim bölümünde tek kullanımlık kod üretir, alıcı kodu girer. Kod süresiz ya da 1 aylık olur; ana sayfadaki kutuya yazılır.
 - Oy: herkese günde 1 oy. Normal hesap 1, VIP 5, VIP+ 15, VIP++ 25, SüperVIP 45, KryzeVIP 100 sayılır, misafir oy veremez. İsteği VIP+ ve üstü yazar. KryzeVIP adı `efsane` listesine girer.

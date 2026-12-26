@@ -1,7 +1,7 @@
 // Sitenin ayarları. Hesaplar ve ödeme hazır olunca yalnız bu dosya değişir.
 window.KRYZE = {
   // Firebase > Proje ayarları > Web uygulaması bölümündeki bilgiler. null iken giriş ve yorum "yakında" görünür.
-  firebase: null,
+  firebase: { apiKey: 'AIzaSyCRHAILIYv4zJdU2tfLpiyNGFw89UmQxXE', authDomain: 'kryze-f1ce2.firebaseapp.com', projectId: 'kryze-f1ce2', storageBucket: 'kryze-f1ce2.firebasestorage.app', messagingSenderId: '206385716867', appId: '1:206385716867:web:74d3847f680eea91e605b6' },
   // VIP okulda elden ödenir, karşılığında tek kullanımlık kod verilir. Kodlar sitedeki Yönetim bölümünde üretilir.
   // Sıra önemlidir: 1. VIP, 2. VIP+ ... Oy ve istek sayısı değişirse site-kaynak/firestore.rules içindeki deger() ve kota() da değişmeli.
   vipler: [
