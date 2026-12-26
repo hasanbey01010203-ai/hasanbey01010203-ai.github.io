@@ -22,10 +22,13 @@ Pet Similator ana sayfadan çıkarıldı. Kendi deposunun yayını (Pages) ayrı
 ## Site
 - `ayar.js`: oyun listesi (tarihe göre kendisi sıralar), yakında listesi, Firebase bilgisi, ödeme adresleri, fiyatlar. `firebase: null` iken giriş/yorum/VIP "Yakında" görünür.
 - `site/site.js`, `site/stil.css`; `site/fb.js` paketlenmiş Firebase: `site-kaynak/fb.js` dosyasını `npm i firebase rolldown` olan bir klasörde `npx rolldown fb.js -f esm -m -o fb.js`.
-- `site-kaynak/firestore.rules`: Firebase'e yapıştırılacak kurallar. Yerel öykünücüde 28 adım denendi (hesap, yorum, VIP, istek, silme, hile girişimleri). Gerçek Firebase projesinde denenmedi.
+- `site-kaynak/firestore.rules`: Firebase'e yapıştırılacak kurallar. Yerel öykünücüde 56 adım denendi (hesap, yorum, kod, oy, kayıt, silme, hile girişimleri). Gerçek Firebase projesinde denenmedi.
 - Yönetici: Firestore'da `yonetici/{uid}` belgesi elle eklenir. Yönetici sitede VIP verir, yorum siler, isteklere cevap yazar, yakında listesine ekler.
-- Ödeme elle: alıcı sipariş notuna site adını yazar, yönetici VIP verir.
-- Satrancın "Hasan Taha mı tavuk mu?" yazısı herkese görünüyor; kullanıcı karar vermedi.
+- Ödeme okulda elden: VIP 100, VIP+ 250 lira. Yönetici sitedeki Yönetim bölümünde tek kullanımlık kod üretir, alıcı kodu girer. Kodla gelen VIP süresizdir.
+- Oy: herkese günde 1 oy. Normal hesap 1, VIP 5, VIP+ 15 sayılır, misafir oy veremez. İsteği yalnız VIP+ yazar.
+- `site/bulut.js`: oyun kaydını hesaba yükler ve indirir. Tek kişilik ve online aynı kaydı kullanır.
+- `site/film/*.mp4`: ana sayfadaki oyun içi görüntüler. `site-kaynak/film/`: `film.cjs` kareleri çeker, `sahne.cjs` sahneleri kurar, `kod.sh` filme çevirir. Uçak ve Hırt için `DEBUG` derlemesi gerekir.
+- Satrancın "Hasan Taha mı tavuk mu?" yazısı kaldırıldı.
 
 ## Blood Mirror
 Three.js + Vite, birinci şahıs korku. Hikâye `HIKAYE.md` (sonu da yazar). Ana fikir: **Suret yalnızca aynada görünür.** El aynası arkanı gösterir; Suret aynada kendini görürse donar, 3 saniye tutulursa kaçar. 4–7 kırık toplanır, büyük aynaya takılır, iki son var.
@@ -61,3 +64,8 @@ Denenmedi: gerçek ekran kartında hız, gerçek PeerJS sunucusu, gerçek telefo
 - Yayın sırası: önce bu depo (cihaz.js burada), sonra oyunlar. Hırt ve Satranç değişiklikleri `cihaz-sorusu` dalında.
 - Oyunlarda çözünürlük, çizimden hemen önce değişmeli; sonra değişirse ekran bir kare boş kalır.
 - Denenmedi: gerçek ekran kartı ve telefon, gerçek çevrimiçi sunucu, gerçek Firebase.
+
+## Online (`/online.js`)
+- Uçak, Honey ve Hırt aynı oda sistemini kullanır (`KryzeOnline.kur`), Satranç yalnız lobisini. Oda adı oyunun adıyla başlar, oyunlar birbirine karışmaz. Oda kuran çıkarsa sıradaki devralır.
+- Oyuna girerken `cihaz.js` önce cihazı, sonra tek kişilik mi çok oyunculu mu sorar (`KRYZE_C.mod`). Davet bağlantısı `?oda=` doğrudan çok oyunculu açar.
+- Denenmedi: gerçek eşleştirme sunucusu, gerçek internet, okul ağı.
