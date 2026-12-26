@@ -8,6 +8,7 @@ let hz; const hazir = () => (hz ||= (async () => {
   if (/^(localhost|127\.)/.test(location.hostname) && !window.KRYZE_FB && new URLSearchParams(location.search).has('deneme')) { F.connectAuthEmulator(au, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8088); }
   await au.authStateReady(); return au.currentUser ? { u: au.currentUser.uid, db } : null;
 })());
+export const yenile = () => { hz = null; };
 const anah = o => Object.keys(ls).filter(k => AN[o].test(k)).sort(), topla = o => { const k = anah(o); return k.length ? JSON.stringify(Object.fromEntries(k.map(x => [x, ls.getItem(x)]))) : ''; };
 const ozet = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return s.length + '.' + h; };
 const durum = o => { try { return JSON.parse(ls.getItem('kryze-ks:' + o)) || {}; } catch { return {}; } }, yazD = (o, u, n, s) => ls.setItem('kryze-ks:' + o, JSON.stringify({ u, n, h: ozet(s) }));

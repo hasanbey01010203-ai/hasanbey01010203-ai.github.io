@@ -6,7 +6,7 @@ import { ayar } from './oyun.js';
 export const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 export const kac = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ANAH = 'bloodmirror1';
-export const K = Object.assign({ gece: 0, not: [], bas: [], rek: {}, ad: '', gun: 0, ilk: 1, say: { yak: 0, don: 0 } }, oku()); if (K.gece === 4 && K.rek[4]) K.gece = 5; if (!K.kay) K.kay = {}; K.ayar = Object.assign({ fare: 1, ses: .8, kal: '', par: 1, sal: 1, ters: 0 }, K.ayar);
+export const K = Object.assign({ gece: 0, not: [], bas: [], rek: {}, ad: '', gun: 0, ilk: 1, say: { yak: 0, don: 0 } }, oku()); if (K.gece === 4 && K.rek[4]) K.gece = 5; if (!K.kay) K.kay = {}; if (!K.tlz) K.tlz = {}; K.ayar = Object.assign({ fare: 1, ses: .8, kal: '', par: 1, sal: 1, ters: 0 }, K.ayar);
 function oku() { try { return JSON.parse(localStorage.getItem(ANAH)) || {}; } catch { return {}; } }
 export const yaz = () => { try { localStorage.setItem(ANAH, JSON.stringify(K)); } catch { /* gizli sekme */ } };
 export const sure = t => `${t / 60 | 0}:${String(t % 60 | 0).padStart(2, '0')}`;

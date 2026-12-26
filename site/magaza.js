@@ -10,6 +10,11 @@ const ALET = i => (i < 24 ? 38.25 * 2.62 ** (i - 1) * 1.028 ** ((i - 1) ** 2 * .
 const ARABA = { serce: 14000, poyraz: 22000, simsek: 31000, kartopu: 36000, aslan: 48000, karinca: 34000, toraman: 52000, cinar: 78000, kaplan: 96000, anadolu: 125000, dolmus: 88000, dutdut: 60000, firtina: 185000, yildirim: 260000, reis: 390000 }, UCAK = { r44: 12000, hurkus: 20000, b350: 35000, gokbey: 45000, hurjet: 55000, g650: 60000, atak: 70000, f16: 90000, b738: 110000, kaan: 130000, b744: 160000, a380: 220000 }, GEL = [500, 1500, 3500, 7000, 12000];
 const sirada = (f, sende) => { const L = Object.keys(f).filter(k => !sende.includes(k)).map(k => f[k]); return L.length ? Math.min(...L) : Math.max(...Object.values(f)); };
 const enUst = L => Math.max(0, ...(Array.isArray(L) ? L.map(Number).filter(Number.isFinite) : []));
+// Yalnız TL puanla alınan özel ürünler. d: 0 oyunda dengi var, 1 yalnız görünüş, 2 oyundaki her şeyden güçlü. g: kart renkleri, ik: kart resmi
+const var_ = (k, id) => !!k.tlz?.[id], tlz = (id, ad, tl, d, ac, g, ik, ek) => k => ({ id, ad, tl, d, ac, g, ik, ozel: 1, yok: var_(k, id), al: q => { (q.tlz ||= {})[id] = 1; ek?.(q); } });
+const PET = [['b_seker', 'Şeker Arı', 10, 0, 'Destansı bir yumurta arısı kadar güçlü.', ['#ffb3dc', '#d94f9a']], ['b_neon', 'Neon Arı', 40, 0, 'En güçlü normal arına hep denk kalır.', ['#5ff5ff', '#1670d8']], ['b_altin', 'Altın Kraliçe', 120, 2, 'En güçlü arından her zaman %40 güçlü. Tacı var.', ['#ffe58a', '#c98508']], ['b_kryze', 'Kryze Ejderi', 250, 2, 'Oyunun en iyi peti: en güçlü arının 2 katı.', ['#d59bff', '#5a1fb8']]];
+const petVar = (k, id) => k.bees.some(b => b.id === id), petAl = (k, id) => { if (petVar(k, id)) return; const n = k.bees.filter(b => b.a), b = { id, lv: 1, xp: 0, st: 0, a: 1 }; if (n.length >= say(k.slots, 3)) (n.find(x => !PET.some(p => p[0] === x.id)) || b).a = 0; k.bees.push(b); };
+const KGIY = ['ust_deri_mont_deri_kryze', 'goz_gozluk2_metal_kryze', 'boyun_zincir_metal_kryze'], arabaAl = id => k => { (k.arb ||= []).push({ id, mod: id === 'kserce' ? { motor: 2, neon: '#36f2ff', jant: 'c', egzoz: 2, spoiler: 1 } : { motor: 1, neon: '#a04bff', jant: 'c', egzoz: 2, cam: 1 }, kir: 0, yakit: 1, hasar: 0, yeni: 1 }); };
 export const MAGAZA = {
   honey: {
     ad: 'bal', anahtar: () => 'honey-legends-save', gecer: k => Array.isArray(k.bees),
@@ -18,39 +23,59 @@ export const MAGAZA = {
       const adim = L.length ? Math.min(...L) * 2 : 2e18 * 1.2 ** say(k.altin); return { n: yuvarla(Math.max(100, say(k.gelir) * 20, adim / 7)), neden: `${l}. seviye, ${a} bölge açık, sıradaki alet ya da çanta ${yaz(adim / 2)} bal` };
     },
     ver(k, n) { k.honey = say(k.honey) + n; },
-    liste: () => [{ id: 'jole', ad: '1 Kraliyet Jölesi', tl: 5, al: k => { k.jelly = say(k.jelly) + 1; } }, { id: 'jole10', ad: '10 Kraliyet Jölesi', tl: 40, al: k => { k.jelly = say(k.jelly) + 10; } }, { id: 'kur', ad: '50 arı kurabiyesi', tl: 5, al: k => { k.treats = say(k.treats) + 50; } }],
+    liste: k => [{ id: 'paket', ad: 'Kryze Pet Paketi', tl: Math.round(PET.filter(p => !petVar(k, p[0])).reduce((t, p) => t + p[2], 0) * .8), d: 2, ac: 'Sende olmayan bütün özel petler, %20 indirimli. Dördü bir arada polen +%25.', g: ['#ffd75e', '#e0407f'], ik: 'paket', ozel: 1, yok: PET.every(p => petVar(k, p[0])), al: q => [...PET].reverse().forEach(p => petAl(q, p[0])) },
+      ...PET.map(([id, ad, tl, d, ac, g]) => ({ id, ad, tl, d, ac, g, ik: 'pet', ozel: 1, yok: petVar(k, id), al: q => petAl(q, id) })),
+      { id: 'jole', ad: '1 Kraliyet Jölesi', tl: 5, g: ['#ff9ad0', '#b8357e'], ik: 'jole', al: k => { k.jelly = say(k.jelly) + 1; } }, { id: 'jole10', ad: '10 Kraliyet Jölesi', tl: 40, g: ['#ff9ad0', '#b8357e'], ik: 'jole', al: k => { k.jelly = say(k.jelly) + 10; } }, { id: 'kur', ad: '50 arı kurabiyesi', tl: 5, g: ['#f2c98a', '#a0622a'], ik: 'kur', al: k => { k.treats = say(k.treats) + 50; } }],
   },
   hirt: {
     ad: 'lira', anahtar: () => 'hirt-kayit-' + (ls.getItem('hirt-son') ?? 0), gecer: k => k.st && typeof k.para === 'number',
     oran(k) { const l = say(k.sv, 1), a = (k.arb || []).map(q => q?.id), f = sirada(ARABA, a); return { n: yuvarla(Math.max((60 + 25 * l + 4 * l * l) * (1 + .1 * a.length), f / 20)), neden: `${l}. seviye, sıradaki araba ${yaz(f)} lira` }; },
     ver(k, n) { k.para += n; },
+    liste: k => [tlz('kserce', 'Neon Serçe', 60, 0, 'Neonlu, motoru güçlü Serçe. Aslan 92 ile başa baş.', ['#5ff5ff', '#8a5a10'], 'araba', arabaAl('kserce')),
+      tlz('kryzegt', 'Kryze GT', 300, 2, '520 beygir. Galerideki bütün arabalardan hızlı.', ['#c07bff', '#2a0f55'], 'araba', arabaAl('kryzegt')),
+      tlz('kgiy', 'Altın Racon Takımı', 80, 2, 'Altın mont, gözlük ve zincir. En yüksek karizma.', ['#ffe58a', '#7a4a05'], 'giysi', q => { q.gys = [...new Set([...(q.gys || []), ...KGIY])]; q.kom = { ...q.kom, ust: KGIY[0], goz: KGIY[1], boyun: KGIY[2] }; })].map(f => f(k)),
   },
   ucak: {
     ad: 'TL uçuş parası', anahtar: () => 'yanik-lastik-v1', gecer: k => k.planes && typeof k.money === 'number',
     oran(k) { const v = Object.keys(k.planes).filter(p => k.planes[p]), u = Math.max(1, v.length), l = 1 + Math.floor(Math.sqrt(say(k.fstat?.xp) / 200)), f = sirada(UCAK, v); return { n: yuvarla(Math.max(800 * (1 + .25 * (u - 1) + .2 * (l - 1)), f / 20)), neden: `${l}. seviye, sıradaki uçak ${yaz(f)} TL` }; },
     ver(k, n) { k.money += n; k.t = Date.now(); },
+    liste: k => [tlz('duman', 'Gökkuşağı dumanı', 20, 1, 'Gösteri dumanın yedi renk çıkar.', ['#ff6a6a', '#4a7bff'], 'duman'), tlz('altin', 'Altın kaplama', 60, 1, 'Bütün uçaklarını altınla kaplayabilirsin.', ['#ffe58a', '#a86a05'], 'ucak'),
+      tlz('guc', 'Kryze turbo', 200, 2, 'Bütün uçaklarında motor gücü %130 olur. Parayla alınmaz.', ['#c07bff', '#2a0f55'], 'motor')].map(f => f(k)),
   },
   moto: {
     ad: '₺', anahtar: () => 'cicek-moto-1', gecer: k => k.surum === 1,
     oran(k) { const g = k.gelis?.[k.motor] || {}, a = Math.min(GEL.length, Math.max(0, say(g.motor)), Math.max(0, say(g.lastik))), f = GEL[Math.min(a, GEL.length - 1)]; return { n: yuvarla(f / 10), neden: a < GEL.length ? `sıradaki geliştirme ${yaz(f)} ₺` : 'motorunun bütün geliştirmeleri tamam' }; },
     ver(k, n) { k.para = say(k.para) + n; },
+    liste: k => [tlz('altin', 'Altın boya', 20, 1, 'Metal parlaklığında altın boya.', ['#ffe58a', '#a86a05'], 'moto'), tlz('neon', 'Neon jant', 30, 1, 'Tekerlerin mavi mavi parlar.', ['#5ff5ff', '#1348a8'], 'teker'),
+      tlz('turbo', 'Kryze turbo', 200, 2, 'Bütün motorların %20 daha güçlü. Garajın en üstünden de hızlı.', ['#c07bff', '#2a0f55'], 'motor')].map(f => f(k)),
   },
   'blood-mirror': {
     anahtar: () => 'bloodmirror1', gecer: k => typeof k === 'object',
-    liste(k) { const g = say(k.gece), n = Array.isArray(k.not) ? k.not : [], eksik = [...Array(12).keys()].filter(i => !n.includes(i)); return [{ id: 'gece', ad: g < 4 ? `${g + 2}. geceyi aç` : 'Bütün geceler açık', tl: 20 + 10 * g, yok: g >= 4, al: q => { q.gece = say(q.gece) + 1; } }, { id: 'not', ad: eksik.length ? 'Kayıp bir not' : 'Bütün notlar sende', tl: 5, yok: !eksik.length, al: q => { q.not = [...(Array.isArray(q.not) ? q.not : []), eksik[0]]; } }]; },
+    liste(k) { const g = say(k.gece), n = Array.isArray(k.not) ? k.not : [], eksik = [...Array(12).keys()].filter(i => !n.includes(i)); return [tlz('ayna', 'Altın el aynası', 40, 1, 'Suret’i altın çerçeveden izle.', ['#ffe58a', '#6a3a05'], 'ayna')(k), tlz('fener', 'Kryze feneri', 120, 2, 'Oyundaki fenerden çok daha parlak ve uzun.', ['#d9c2ff', '#2a0f55'], 'fener')(k), tlz('can', 'Kalıcı ek can', 150, 2, 'Tek başına her geceye 1 fazla canla başlarsın.', ['#ff7a6b', '#5c0a14'], 'kalp')(k),
+      { id: 'can3', ad: '3 gecelik ek can', tl: 10, d: 0, ac: `Sıradaki 3 gecede 1 fazla can.${say(k.ekcan) ? ` Kalan: ${say(k.ekcan)}` : ''}`, g: ['#ffb3a8', '#a02a2a'], ik: 'kalp', al: q => { q.ekcan = say(q.ekcan) + 3; } }, { id: 'gece', g: ['#7a86b8', '#141a33'], ik: 'gece', ad: g < 4 ? `${g + 2}. geceyi aç` : 'Bütün geceler açık', tl: 20 + 10 * g, yok: g >= 4, al: q => { q.gece = say(q.gece) + 1; } }, { id: 'not', g: ['#e8d9b0', '#6a5228'], ik: 'not', ad: eksik.length ? 'Kayıp bir not' : 'Bütün notlar sende', tl: 5, yok: !eksik.length, al: q => { q.not = [...(Array.isArray(q.not) ? q.not : []), eksik[0]]; } }]; },
   },
   satranc: {
     anahtar: () => 'cicek-satranc-1', gecer: k => k.v === 1,
-    liste(k) { const v = Array.isArray(k.ozel) ? k.ozel : [], u = (id, ad, tl) => ({ id, ad: v.includes(id) ? ad + ' (sende)' : ad, tl, yok: v.includes(id), al: q => { q.ozel = [...(Array.isArray(q.ozel) ? q.ozel : []), id]; q.t = Date.now(); } }); return [u('altin', 'Altın tahta', 25), u('zumrut', 'Zümrüt tahta', 25), u('altintas', 'Altın ve gümüş taşlar', 50)]; },
+    liste(k) { const v = Array.isArray(k.ozel) ? k.ozel : [], u = (id, ad, tl, g, ik = 'tas') => ({ id, ad: v.includes(id) ? ad + ' (sende)' : ad, tl, d: 1, ozel: 1, ac: ik === 'tas' ? 'Yalnız TL puanla alınan taş takımı.' : 'Yalnız TL puanla alınan tahta.', g, ik, yok: v.includes(id), al: q => { q.ozel = [...(Array.isArray(q.ozel) ? q.ozel : []), id]; q.t = Date.now(); } }); return [u('yakut', 'Yakut tahta', 15, ['#f6c9c4', '#a3203a'], 'tahta'), u('altin', 'Altın tahta', 25, ['#f7e6b0', '#b8892b'], 'tahta'), u('zumrut', 'Zümrüt tahta', 25, ['#d9efe0', '#1f7a5a'], 'tahta'), u('altintas', 'Altın ve gümüş taşlar', 50, ['#f5cf5a', '#5d6672']), u('elmas', 'Elmas ve ametist taşlar', 100, ['#c9f4ff', '#6a2fb8'])]; },
   },
 };
 export const durum = o => { const M = MAGAZA[o]; if (!M) return null; const k = oku(M.anahtar()); if (!k || typeof k !== 'object' || !M.gecer(k)) return { M, k: null }; return { M, k, oran: M.oran?.(k), liste: M.liste?.(k) || [] }; };
 /** Satın alma: önce hesaptaki puan düşer (sunucu eksiye izin vermez), sonra kayda eklenir. */
-export async function al({ F, db, uid, oyun, tl, urun }) {
+export async function al({ F, db, uid, oyun, tl, urun, canli }) {
+  if (canli) return canliAl({ F, db, uid, oyun, tl, urun, canli });
   const B = await import('./bulut.js'); const c = await B.indir(oyun); if (c) throw { tr: 'Hesabındaki kayıt ile bu cihazdaki farklı. Önce oyuna bir kez gir, hangisiyle devam edeceğini seç.' };
   const d = durum(oyun); if (!d?.k) throw { tr: 'Önce oyuna bir kez gir.' }; const u = urun && d.liste.find(q => q.id === urun); if (urun && (!u || u.yok)) throw { tr: 'Bunu artık alamazsın.' }; if (u) tl = u.tl; if (!Number.isInteger(tl) || tl < 1) throw { tr: 'Tam sayı yaz.' };
-  const r = F.doc(db, 'kullanici', uid); await F.runTransaction(db, async t => { const v = (await t.get(r)).data().tl || 0; if (v < tl) throw { tr: `Puanın yetmiyor. Sende ${v} TL puan var.` }; t.update(r, { tl: v - tl }); });
+  await ode(F, db, uid, tl);
   let n = 0; if (u) u.al(d.k); else { n = d.oran.n * tl; d.M.ver(d.k, n); }
   try { ls.setItem(d.M.anahtar(), JSON.stringify(d.k)); } catch (e) { console.warn(e); throw { tr: 'Tarayıcı kaydetmeye izin vermedi. Yönetime yaz, puanın geri verilsin.' }; }
   await B.yukle(oyun).catch(e => console.warn('kayıt sonra yüklenecek', e)); return u ? u.ad : `${yaz(n)} ${d.M.ad}`;
+}
+async function ode(F, db, uid, tl) { const r = F.doc(db, 'kullanici', uid); await F.runTransaction(db, async t => { const v = (await t.get(r)).data()?.tl || 0; if (v < tl) throw { tr: `Puanın yetmiyor. Sende ${v} TL puan var.` }; t.update(r, { tl: v - tl }); }); }
+/** Oyun açıkken satın alma: canlı kayda eklenir. canli: { kayit(), bitti(urunId) } */
+export const canliDurum = (oyun, k) => { const M = MAGAZA[oyun]; return { M, k, oran: M.oran?.(k), liste: M.liste?.(k) || [] }; };
+async function canliAl({ F, db, uid, oyun, tl, urun, canli }) {
+  const M = MAGAZA[oyun], bul = () => M.liste?.(canli.kayit()).find(q => q.id === urun), u = urun && bul(); if (urun && (!u || u.yok)) throw { tr: 'Bu zaten sende.' }; if (u) tl = u.tl; if (!Number.isInteger(tl) || tl < 1) throw { tr: 'Tam sayı yaz.' };
+  const n = u ? 0 : M.oran(canli.kayit()).n * tl; await ode(F, db, uid, tl);
+  if (u) u.al(canli.kayit()); else M.ver(canli.kayit(), n); canli.bitti(urun || 'para');
+  const B = await import('./bulut.js'); B.yenile(); B.yukle(oyun).catch(e => console.warn('kayıt sonra yüklenecek', e)); return u ? u.ad : `${yaz(n)} ${M.ad}`;
 }

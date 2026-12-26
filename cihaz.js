@@ -29,4 +29,6 @@
   let guc = 1; try { const g = document.createElement('canvas').getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); guc = /swiftshader|llvmpipe|software|basic render/i.test(n) ? 0 : /nvidia|geforce|rtx|gtx|radeon (rx|pro)|apple m\d|arc\(tm\) [ab]\d/i.test(n) ? 2 : 1; g.getExtension('WEBGL_lose_context')?.loseContext(); } catch { guc = 0; }
   const k = 'kryze-cihaz:' + location.pathname.split('/')[1]; window.KRYZE_C = { cihaz: sec, mod, yeni: oku(k) !== sec, guc }; yaz(k, sec); window.KRYZE_C.ad = oku('kryze-ad') || '';
   if (oku('kryze-uid')) { let dur = 0; const gonder = async () => { if (dur) return; try { const b = await import('/site/bulut.js'); if (!await b.yukle(b.OYUN[location.pathname.split('/')[1]])) dur = 1; } catch (e) { console.warn('kayıt yüklenemedi', e); } }; setTimeout(gonder, 20000); setInterval(gonder, 180000); document.addEventListener('visibilitychange', () => { if (document.hidden) gonder(); }); }
+  // oyun içi TL puan mağazası
+  if (/^https?:/.test(location.protocol)) addEventListener('load', () => setTimeout(() => import('/site/oyun-magaza.js').catch(e => console.warn('mağaza açılamadı', e)), 1200));
 })();

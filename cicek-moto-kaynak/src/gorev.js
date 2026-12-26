@@ -21,10 +21,10 @@ export function gorevAl(n) {
 
 // --- Garaj ---
 export const FIYAT = [500, 1500, 3500, 7000, 12000], GELISTIRME = [{ id: 'motor', ad: 'Motor gücü', etki: (n) => `+%${n * 6} güç` }, { id: 'lastik', ad: 'Lastik', etki: (n) => `+%${n * 3} tutuş` }];
-export const BOYALAR = ['#a5120f', '#1240a8', '#f2b705', '#1f8a4c', '#e8590c', '#7b2cbf', '#ff4f9a', '#15181b', '#e9ecee'], BOYA_FIYAT = 400;
+export const BOYALAR = ['#a5120f', '#1240a8', '#f2b705', '#1f8a4c', '#e8590c', '#7b2cbf', '#ff4f9a', '#15181b', '#e9ecee'], BOYA_FIYAT = 400, ALTIN = '#e0a422'; // altın boya ve turbo yalnız TL puanla
 const sev = (g, k) => Math.max(0, Math.min(FIYAT.length, Math.floor(+(g || {})[k]) || 0));
-export function gelistir(s, g, renk) {
-  const a = sev(g, 'motor'), b = sev(g, 'lastik'), y = { ...s, bg: s.bg * (1 + a * .06), hiz: s.hiz * (1 + a * .02) }; if (BOYALAR.includes(renk)) y.renk = renk; y.tutusK = 1 + b * .03; return y;
+export function gelistir(s, g, renk, z = {}) {
+  const a = sev(g, 'motor'), b = sev(g, 'lastik'), t = z.turbo ? 1 : 0, y = { ...s, bg: s.bg * (1 + a * .06) * (1 + t * .2), hiz: s.hiz * (1 + a * .02) * (1 + t * .07) }; if (BOYALAR.includes(renk) || (renk === ALTIN && z.altin)) y.renk = renk; y.tutusK = 1 + b * .03; return y;
 }
 export const seviye = sev;
 

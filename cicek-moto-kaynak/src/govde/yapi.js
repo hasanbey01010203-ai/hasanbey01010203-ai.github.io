@@ -129,7 +129,7 @@ export class Yapi {
   constructor() { this.dugum = {}; this.cikartmalar = []; }
   /** ayna: true -> x'e göre eşi de eklenir */
   ekle(ad, g, mat, { ayna = false } = {}) {
-    const [renk, r, m, e = 0] = typeof mat === 'string' ? MAT[mat] : mat;
+    let [renk, r, m, e = 0] = typeof mat === 'string' ? MAT[mat] : mat; if (renk === '#e0a422') { r = .17; m = .95; } // altın boya
     const c = new THREE.Color(renk), n = g.attributes.position.count;
     const yap = (q) => {
       const col = new Float32Array(n * 3), oz = new Float32Array(n * 3);

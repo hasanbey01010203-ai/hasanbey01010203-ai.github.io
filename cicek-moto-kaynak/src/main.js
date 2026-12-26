@@ -14,7 +14,7 @@ import { AKSESUARLAR } from './aksesuar.js';
 import { kazaKur, kazaAdim as savrulmaAdim, surucuTak as tak } from './kaza.js';
 import { onlineKur } from './uzak.js';
 import { Yaris } from './yaris.js';
-import { Gorevler, Hayalet, gelistir, seviye, GELISTIRME, FIYAT, BOYALAR, BOYA_FIYAT } from './gorev.js';
+import { Gorevler, Hayalet, gelistir, seviye, GELISTIRME, FIYAT, BOYALAR, ALTIN, BOYA_FIYAT } from './gorev.js';
 
 const $ = (s) => document.querySelector(s);
 const sayi = (n, b = 0) => n.toLocaleString('tr-TR', { minimumFractionDigits: b, maximumFractionDigits: b });
@@ -35,7 +35,7 @@ function kur() {
   addEventListener('resize', boyutla); addEventListener('orientationchange', () => setTimeout(boyutla, 250));
 
   function motorSec(id) {
-    const s = MOTORLAR.find(q => q.id === id) || MOTORLAR[0]; m = motorHazirla(gelistir(s, kayit.gelis[s.id], kayit.boya[s.id])); kayit.motor = s.id; kaydet(kayit);
+    const s = MOTORLAR.find(q => q.id === id) || MOTORLAR[0]; m = motorHazirla(gelistir(s, kayit.gelis[s.id], kayit.boya[s.id], kayit.tlz)); kayit.motor = s.id; kaydet(kayit);
     if (m3) m3.sil(); if (surucu) surucu.sil(); m3 = new Motor3D(m, dunya.aniso, kayit.aks[m.id]); motorKok.add(m3.kok); surucu = new Surucu(m3.olcu.kask); m3.kok.add(surucu.kok);
     // Modelin kökü yerde, arka aksın altında; fizik merkezi ağırlık merkezi
     m3.kok.position.set(0, -m.agirlikY, -m.agirlikZ);
@@ -45,18 +45,18 @@ function kur() {
   // --- Para ve aksesuar ---
   const tl = (n) => sayi(Math.floor(n)) + ' ₺', kazanc = (sn) => Math.round((sn * 20 + sn * sn * 2.5) * (2 - f.yardim)); // uzun kaldırış daha çok öder
   function paraYaz() { document.querySelectorAll('.para').forEach(e => { e.textContent = tl(kayit.para); }); }
-  function aksesuarYaz() { const t = kayit.aks[m.id] || {}; $('#aksMotor').textContent = m.ad; $('#aksListe').innerHTML = AKSESUARLAR.map(a => { const var_ = a.id in t; return `<li><span>${a.ad}</span><button data-id="${a.id}" class="${t[a.id] ? 'takili' : ''}" ${!var_ && kayit.para < a.fiyat ? 'disabled' : ''}>${!var_ ? tl(a.fiyat) : t[a.id] ? 'Çıkar' : 'Tak'}</button></li>`; }).join(''); }
+  function aksesuarYaz() { const t = kayit.aks[m.id] || {}; $('#aksMotor').textContent = m.ad; $('#aksListe').innerHTML = AKSESUARLAR.filter(a => !a.tl || kayit.tlz.neon).map(a => { const var_ = a.id in t; return `<li><span>${a.ad}</span><button data-id="${a.id}" class="${t[a.id] ? 'takili' : ''}" ${!var_ && kayit.para < a.fiyat ? 'disabled' : ''}>${!var_ && a.fiyat ? tl(a.fiyat) : t[a.id] ? 'Çıkar' : 'Tak'}</button></li>`; }).join(''); }
   function modelYenile() { if (surucu.kok.parent) surucu.kok.removeFromParent(); m3.sil(); m3 = new Motor3D(m, dunya.aniso, kayit.aks[m.id]); m3.kok.position.set(0, -m.agirlikY, -m.agirlikZ); motorKok.add(m3.kok); m3.kok.add(surucu.kok); }
   $('#aksListe').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const a = AKSESUARLAR.find(q => q.id === b.dataset.id), t = kayit.aks[m.id] ||= {}; if (!(a.id in t)) { if (kayit.para < a.fiyat) return; kayit.para -= a.fiyat; t[a.id] = true; } else t[a.id] = !t[a.id]; kaydet(kayit); paraYaz(); aksesuarYaz(); modelYenile(); $(`#aksListe [data-id=${a.id}]`)?.focus(); });
   // Garaj: motor gücü, lastik, boya
   function garajYaz() {
     const g = kayit.gelis[m.id] || {}, b = kayit.boya[m.id] || MOTORLAR.find(q => q.id === m.id).renk;
     $('#gelListe').innerHTML = GELISTIRME.map(q => { const n = seviye(g, q.id), f = FIYAT[n]; return `<li><span>${q.ad} <i>${'●'.repeat(n)}${'○'.repeat(FIYAT.length - n)}</i><small>${n ? q.etki(n) : 'Fabrika ayarı'}</small></span><button data-gel="${q.id}" ${!f || kayit.para < f ? 'disabled' : ''}>${f ? tl(f) : 'En üst'}</button></li>`; }).join('');
-    $('#boyaListe').innerHTML = BOYALAR.map(r => `<button data-boya="${r}" style="background:${r}" aria-label="Boya ${r}" aria-pressed="${r === b}"></button>`).join('');
+    $('#boyaListe').innerHTML = [...BOYALAR, ...(kayit.tlz.altin ? [ALTIN] : [])].map(r => `<button data-boya="${r}" style="background:${r}" aria-label="Boya ${r}" aria-pressed="${r === b}"></button>`).join('');
   }
-  function tazele(mesaj) { const id = m.id, s = MOTORLAR.find(q => q.id === id); kaydet(kayit); paraYaz(); m = motorHazirla(gelistir(s, kayit.gelis[id], kayit.boya[id])); f.motorSec(m); koy(A[$('#yerler [aria-pressed=true]')?.dataset.yer] || A.basla); ayarUygula(); modelYenile(); garajYaz(); aksesuarYaz(); ses.para(); $('#garajNot').textContent = mesaj; }
+  function tazele(mesaj) { const id = m.id, s = MOTORLAR.find(q => q.id === id); kaydet(kayit); paraYaz(); m = motorHazirla(gelistir(s, kayit.gelis[id], kayit.boya[id], kayit.tlz)); f.motorSec(m); koy(A[$('#yerler [aria-pressed=true]')?.dataset.yer] || A.basla); ayarUygula(); modelYenile(); garajYaz(); aksesuarYaz(); ses.para(); $('#garajNot').textContent = mesaj; }
   $('#gelListe').addEventListener('click', (e) => { const k = e.target.closest('[data-gel]'); if (!k) return; const g = kayit.gelis[m.id] ||= {}, n = seviye(g, k.dataset.gel), p = FIYAT[n]; if (!p || kayit.para < p) return; kayit.para -= p; g[k.dataset.gel] = n + 1; tazele('Takıldı, motorun güçlendi.'); });
-  $('#boyaListe').addEventListener('click', (e) => { const k = e.target.closest('[data-boya]'); if (!k || k.getAttribute('aria-pressed') === 'true') return; if (kayit.para < BOYA_FIYAT) { $('#garajNot').textContent = `Boya ${BOYA_FIYAT} ₺, biraz daha para kazan.`; return; } kayit.para -= BOYA_FIYAT; kayit.boya[m.id] = k.dataset.boya; tazele('Yeni boya hayırlı olsun.'); });
+  $('#boyaListe').addEventListener('click', (e) => { const k = e.target.closest('[data-boya]'); if (!k || k.getAttribute('aria-pressed') === 'true') return; if (k.dataset.boya === ALTIN) { kayit.boya[m.id] = ALTIN; return tazele('Altın boya takıldı.'); } if (kayit.para < BOYA_FIYAT) { $('#garajNot').textContent = `Boya ${BOYA_FIYAT} ₺, biraz daha para kazan.`; return; } kayit.para -= BOYA_FIYAT; kayit.boya[m.id] = k.dataset.boya; tazele('Yeni boya hayırlı olsun.'); });
   $('#aksAc').onclick = () => { garajYaz(); $('#garajNot').textContent = ''; aksesuarYaz(); $('#aksesuarlar').showModal(); }; $('#aksKapat').onclick = () => $('#aksesuarlar').close();
   function koy(b) { f.koy(b.x, b.z, b.yon); don = [0, 0]; kaza = null; surucuTak(); kopyala(); onceki = { ...simdi }; kam.otur(f); efekt.sil(); }
   function surucuTak() { tak(surucu, m3); }
@@ -158,6 +158,8 @@ function kur() {
     dunya.izle(ara.x, ara.y, ara.z); dunya.otZaman.value = zaman; dunya.otGuncelle(ara.x, ara.z, boyutK.ot); r.render(sahne, kam.k); void bak;
   }
   paraYaz(); motorSec(kayit.motor); kalite.sec(kayit.ayar.kalite); goster('menu'); r.compile(sahne, kam.k); ciz(.016); $('#yukleniyor').remove(); requestAnimationFrame(kare);
+  // oyun içi TL puan mağazası (/site/oyun-magaza.js)
+  window.KRYZE_DUKKAN = { kayit: () => kayit, acik: () => durum !== 'sur' && !document.querySelector('dialog[open]'), yer: 'right:calc(1rem + env(safe-area-inset-right));top:calc(1rem + env(safe-area-inset-top))', once: () => { if (durum === 'sur') duraklat(); }, bitti(id) { if (id === 'altin') kayit.boya[m.id] = ALTIN; if (id === 'neon') (kayit.aks[m.id] ||= {}).neon = true; tazele(''); } };
   window.__oyun = { f: () => f, r, kam, kalite, sur, koy, motorSec, kayit, modelYenile, paraYaz, A, dunya, ses, girdi, ciz, gorevler, hayalet, garajYaz, durum: () => durum, online, yaris };
 }
 // Yükleniyor yazısı ekrana çıksın diye bir kare bekle
