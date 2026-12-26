@@ -13,10 +13,16 @@
     <title>ABYSSAL · Legends of the Ocean | Kryze</title>
     <script  src="/cihaz.js"></script>
     <script  src="/online.js"></script>
-    <script type="module" crossorigin src="./assets/index-CnlB643E.js"></script>
+    <script type="module" crossorigin src="./assets/tide-v2.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-DQHIA1p8.js">
-    <link rel="modulepreload" crossorigin href="./assets/physics-OnF19VgH.js">
     <link rel="stylesheet" crossorigin href="./assets/index-PVDY6CS_.css">
+  <style>
+      #gauge:not(:empty){background:linear-gradient(125deg,#062539f7,#093d49f2);box-shadow:0 6px 24px #00142352}
+      #gauge[data-stage="fight"] .track:first-of-type{background:linear-gradient(90deg,#ffca6044 32%,#38efb866 32% 70%,#ff584966 70%)}
+      #gauge[data-stage="bite"]{color:#ffdf87;border-color:currentColor}
+      #gauge .track b{transition:width 75ms linear}
+      @media(max-height:500px){#gauge{bottom:22%;max-width:42vw;font-size:11px}}
+    </style>
   </head>
   <body>
     <canvas id="view"></canvas>
