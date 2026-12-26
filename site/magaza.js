@@ -4,26 +4,28 @@ const ls = localStorage, oku = k => { try { return JSON.parse(ls.getItem(k)); } 
 const KIS = ['', ' bin', ' milyon', ' milyar', ' trilyon', ' katrilyon', ' kentilyon', ' sekstilyon', ' septilyon', ' oktilyon'];
 export const yaz = n => { n = Math.floor(n); if (n < 1e6) return n.toLocaleString('tr-TR'); const e = Math.min(KIS.length - 1, Math.floor(Math.log10(n) / 3)), v = n / 10 ** (e * 3); return v.toLocaleString('tr-TR', { maximumFractionDigits: v < 10 ? 2 : v < 100 ? 1 : 0 }) + KIS[e]; };
 const yuvarla = n => { if (n < 100) return Math.max(1, Math.round(n)); const b = 10 ** (Math.floor(Math.log10(n)) - 1); return Math.floor(n / b) * b; };
+// 1 TL puanın oyun parası karşılığı bu kadar kat artırılır
+const DEGER = 200;
 export const MAGAZA = {
   honey: {
     ad: 'bal', anahtar: () => 'honey-legends-save', gecer: k => Array.isArray(k.bees),
-    oran(k) { const l = say(k.lvl, 1), a = Math.max(1, boy(k.visited)); return { n: yuvarla(Math.max(1000 * l * l * (.7 + .1 * a), say(k.gelir) * 90)), neden: `${l}. seviye, ${a} bölge açık` }; },
+    oran(k) { const l = say(k.lvl, 1), a = Math.max(1, boy(k.visited)); return { n: DEGER * yuvarla(Math.max(1000 * l * l * (.7 + .1 * a), say(k.gelir) * 90)), neden: `${l}. seviye, ${a} bölge açık` }; },
     ver(k, n) { k.honey = say(k.honey) + n; },
     liste: () => [{ id: 'jole', ad: '1 Kraliyet Jölesi', tl: 5, al: k => { k.jelly = say(k.jelly) + 1; } }, { id: 'jole10', ad: '10 Kraliyet Jölesi', tl: 40, al: k => { k.jelly = say(k.jelly) + 10; } }, { id: 'kur', ad: '50 arı kurabiyesi', tl: 5, al: k => { k.treats = say(k.treats) + 50; } }],
   },
   hirt: {
     ad: 'lira', anahtar: () => 'hirt-kayit-' + (ls.getItem('hirt-son') ?? 0), gecer: k => k.st && typeof k.para === 'number',
-    oran(k) { const l = say(k.sv, 1), a = (k.arb || []).length; return { n: yuvarla((60 + 25 * l + 4 * l * l) * (1 + .1 * a)), neden: `${l}. seviye, ${a} araç` }; },
+    oran(k) { const l = say(k.sv, 1), a = (k.arb || []).length; return { n: DEGER * yuvarla((60 + 25 * l + 4 * l * l) * (1 + .1 * a)), neden: `${l}. seviye, ${a} araç` }; },
     ver(k, n) { k.para += n; },
   },
   ucak: {
     ad: 'TL uçuş parası', anahtar: () => 'yanik-lastik-v1', gecer: k => k.planes && typeof k.money === 'number',
-    oran(k) { const u = Math.max(1, Object.values(k.planes).filter(Boolean).length), l = 1 + Math.floor(Math.sqrt(say(k.fstat?.xp) / 200)); return { n: yuvarla(800 * (1 + .25 * (u - 1) + .2 * (l - 1))), neden: `${l}. seviye, ${u} uçak` }; },
+    oran(k) { const u = Math.max(1, Object.values(k.planes).filter(Boolean).length), l = 1 + Math.floor(Math.sqrt(say(k.fstat?.xp) / 200)); return { n: DEGER * yuvarla(800 * (1 + .25 * (u - 1) + .2 * (l - 1))), neden: `${l}. seviye, ${u} uçak` }; },
     ver(k, n) { k.money += n; k.t = Date.now(); },
   },
   moto: {
     ad: '₺', anahtar: () => 'cicek-moto-1', gecer: k => k.surum === 1,
-    oran(k) { const a = Object.values(k.aks || {}).reduce((t, m) => t + boy(m), 0), r = Math.min(25, say(k.rekor?.kaldirma)); return { n: yuvarla(10 * (1 + .2 * a + .1 * r)), neden: `ön kaldırma rekorun ${r.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} sn, ${a} aksesuar` }; },
+    oran(k) { const a = Object.values(k.aks || {}).reduce((t, m) => t + boy(m), 0), r = Math.min(25, say(k.rekor?.kaldirma)); return { n: DEGER * yuvarla(10 * (1 + .2 * a + .1 * r)), neden: `ön kaldırma rekorun ${r.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} sn, ${a} aksesuar` }; },
     ver(k, n) { k.para = say(k.para) + n; },
   },
   'blood-mirror': {

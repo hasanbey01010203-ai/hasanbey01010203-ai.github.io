@@ -58,6 +58,7 @@ form>div{display:flex;justify-content:space-between;align-items:center;gap:12px;
 #yo b,#il b{margin-right:8px}
 .rz{font-size:12px;font-weight:700;color:#17130a;background:var(--v);border-radius:4px;padding:1px 6px;margin-right:8px}#yo .cz{border-left:4px solid var(--r);padding-left:16px}#efs{margin-top:34px}#efs h3{margin-bottom:10px;color:#ff7a6b}#ef{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:700;font-size:18px}
 .sil{background:none;border:0;color:var(--s);font-size:13px;text-decoration:underline;cursor:pointer;float:right;padding:4px}
+.kodl li{display:flow-root;padding:5px 0}
 #il .cv{color:var(--v);font-size:14px;margin-top:5px}
 #yonetim form{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 28px}#yonetim input{flex:1 1 180px;width:auto}#yonetim select{width:auto}
 dialog{margin:auto;width:min(430px,calc(100vw - 32px));max-height:88vh;overflow:auto;background:var(--k);color:var(--y);border:1px solid var(--c);border-radius:14px;padding:28px}
