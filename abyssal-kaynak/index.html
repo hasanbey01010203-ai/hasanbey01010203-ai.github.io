@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffcb64' d='M15 1h2v15q8 0 8-12h3q0 14-11 16v11h-2V20Q4 18 4 4h3q0 12 8 12z'/%3E%3C/svg%3E"
+    />
+    <title>ABYSSAL · Legends of the Ocean | Kryze</title>
+    <script vite-ignore src="/cihaz.js"></script>
+    <script vite-ignore src="/online.js"></script>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <section id="title">
+      <a class="back" href="/"><i data-icon="back"></i> KRYZE</a>
+      <div class="intro">
+        <svg
+          class="crest"
+          viewBox="0 0 220 104"
+          fill="none"
+          stroke="currentColor"
+        >
+          <path
+            d="M0 54H64M156 54H220M36 49l5 5-5 5-5-5zM184 49l5 5-5 5-5-5z"
+          />
+          <circle
+            cx="110"
+            cy="54"
+            r="41"
+            stroke-dasharray="1 4.36"
+            stroke-width="4"
+          />
+          <circle cx="110" cy="54" r="36" />
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M110 0l8 24-6-4 1 39q13-1 13-21l-6 5 12-22 6 22-6-5q0 25-19 28l-3 35-3-35Q88 63 88 38l-6 5 6-22 12 22-6-5q0 20 13 21l1-39-6 4zM55 54l27-3-5 3 5 3zm110 0-27 3 5-3-5-3z"
+          />
+          <path
+            d="M71 73q12-8 29 0t30 0q8-4 18-2M85 80q8-4 18 0t23 0q5-3 12-3"
+            stroke-width="2"
+          />
+        </svg>
+        <h1>Abyssal</h1>
+        <div class="sub">Legends of the Ocean</div>
+        <div class="menu">
+          <button id="play" disabled>
+            <i data-icon="play"></i><span id="playtext">Yükleniyor…</span>
+          </button>
+          <button data-do="book">
+            <i data-icon="book"></i> Kaptan günlüğü
+          </button>
+          <button data-do="settings"><i data-icon="gear"></i> Ayarlar</button>
+        </div>
+      </div>
+      <div class="modes" id="modes"></div>
+      <div class="loc">
+        <i data-icon="pin"></i>
+        <div><small>TURKUAZ KIYI</small>Sunrise Harbor</div>
+      </div>
+    </section>
+    <div id="tools">
+      <button data-do="sound" aria-label="Ses"></button
+      ><button data-do="full" aria-label="Tam ekran">
+        <i data-icon="full"></i>
+      </button>
+    </div>
+    <section id="hud" hidden>
+      <div id="status"></div>
+      <div id="bar"></div>
+      <button id="map" data-do="map" aria-label="Harita">
+        <canvas id="radar" width="200" height="200"></canvas>
+      </button>
+      <div id="joy"><b></b></div>
+      <div id="tip"></div>
+      <div id="gauge"></div>
+      <button id="action"><i data-icon="hook"></i><span>Olta at</span></button>
+      <button id="boat" data-do="boat" aria-label="Tekne">
+        <i data-icon="boat"></i>
+      </button>
+      <button id="dive" data-do="dive" aria-label="Dal">
+        <i data-icon="down"></i>
+      </button>
+      <button id="jump" data-do="jump" aria-label="Zıpla">
+        <i data-icon="up"></i>
+      </button>
+      <button data-do="cancel" id="cancel" hidden>Geri çek</button>
+    </section>
+    <div id="toast" role="status"></div>
+    <dialog id="panel"></dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -51,7 +51,7 @@ service cloud.firestore {
         allow read, delete: if giris() && request.auth.uid == u;
         allow create: if giris() && request.auth.uid == u && kayitTamam() && request.resource.data.n == 1;
         allow update: if giris() && request.auth.uid == u && kayitTamam() && request.resource.data.n == resource.data.n + 1;
-        function kayitTamam() { return o in ['blood-mirror', 'honey', 'ucak', 'hirt', 'satranc', 'moto'] && request.resource.data.keys().hasOnly(['v', 'n', 't']) && request.resource.data.v is string && request.resource.data.v.size() < 900000 && request.resource.data.t == request.time; }
+        function kayitTamam() { return o in ['blood-mirror', 'honey', 'ucak', 'hirt', 'satranc', 'moto', 'abyssal'] && request.resource.data.keys().hasOnly(['v', 'n', 't']) && request.resource.data.v is string && request.resource.data.v.size() < 900000 && request.resource.data.t == request.time; }
       }
     }
 

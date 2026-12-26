@@ -10,7 +10,9 @@ const ALET = i => (i < 24 ? 38.25 * 2.62 ** (i - 1) * 1.028 ** ((i - 1) ** 2 * .
 const ARABA = { serce: 14000, poyraz: 22000, simsek: 31000, kartopu: 36000, aslan: 48000, karinca: 34000, toraman: 52000, cinar: 78000, kaplan: 96000, anadolu: 125000, dolmus: 88000, dutdut: 60000, firtina: 185000, yildirim: 260000, reis: 390000 }, UCAK = { r44: 12000, hurkus: 20000, b350: 35000, gokbey: 45000, hurjet: 55000, g650: 60000, atak: 70000, f16: 90000, b738: 110000, kaan: 130000, b744: 160000, a380: 220000 }, GEL = [500, 1500, 3500, 7000, 12000];
 const sirada = (f, sende) => { const L = Object.keys(f).filter(k => !sende.includes(k)).map(k => f[k]); return L.length ? Math.min(...L) : Math.max(...Object.values(f)); };
 const enUst = L => Math.max(0, ...(Array.isArray(L) ? L.map(Number).filter(Number.isFinite) : []));
+import {store as abyssal} from '../abyssal/goods.js';
 export const MAGAZA = {
+  abyssal,
   honey: {
     ad: 'bal', anahtar: () => 'honey-legends-save', gecer: k => Array.isArray(k.bees),
     oran(k) {
@@ -46,10 +48,24 @@ export const MAGAZA = {
 };
 export const durum = o => { const M = MAGAZA[o]; if (!M) return null; const k = oku(M.anahtar()); if (!k || typeof k !== 'object' || !M.gecer(k)) return { M, k: null }; return { M, k, oran: M.oran?.(k), liste: M.liste?.(k) || [] }; };
 /** Satın alma: önce hesaptaki puan düşer (sunucu eksiye izin vermez), sonra kayda eklenir. */
-export async function al({ F, db, uid, oyun, tl, urun }) {
+export async function al(istek) {
+  if (istek.oyun === 'abyssal' && navigator.locks) {
+    return navigator.locks.request('kryze-abyssal-satis', () => satinAl(istek));
+  }
+  return satinAl(istek);
+}
+async function satinAl({ F, db, uid, oyun, tl, urun }) {
   const B = await import('./bulut.js'); const c = await B.indir(oyun); if (c) throw { tr: 'Hesabındaki kayıt ile bu cihazdaki farklı. Önce oyuna bir kez gir, hangisiyle devam edeceğini seç.' };
   const d = durum(oyun); if (!d?.k) throw { tr: 'Önce oyuna bir kez gir.' }; const u = urun && d.liste.find(q => q.id === urun); if (urun && (!u || u.yok)) throw { tr: 'Bunu artık alamazsın.' }; if (u) tl = u.tl; if (!Number.isInteger(tl) || tl < 1) throw { tr: 'Tam sayı yaz.' };
+  if (oyun === 'abyssal') {
+    // Depolama engelliyse veya doluysa puan düşmeden dur.
+    const probe = 'kryze-satis-kontrol:' + oyun;
+    try { ls.setItem(probe, JSON.stringify(d.k) + ' '.repeat(256)); ls.removeItem(probe); }
+    catch { throw { tr: 'Bu cihazda kayıt için yeterli alan yok. Puan harcanmadı.' }; }
+  }
   const r = F.doc(db, 'kullanici', uid); await F.runTransaction(db, async t => { const v = (await t.get(r)).data().tl || 0; if (v < tl) throw { tr: `Puanın yetmiyor. Sende ${v} TL puan var.` }; t.update(r, { tl: v - tl }); });
+  // Sunucunun yanıtını beklerken başka sekmede kaydedilen ilerlemeyi koru.
+  if (oyun === 'abyssal') { const son = oku(d.M.anahtar()); if (son && d.M.gecer(son)) d.k = son; }
   let n = 0; if (u) u.al(d.k); else { n = d.oran.n * tl; d.M.ver(d.k, n); }
   try { ls.setItem(d.M.anahtar(), JSON.stringify(d.k)); } catch (e) { console.warn(e); throw { tr: 'Tarayıcı kaydetmeye izin vermedi. Yönetime yaz, puanın geri verilsin.' }; }
   await B.yukle(oyun).catch(e => console.warn('kayıt sonra yüklenecek', e)); return u ? u.ad : `${yaz(n)} ${d.M.ad}`;

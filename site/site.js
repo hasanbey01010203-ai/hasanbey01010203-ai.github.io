@@ -58,14 +58,49 @@ function magazaCiz() {
   $('#mgp').textContent = ben ? `${tlp().toLocaleString('tr-TR')} TL puan` : 'Giriş yapınca puanın burada görünür'; $('#mgl').replaceChildren(...OY.filter(o => MG.MAGAZA[o.id] && !SA.gizli.includes(o.id)).map(o => {
     const q = MG.durum(o.id), l = el('li'), i = el('img'), a = el('div'), b = el('button', 'dg', q.k ? 'Mağazayı aç' : 'Önce oyna'); i.src = `/site/img/${o.img}.webp`; i.alt = ''; i.loading = 'lazy'; a.append(el('h3', '', o.ad));
     if (q.oran) a.append(el('p', 'or', `1 TL = ${MG.yaz(q.oran.n)} ${q.M.ad}`), el('p', 's', q.oran.neden + '. Geliştikçe artar.')); else a.append(el('p', 's', q.k ? q.liste.map(u => u.ad).join(', ') : 'Bu cihazda kaydın yok. Oyuna bir kez gir, sonra buraya dön.'));
-    b.setAttribute('aria-label', `${o.ad}: ${b.textContent}`); b.onclick = () => (q.k ? magazaPen(o) : location.assign('#oyunlar')); l.append(i, a, b); return l;
+    b.setAttribute('aria-label', `${o.ad}: ${b.textContent}`); b.onclick = () => (q.k ? magazaPen(o) : oynaMagaza(o)); l.append(i, a, b); return l;
   }));
+}
+function oynaMagaza(o) {
+  const a = document.createElement('a');
+  a.href = o.url; a.dataset.oyun = o.id;
+  document.body.append(a); a.click(); a.remove();
 }
 function magazaPen(o) {
   if (!ben) return girisPen(false); const q = MG.durum(o.id); if (!q.k) return magazaCiz(); const ht = el('p', 'ht'), ic = [el('p', 's', `${tlp().toLocaleString('tr-TR')} TL puanın var. Oyun başka sekmede açıksa önce kapat.`)]; let mesgul = 0;
-  const sat = async (x, b) => { if (mesgul) return; mesgul = 1; b.disabled = true; ht.textContent = ''; try { const n = await MG.al({ F, db, uid: au.currentUser.uid, oyun: o.id, ...x }); pen.close(); mes(`${o.ad}: ${n} eklendi.`); magazaCiz(); } catch (e) { ht.textContent = hata(e); b.disabled = false; } mesgul = 0; };
+  const sat = async (x, b) => { if (mesgul) return;
+    if (o.id === 'abyssal') {
+      const item = q.liste.find(u => u.id === x.urun);
+      const label = item ? item.ad : MG.yaz(q.oran.n * x.tl) + ' ' + q.M.ad;
+      if (!confirm(label + ' için ' + (item?.tl ?? x.tl) + ' TL puan harcansın mı? Ürün bu tarayıcıdaki oyun kaydına eklenir.')) return;
+    }
+    mesgul = 1; b.disabled = true; ht.textContent = ''; try { const n = await MG.al({ F, db, uid: au.currentUser.uid, oyun: o.id, ...x }); pen.close(); mes(`${o.ad}: ${n} eklendi.`); magazaCiz(); } catch (e) { ht.textContent = hata(e); b.disabled = false; } mesgul = 0; };
   if (q.oran) { const f = el('form', 'mgf'), i = el('input'), c = el('p', 'or'), s = el('div', 'sek'), b = el('button', 'dg an', 'Satın al'), g = () => { const n = Math.floor(+i.value) || 0; c.textContent = n > 0 ? `${n} TL = ${MG.yaz(n * q.oran.n)} ${q.M.ad}` : ''; b.disabled = n < 1 || n > tlp(); }; i.type = 'number'; i.min = 1; i.max = tlp(); i.step = 1; i.inputMode = 'numeric'; i.value = Math.min(10, tlp()); i.setAttribute('aria-label', 'Kaç TL puan'); i.oninput = g; for (const n of [1, 10, 50, 100].filter(n => n <= tlp()).concat(tlp() ? [tlp()] : [])) { const k = el('button', '', n === tlp() ? `Hepsi (${n})` : n + ' TL'); k.type = 'button'; k.onclick = () => { i.value = n; g(); }; s.append(k); } g(); f.onsubmit = e => { e.preventDefault(); sat({ tl: Math.floor(+i.value) }, b); }; f.append(i, s, c, b); ic.push(f); }
-  for (const u of q.liste) { const l = el('div', 'mgu'), b = el('button', 'dg', u.yok ? 'Alındı' : `${u.tl} TL`); b.disabled = u.yok || u.tl > tlp(); b.setAttribute('aria-label', `${u.ad}, ${u.tl} TL puan`); b.onclick = () => sat({ urun: u.id }, b); l.append(el('span', '', u.ad), b); ic.push(l); }
+  const filtre = q.liste.some(u => u.group) ? el('div','sek') : null;
+  const urunler = [];
+  if (filtre) {
+    const basliklar = [...new Set(q.liste.map(u => u.group))];
+    for (const ad of basliklar) {
+      const b = el('button', '', ad);
+      b.onclick = () => {
+        for (const v of filtre.children) v.setAttribute('aria-selected', String(v === b));
+        for (const [g,l] of urunler) l.style.display = g === ad ? '' : 'none';
+      };
+      filtre.append(b);
+    }
+    ic.push(el('p', 's', 'Oyundaki her ürün altınla da açılır. TL puanla aldıkların bu tarayıcıdaki kayda eklenir.'), filtre);
+  }
+  for (const u of q.liste) { const l = el('div', 'mgu'), b = el('button', 'dg', u.yok ? 'Alındı' : `${u.tl} TL`); b.disabled = u.yok || u.tl > tlp(); b.setAttribute('aria-label', `${u.ad}, ${u.tl} TL puan`); b.onclick = () => sat({ urun: u.id }, b); l.append(el('span', '', u.ad), b); ic.push(l); urunler.push([u.group,l]); }
+  if (filtre) {
+    const secilen = new URLSearchParams(location.search).get('abyssal');
+    const hedef = urunler.find((_, j) => q.liste[j].id === secilen);
+    const dugme = [...filtre.children].find(b => b.textContent === hedef?.[0]);
+    (dugme || filtre.firstChild).click();
+    if (hedef) {
+      hedef[1].style.color = 'var(--v)';
+      requestAnimationFrame(() => hedef[1].scrollIntoView({ block: 'center' }));
+    }
+  }
   if (!tlp()) ic.push(el('p', '', 'Puanın yok. VIP alınca fiyatı kadar TL puan hesabına gelir.')); pencere(o.ad + ' mağazası', ...ic, ht);
 }
 // ---------- VIP düğmeleri

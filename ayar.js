@@ -13,6 +13,7 @@ window.KRYZE = {
   ],
   // En son güncellenen en üste kendisi çıkar: güncelleme yapınca tarihi ve "yeni" yazısını değiştir.
   oyunlar: [
+    { id: 'abyssal', ad: 'ABYSSAL', url: '/abyssal/', img: 'abyssal', tarih: '2026-12-27', yazi: 'Oltanı at, misinayı koparmadan avını çek. Arkadaşlarınla denize açıl, batık hazineleri bul ve akvaryumunu doldur.', yeni: 'Yeni oyun · Legends of the Ocean', tur: 'Balıkçılık ve keşif · tek kişi ya da 2-8 arkadaş' },
     { id: 'moto', ad: 'Çiçek Moto', url: '/cicek-moto/', img: 'moto', tarih: '2026-12-27', yazi: 'Üç motordan birini seç, ön kaldır, rampadan uç, arkadaşlarınla yarış.', yeni: 'Görevler, çiçek toplama, garaj, hayaletinle yarış', tur: 'Motosiklet · tek kişi ya da 2-8 arkadaş' },
     { id: 'blood-mirror', ad: 'Blood Mirror', url: '/blood-mirror/', img: 'blood-mirror', tarih: '2026-12-27', yazi: 'Evde yalnız değilsin ve onu yalnız aynada görebiliyorsun. Eşyaları topla, arabana binip kaç.', yeni: 'Bitmeyen Kâbus geceleri, yardımlı deneme', tur: 'Korku · tek kişi ya da 2-4 arkadaş' },
     { id: 'ucak', ad: 'Çiçek Simulator', url: '/ucak-atolyesi/', img: 'ucak', tarih: '2026-12-27', yazi: 'Uçağını seç, havalan, kariyer yap ya da hava savaşına gir.', yeni: 'W ile kolay kalkış, takılınca sonraki görev açılır', tur: 'Uçuş ve hava savaşı' },
