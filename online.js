@@ -94,7 +94,7 @@
       const adim = () => temiz(KryzeOnline.hesapAdi() || A.ad?.() || 'Oyuncu'), sun = () => { const g = A.gorunus?.() ?? null; gorS = JSON.stringify(g); return { ad: adim(), g }; };
       const at = i => { const k = K.get(i); if (!k) return; K.delete(i); try { A.sil?.(k); } catch (e) { console.warn(e); } k.e.remove(); };
       const S = {
-        get acik() { return !!oda; }, get kisiler() { return K; }, kod: () => kd,
+        get acik() { return !!oda; }, get ben() { return oda ? oda.ben : ''; }, get kisiler() { return K; }, kod: () => kd,
         async gir(k, acik) {
           if (oda || bekliyor) return; bekliyor = 1; let r; try { if (acik) { for (let i = 1; ; i++) try { r = await Oda.gir(`${A.oyun}-herkes-${i}`, 8); kd = 'HERKES'; break; } catch (e) { if (!e.dolu || i > 9) throw e; } } else { kd = k.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (kd.length < 4) throw new Error('Kod 5 harf ya da rakam.'); r = await Oda.gir(`${A.oyun}-${kd}`, 8); } } finally { bekliyor = 0; }
           oda = r; await r.presence(sun()); D.classList.add('a');

@@ -13,6 +13,7 @@ window.KRYZE = {
   ],
   // En son güncellenen en üste kendisi çıkar: güncelleme yapınca tarihi ve "yeni" yazısını değiştir.
   oyunlar: [
+    { id: 'moto', ad: 'Çiçek Moto', url: '/cicek-moto/', img: 'moto', tarih: '2026-12-27', yazi: 'Üç motordan birini seç, ön kaldır, rampadan uç, arkadaşlarınla yarış.', yeni: 'Yeni oyun: birlikte sür, asfalt ve motokros yarışı', tur: 'Motosiklet · tek kişi ya da 2-8 arkadaş' },
     { id: 'blood-mirror', ad: 'Blood Mirror', url: '/blood-mirror/', img: 'blood-mirror', tarih: '2026-12-26', yazi: 'Evde yalnız değilsin ve onu yalnız aynada görebiliyorsun. Eşyaları topla, arabana binip kaç.', yeni: 'Yeni canavar, mikrofon, radyolar, arabayla kaçış', tur: 'Korku · tek kişi ya da 2-4 arkadaş' },
     { id: 'ucak', ad: 'Çiçek Simulator', url: '/ucak-atolyesi/', img: 'ucak', tarih: '2026-12-26', yazi: 'Uçağını seç, havalan, kariyer yap ya da hava savaşına gir.', yeni: 'Birlikte uç, kolay kilitlen', tur: 'Uçuş ve hava savaşı' },
     { id: 'honey', ad: 'Honey Legends', url: '/honey-legends-simulator/', img: 'honey', tarih: '2026-12-26', yazi: 'Polen topla, arılarını büyüt, adaları tek tek aç.', yeni: '20 boss, 3 arena, 3 yeni ada, 7 yeni yumurta, online', tur: 'Macera ve biriktirme' },

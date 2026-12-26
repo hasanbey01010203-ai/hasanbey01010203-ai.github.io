@@ -78,3 +78,8 @@ Denenmedi: gerçek ekran kartında hız, gerçek telefon.
 - Uçak, Honey ve Hırt aynı oda sistemini kullanır (`KryzeOnline.kur`), Satranç yalnız lobisini. Oda adı oyunun adıyla başlar, oyunlar birbirine karışmaz. Oda kuran çıkarsa sıradaki devralır.
 - Oyuna girerken `cihaz.js` önce cihazı, sonra tek kişilik mi çok oyunculu mu sorar (`KRYZE_C.mod`). Davet bağlantısı `?oda=` doğrudan çok oyunculu açar.
 - Denenmedi: gerçek eşleştirme sunucusu, gerçek internet, okul ağı.
+
+## Çiçek Moto (`/cicek-moto/`)
+- Kaynak `cicek-moto-kaynak/` (pet-similator99orj deposunun `claude/ecstatic-newton-8z0cli` dalından alındı). `npm run build` oyunu `/cicek-moto/` içine yazar, `npm test` fizik ve pilot testi.
+- Online: `src/uzak.js` (diğer sürücüler), `src/yaris.js` (yarış; herkes kendi ilerlemesini durumunda yayınlar, sunucu yok). Motorlar birbirine çarpmaz.
+- Denenmedi: gerçek telefon, farklı ağlar.
