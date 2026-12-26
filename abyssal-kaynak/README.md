@@ -1,8 +1,14 @@
 # ABYSSAL · Legends of the Ocean
 
-Kryze için tarayıcıda çalışan Türkçe, üçüncü şahıs balıkçılık oyunu. GitHub Pages, ana dalın kökündeki `/abyssal/` klasörünü sunar. Kaynaklar bu klasördedir. Ana sayfa ve oyun, aynı alan adındaki kayıt ve oda dosyalarını kullanır.
+Kryze için tarayıcıda çalışan Türkçe, üçüncü şahıs balıkçılık oyunu. GitHub Pages, ana dalın kökündeki `/abyssal/` klasörünü sunar. Bu klasör ilk TypeScript sürümünü ve testleri içerir. Ana sayfa ve oyun, aynı alan adındaki kayıt ve oda dosyalarını kullanır.
 
-## Çalıştırma
+## Canlı liman sürümü
+
+GitHub Pages üzerindeki güncel oyun doğrudan `abyssal/index.html`, `abyssal/assets/tide-v2.js` ve `abyssal/` altındaki modülleri kullanır. Olta, sal, kasaba, NPC ve kıyı hazinesi değişiklikleri `abyssal/harbor.js` ve `abyssal/harbor.css` içindedir. Sitedeki ekipman tanımları `abyssal/goods.js` dosyasındadır.
+
+Bu klasördeki eski `publish.sh` canlı giriş sayfasını ve ürünleri eski sürümle değiştirir. Liman sürümünü denerken depo kökünden `node --test abyssal-kaynak/tests/liman.test.mjs` ve ardından `python3 -m http.server 4111 --bind 127.0.0.1` çalıştırın. Adres `http://127.0.0.1:4111/abyssal/`.
+
+## İlk TypeScript sürümünü çalıştırma
 
 Node 24 ile bu klasörde `npm ci`, `npm test` ve `sh publish.sh` çalıştırın. Son komut TypeScript denetimi ve Vite derlemesinden sonra `dist` içeriğini `../abyssal` altına kopyalar. Üst dizinde `python3 -m http.server 4111 --bind 127.0.0.1` ile siteyi açın. `/abyssal/` doğrudan açıldığında ortak seçici gelir. Hızlı deneme adresi `/abyssal/?cihaz=pc&mod=tek`. Mobilde `cihaz=mobil`, çok oyunculuda `mod=cok` kullanılır. Tek başına dist, Kryze'nin ortak dosyalarını içermez.
 

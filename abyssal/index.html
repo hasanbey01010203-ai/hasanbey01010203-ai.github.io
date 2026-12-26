@@ -13,7 +13,7 @@
     <title>ABYSSAL · Legends of the Ocean | Kryze</title>
     <script  src="/cihaz.js"></script>
     <script  src="/online.js?v=abyssal2"></script>
-    <script type="module" crossorigin src="./assets/tide-v2.js"></script>
+    <script type="module" crossorigin src="./assets/tide-v2.js?v=port3"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-DQHIA1p8.js">
     <link rel="stylesheet" crossorigin href="./assets/index-PVDY6CS_.css">
   <style>
@@ -24,6 +24,7 @@
       @media(max-height:500px){#gauge{bottom:22%;max-width:42vw;font-size:11px}}
     </style>
     <link rel="stylesheet" href="./expedition.css">
+    <link rel="stylesheet" href="./harbor.css">
   </head>
   <body>
     <canvas id="view"></canvas>
@@ -84,6 +85,7 @@
     <section id="hud" hidden>
       <div id="status"></div>
       <button id="current" title="Tayfa ve akıntı (P)" aria-label="Tayfa, akıntı ve rozetler"></button>
+      <button id="port" type="button" hidden>Liman</button>
       <div id="bar"></div>
       <button id="map" data-do="map" aria-label="Harita">
         <canvas id="radar" width="200" height="200"></canvas>

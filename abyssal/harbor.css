@@ -1,0 +1,21 @@
+html[data-rb=abyssal] #hud button#port,html[data-rb=abyssal] #hud button.villager {
+ width:auto;height:auto;border-radius:14px!important;line-height:1.15;
+ background:linear-gradient(#15819d,#0b416a);border:2px solid #102342;
+ color:white;padding:6px 11px;font-size:14px;box-shadow:0 2px 0 #102342;
+}
+#hud #port[hidden],#hud .villager[hidden]{display:none!important}
+#hud #port{top:161px;left:136px;min-height:38px;min-width:95px}
+#hud #port::before{content:'⚓︎';margin-right:4px;color:#ffe596}
+html[data-rb=abyssal] #hud button.villager {
+ display:block;width:91px;height:41px;left:0;top:0;white-space:nowrap;position:absolute;z-index:1;
+ background:#102842ed!important;font-size:13px;padding:3px 2px;box-shadow:none!important;
+ border:1.5px solid #fff4c3!important;border-radius:10px!important;
+}
+#hud .villager small{display:block;color:#ffe18a;font-size:11px;letter-spacing:0}
+#hud .villager::after{content:"";position:absolute;left:calc(50% - 4px);top:100%;border:5px solid transparent;border-top-color:#fff4c3}
+@media(max-width:830px){#hud #port{left:89px;top:129px}}
+@media(max-height:510px) and (orientation:landscape){#hud #port{top:129px;left:95px;min-width:75px}}
+@media(max-width:375px) and (orientation:portrait){
+ html[data-rb=abyssal] #hud button#port{top:78px;left:200px;min-width:0;width:60px;padding:4px 1px;font-size:13px}
+ #hud #port::before{content:none}
+}
