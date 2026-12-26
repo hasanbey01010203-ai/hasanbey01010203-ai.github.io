@@ -97,7 +97,7 @@ with at(0,0,7,ry=pi):
 def hali(x,z,w,d,ry=0,m='hali'):
     with at(x,.012,z,ry=ry):
         n=int(d/.25); s=rng.random()*9
-        grid(lambda u,v:((u-.5)*w,.004*sin(v*17+s)*sin(u*9)+.006,(v-.5)*d),max(6,int(w/.25)),n,m); me=C.m; k=(max(6,int(w/.25))+1)*(n+1); V=me.UV[-1]; P0=np.array([[i/max(6,int(w/.25)),1-j/n] for i in range(max(6,int(w/.25))+1) for j in range(n+1)]); me.UV[-1]=P0[:len(V)] if len(V)==k else V
+        grid(lambda u,v:((.5-u)*w,.004*sin(v*17+s)*sin(u*9)+.006,(v-.5)*d),max(6,int(w/.25)),n,m); me=C.m; k=(max(6,int(w/.25))+1)*(n+1); V=me.UV[-1]; P0=np.array([[i/max(6,int(w/.25)),1-j/n] for i in range(max(6,int(w/.25))+1) for j in range(n+1)]); me.UV[-1]=P0[:len(V)] if len(V)==k else V
         [box((0,.002,s2*d/2),(w,.006,.05),'puskul',.001) for s2 in (-1,1)]
 AY=[]   # aynalar: id, merkez, yön açısı, w,h, oda
 def ayna(x,y,z,ry,w,h,cer=True,buyuk=0):
@@ -166,7 +166,7 @@ for x in (-12.35,-11.3,-10.25,-9.2):
     with at(x,0,.71,ry=pi): kitaplik()
 with at(-6.0,0,-.2,ry=-2.3): koltuk()
 hali(-7.6,-1.6,2.2,3.0,.0)
-with at(-5.35,0,.55): vazo(1.6,False); kirik(-.32,.03,-.1)
+with at(-5.35,0,.55): vazo(1.6,False); kirik(-.65,.03,-.75)
 with at(-12.6,0,.0): kasa_t(.45)
 # ===== YEMEK
 C.room='yemek'

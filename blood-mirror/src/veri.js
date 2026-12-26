@@ -25,3 +25,38 @@ export const YER_YAZI = [[1.72, 1.95, 6.88, Math.PI, 'hol'], [-2.4, 1.75, -6.38,
 export const ODA_AD = { hol: 'Büyük hol', kutuphane: 'Kütüphane', calisma: 'Çalışma odası', yemek: 'Yemek odası', mutfak: 'Mutfak', koridor: 'Aynalı koridor', yatak: 'Yatak odası', banyo: 'Banyo', cocuk: 'Çocuk odası', ayna: 'Dikiş odası' };
 export const IPUCU = ['Suret aynada kendini görürse donar. Ona sırtını dön, el aynanı kaldır.', 'Aynayı üç saniye üstünde tutabilirsen çığlık atıp kaçar.', 'Koşmak seni duyurur. Çömelince neredeyse hiç ses çıkmaz.', 'Fenerin titriyorsa yakınındadır.', 'Kırıklar aynada kırmızı parlar.', 'Kasanın rakamları duvarlarda. Çıplak gözle göremezsin.', 'Dolaba saklanabilirsin. Ama seni girerken görmesin.', 'Duvardaki aynalar bedava. El aynan ise yorulur.'];
 export const REPLIK = ['Buradayım!', 'Arkanda!', 'Kırık buldum', 'Yardım et!'];
+// saklanma yerleri: ad, göz [x,y,z], bakış, çıkış [x,z], tutulan nokta
+export const SAKLAN = [
+  { ad: 'Dolaba saklan', g: [6, 1.42, 6.5], yaw: 0, c: [6, 5.75], tur: 'dolap' },
+  { ad: 'Dolaba saklan', g: [-12.35, 1.45, -6.95], yaw: 0, c: [-12.2, -7.75], tur: 'dolap' },
+  { ad: 'Yatağın altına gir', g: [-10.6, .3, -10.7], yaw: Math.PI, c: [-10.6, -9.7], tur: 'yatak' },
+  { ad: 'Yatağın altına gir', g: [.5, .28, -11], yaw: Math.PI, c: [.5, -10.2], tur: 'yatak' },
+];
+// günün gecesinde çıkabilecek kurallar
+export const KURAL = [
+  { ad: 'Aceleci', n: 'Suret daha hızlı.', f: g => { g.hiz *= 1.15; } },
+  { ad: 'Zifiri', n: 'Bütün mumlar sönmüş.', f: g => { g.mum = .04; } },
+  { ad: 'Yorgun ayna', n: 'El aynası çabuk kararır.', f: g => { g.bos *= 1.5; } },
+  { ad: 'Tek can', n: 'Yakalanırsan biter.', f: g => { g.can = 1; } },
+  { ad: 'Keskin kulak', n: 'Suret çok uzaktan duyar.', f: g => { g.duy *= 1.5; } },
+  { ad: 'Kırık yağmuru', n: 'Yedi kırık var.', f: g => { g.p = 7; } },
+];
+export const BASARI = [
+  ['don', 'Göz göze', 'Suret\'i aynada dondur.'],
+  ['kacir', 'Çığlık', 'Suret\'i aynayla kaçır.'],
+  ['sakla', 'Nefesini tut', 'Suret seni ararken saklanarak kurtul.'],
+  ['muzik', 'Ninni', 'Müzik kutusuyla Suret\'i kendine çek.'],
+  ['kasa', 'Ustanın sırrı', 'Kasayı aç.'],
+  ['temiz', 'Dokunulmamış', 'Bir geceyi hiç yakalanmadan bitir.'],
+  ['s', 'Aynanın efendisi', 'Bir geceden S al.'],
+  ['kir', 'Camın sesi', 'Aynayı kırarak bitir.'],
+  ['gec', 'Öbür taraf', 'Aynadan geçerek bitir.'],
+  ['kurtar', 'Elini ver', 'Bir arkadaşını aynadan çıkar.'],
+  ['gun', 'Her gece başka', 'Günün gecesini bitir.'],
+  ['not', 'Bütün hikâye', 'On iki notun hepsini bul.'],
+];
+export const SON = {
+  kir: ['Fenerin sapını kaldırdın.', 'İlk vuruşta Suret bağırdı. İkincide sustu.', 'Cam dökülürken karşında bir kadın gördün. Yaşlanmıştı. Ağlıyordu.', '"Deniz" dedi. Dudaklarını okudun, sesi gelmedi.', 'O gece aynada kalan Ela değildi. Sendin.', 'Saatler hâlâ ters dönüyor. Ama artık kimse kapıyı aramıyor.'],
+  gec: ['Cam su gibi açıldı. Soğuktu.', 'Öbür yanda bir kadın elini uzatmıştı. Saçına ak düşmüştü.', '"Yirmi yıl" dedi Ela. "Yirmi yıl her sonbahar geldim."', 'O gece aynada kalan o değildi. Sendin.', 'Sarıldınız. Omzunun üstünden aynaya baktın.', 'Ayna boştu. Suret artık içeride değildi.'],
+  kayip: ['Yüzünü istedi.', 'Verdin.'],
+};

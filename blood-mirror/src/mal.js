@@ -10,7 +10,7 @@ export const tex = (n, srgb, rep = true) => new Promise((ok, no) => TL.load(B + 
 // ad: [doku, renk, pürüz çarpanı, metal, normal gücü, uv ölçeği, ek]
 const L = {
   parke: ['parke', '#ffffff', .95, 0, 1], lambri: ['lambri', '#ffffff', 1, 0, 1], lambri_a: ['lambri', '#ffffff', 1.2, 0, 1, 1, { acik: 1 }], siva: ['siva', '#b9b2a6', 1, 0, 1], siva_d: ['siva', '#b7b09f', 1, 0, 1], siva_k: ['siva', '#c9c1b2', 1, 0, .4], siva_e: ['siva', '#b0a898', 1, 0, 1], karo: ['karo', '#ffffff', 1, 0, 1], fayans: ['fayans', '#ffffff', 1, 0, 1], fayans_k: ['mermer', '#6b8078', 1, 0, .3],
-  kagit_kirmizi: ['kagit', '#8a2a26', 1, 0, .8], kagit_yesil: ['kagit', '#4c6547', 1, 0, .8], kagit_altin: ['kagit', '#a5803f', 1, 0, .8], kagit_mavi: ['kagit', '#4a627f', 1, 0, .8], kagit_cocuk: ['kagit', '#c39c86', 1, 0, .8], kagit_mor: ['kagit', '#6e4564', 1, 0, .8],
+  kagit_kirmizi: ['kagit', '#80342c', 1, 0, .8], kagit_yesil: ['kagit', '#4c6547', 1, 0, .8], kagit_altin: ['kagit', '#a5803f', 1, 0, .8], kagit_mavi: ['kagit', '#4a627f', 1, 0, .8], kagit_cocuk: ['kagit', '#c39c86', 1, 0, .8], kagit_mor: ['kagit', '#6e4564', 1, 0, .8],
   ahsap: ['ahsap', '#e6d8cc', .95, 0, .8, 1.5], pirinc: ['metal', '#a37a36', .95, 1, .5], altin: ['metal', '#9c7431', 1.05, 1, .8, 2], gumus: ['metal', '#a9a9ad', .75, 1, .4, 6], demir: ['metal', '#2b2c30', 1.4, .85, 1], metal_k: ['metal', '#777777', 1, 1, .5], mermer: ['mermer', '#cfc8bb', 1, 0, .5], tugla: ['siva', '#3b2620', 1, 0, 1.6, 2], kristal: ['metal', '#c8d4e0', .25, .4, 0], cam_k: ['metal', '#0b0d10', .2, .6, 0], sise: ['metal', '#16301f', .22, .2, 0], sise_k: ['metal', '#36200d', .22, .2, 0], cam: ['metal', '#6d7a80', .2, .3, 0],
   porselen: ['mermer', '#e8e2d6', .7, 0, .1], emaye: ['mermer', '#ddd8cb', .75, 0, .2], fildis: ['mermer', '#d9cfb4', .9, 0, .1], leke: ['kumas', '#2b0d0a', .5, 0, .2], kansu: ['metal', '#2c0405', .06, .1, .1], deri_k: ['deri', '#5a1d17', 1, 0, 1, 1.6], kumas_k: ['kumas', '#74211f', 1, 0, 1, 3], kumas_b: ['kumas', '#c9bfa9', 1, 0, 1, 3], carsaf: ['kumas', '#cfc5b0', 1, 0, 1, 1.4], battaniye: ['kumas', '#4b2d33', 1, 0, 1.4, 1.4], ortu: ['kumas', '#c6bfb0', 1, 0, .8, 1.2], tul: ['kumas', '#b8b2a2', 1, 0, .6, 1], perde: ['kumas', '#5c1518', 1, 0, .8, 1.5], puskul: ['kumas', '#a08c66', 1, 0, 1], manken: ['kumas', '#a48d6b', 1, 0, 1, 3], elbise_k: ['kumas', '#5e1016', .9, 0, .8, 2], elbise_b: ['kumas', '#cfc4ae', 1, 0, .6, 6],
   mum: ['mermer', '#d9c79c', 1.6, 0, .1, 1, { isi: '#4a2408' }], siyah: ['metal', '#0a0a0b', .8, 0, .2], kuru: ['kumas', '#3b2c1a', 1, 0, .5], kurugul: ['kumas', '#4a1417', 1, 0, .5], sac: ['kumas', '#0c0908', .5, 0, .3], boya_k: ['ahsap', '#ff6d5a', 1, 0, .6], boya_b: ['siva', '#d8d0c0', .8, 0, .4, 2], boya_m: ['siva', '#6f8a8c', .75, 0, .5, 1.6], kagitk: ['siva', '#d9cba6', 1, 0, .2], komur: ['siva', '#1c1816', 1, 0, 1, 6], kor: ['siva', '#2a100a', 1, 0, 1, 6, { isi: '#ff3a08' }],
@@ -23,20 +23,20 @@ function yama(m, tip, ek = {}) { // tip: 'lm' ışık haritası, 'vc' köşe ren
   m.userData.yer = { value: new T.Vector3(.02, .02, .9) };
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uAy: U.ay, uMum: U.mum, uAyR: U.ayR, uMumR: U.mumR, uMx: U.mx, uLm: U.lm, uT: U.t, uKan: U.kan, uGur: U.gur, uYer: m.userData.yer });
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vIs,vWp; ${tip === 'lm' ? 'attribute vec2 uv1; varying vec2 vLm;' : tip === 'vc' ? 'attribute vec4 color;' : ''}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${tip === 'lm' ? 'vLm=uv1;' : tip === 'vc' ? 'vIs=color.rgb;' : ''} vWp=(modelMatrix*vec4(position,1.)).xyz;`);
-    let f = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vIs,vWp; varying vec2 vLm; uniform sampler2D uLm,uGur; uniform vec3 uYer; uniform float uT;'.replace('varying vec2 vLm;', tip === 'lm' ? 'varying vec2 vLm;' : ''))
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vIs,vWp,vOb; ${tip === 'lm' ? 'attribute vec2 uv1; varying vec2 vLm;' : tip === 'vc' ? 'attribute vec4 color;' : ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${tip === 'lm' ? 'vLm=uv1;' : tip === 'vc' ? 'vIs=color.rgb;' : ''} vOb=position; vWp=(modelMatrix*vec4(position,1.)).xyz;`);
+    let f = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vIs,vWp,vOb; varying vec2 vLm; uniform sampler2D uLm,uGur; uniform vec3 uYer; uniform float uT;'.replace('varying vec2 vLm;', tip === 'lm' ? 'varying vec2 vLm;' : ''))
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(roughness*texture2D(normalMap,vNormalMapUv).b,.05,1.);')
       .replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>\n' + PAYLAS.split('\n')[0])
       .replace('#include <lights_fragment_maps>', `
         vec3 bmP=${tip === 'lm' ? 'texture2D(uLm,vLm).rgb' : tip === 'vc' ? 'vIs' : 'uYer'}; vec3 bmQ=bmP*bmP*uMx; float bmN=clamp(dot(normal,nonPerturbedNormal),0.,1.);
         vec3 bmL=(bmQ.r*uAyR*uAy*2.6+bmQ.g*uMumR*uMum*2.2)*mix(.3,1.,bmN*bmN*bmN)${tip === 'dn' ? '*(.55+.45*normalize((vec4(normal,0.)*viewMatrix).xyz).y)' : ''}; float bmAo=bmP.b*bmP.b;
-        irradiance+=bmL*3.1416+vec3(.0055,.0065,.009)*bmAo;
+        irradiance+=bmL*3.1416+vec3(.017,.019,.027)*bmAo;
         #if defined(USE_ENVMAP)&&defined(RE_IndirectSpecular)
           radiance+=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness)*(bmL*5.+vec3(.004))*bmAo;
         #endif`);
     if (ek.acik) f = f.replace('#include <map_fragment>', '#include <map_fragment>\n{float g=dot(diffuseColor.rgb,vec3(.4,.5,.1)); diffuseColor.rgb=mix(vec3(.12,.1,.08),vec3(.5,.47,.4),smoothstep(.0,.09,g));}');
-    if (ek.leke) f = f.replace('#include <map_fragment>', `#include <map_fragment>\n{float n=texture2D(uGur,vMapUv*.22).r+.4*texture2D(uGur,vMapUv*.9).g; float h=smoothstep(1.05,.0,vWp.y); diffuseColor.rgb*=mix(1.,.35,smoothstep(.55,1.05,n*.8+h*.35)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.004,.005),smoothstep(.86,.98,n*.7+h*.38));}`);
+    if (ek.leke) f = f.replace('#include <map_fragment>', `#include <map_fragment>\n{vec2 lu=vec2(vOb.x+vOb.z*.7,vOb.y); float n=texture2D(uGur,lu*.45).r+.4*texture2D(uGur,lu*1.7).g; float h=smoothstep(1.05,.0,vWp.y); diffuseColor.rgb*=mix(1.,.35,smoothstep(.55,1.05,n*.8+h*.35)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.004,.005),smoothstep(.86,.98,n*.7+h*.38));}`);
     s.fragmentShader = f;
   };
   m.customProgramCacheKey = () => tip + JSON.stringify(ek);
@@ -44,7 +44,7 @@ function yama(m, tip, ek = {}) { // tip: 'lm' ışık haritası, 'vc' köşe ren
 export function malz(ad, tip) {
   const k = ad + '|' + tip; if (mal[k]) return mal[k]; let m;
   if (/^tablo/.test(ad)) { m = new T.MeshStandardMaterial({ map: tabloDoku(+ad[5]), normalMap: doku.kumas_n, roughness: .55 }); m.defines = { ...m.defines, USE_PACKED_NORMALMAP: '' }; yama(m, tip); }
-  else if (ad === 'hali') { m = new T.MeshStandardMaterial({ map: doku.hali, normalMap: doku.kumas_n, roughness: 1.05 }); m.defines = { ...m.defines, USE_PACKED_NORMALMAP: '' }; yama(m, tip); }
+  else if (ad === 'hali') { m = new T.MeshStandardMaterial({ map: doku.hali, normalMap: doku.kumas_n, roughness: 1.05, color: new T.Color(3.4, 3, 2.8) }); m.defines = { ...m.defines, USE_PACKED_NORMALMAP: '' }; yama(m, tip); }
   else if (ad === 'kadran') { m = new T.MeshStandardMaterial({ map: kadran(), normalMap: doku.mermer_n, roughness: 1 }); m.defines = { ...m.defines, USE_PACKED_NORMALMAP: '' }; yama(m, tip); }
   else if (ad === 'gece') m = new T.ShaderMaterial({ uniforms: { t: U.t, a: U.ay, g: U.gur }, vertexShader: 'varying vec2 v; varying vec3 w; void main(){v=uv; w=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: `varying vec2 v; varying vec3 w; uniform float t,a; uniform sampler2D g; void main(){ vec3 d=normalize(w-cameraPosition); float u=atan(d.z,d.x)*1.9,h=d.y; float bul=texture2D(g,vec2(u*.35+t*.004,h*.9)).r; vec3 c=mix(vec3(.03,.045,.085),vec3(.16,.22,.36),smoothstep(-.1,.7,h)*.4+bul*.55); float tr=texture2D(g,vec2(u*.9,.3)).g*.34+texture2D(g,vec2(u*5.,.6)).b*.13-.09; c=mix(vec3(.004,.006,.01),c,smoothstep(tr-.012,tr+.015,h)); float cam=texture2D(g,v*vec2(1.3,.9)).r; c=c*(.55+.5*cam)+vec3(.012,.016,.022)*cam; gl_FragColor=vec4(c*a*1.25,1.); }` });
   else if (ad === 'ayna_el' || ad === 'kirik' || ad === 'fener_isik') m = new T.MeshBasicMaterial({ color: ad === 'fener_isik' ? '#fff4d8' : '#889' });
@@ -53,7 +53,7 @@ export function malz(ad, tip) {
     m = new T.MeshStandardMaterial({ map: doku[t], normalMap: doku[t + '_n'], color: c, roughness: r, metalness: mt, normalScale: new T.Vector2(n, n) }); m.defines = { ...m.defines, USE_PACKED_NORMALMAP: '' };
     if (uv !== 1) { m.map = m.map.clone(); m.map.repeat.set(uv, uv); m.normalMap = m.normalMap.clone(); m.normalMap.repeat.set(uv, uv); }
     if (ek.isi) { m.emissive.set(ek.isi); m.emissiveIntensity = ad === 'kor' ? 5 : 1.1; m.userData.isi = m.emissiveIntensity; }
-    if (/^(sac|gelinlik|tul)$/.test(ad)) m.side = T.DoubleSide;
+    if (/^(sac|tul)$/.test(ad)) m.side = T.DoubleSide;
     yama(m, tip, ek);
   }
   m.name = ad; return (mal[k] = m);
@@ -83,11 +83,11 @@ export async function yukle(ilerle) {
   p(tex('hali.webp', true), t => { t.flipY = true; doku.hali = t; }); p(tex('gurultu.webp'), t => U.gur.value = doku.gur = t); p(tex('isik.webp', false, false), t => { t.flipY = false; t.needsUpdate = true; U.lm.value = t; t.anisotropy = 4; });
   const G = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), glb = u => new Promise((ok, no) => G.load(B + u, ok, 0, no));
   p(glb('konak.glb'), g => parca.konak = g.scene); p(glb('varlik.glb'), g => { for (const o of [...g.scene.children]) parca[o.name] = o; }); p(fetch(B + 'konak.json').then(r => r.json()), j => parca.plan = j);
-  p(Promise.all(['26px "IM Fell English"', '40px "Reenie Beanie"', '700 40px "Cormorant SC"', '16px Alegreya'].map(f => document.fonts.load(f, 'ĞŞİığşAZ'))).catch(() => 0), () => 0);
+  p(Promise.all(['26px "IM Fell English"', '40px "Caveat"', '700 40px "Cormorant SC"', '16px Alegreya'].map(f => document.fonts.load(f, 'ĞŞİığşAZ'))).catch(() => 0), () => 0);
   await Promise.all(isl);
 }
-export function bagimsizMal(k, yer) { const q = malz(k, 'dn'), c = q.clone(); c.name = k; if (q.userData.yer) { c.userData = { isi: q.userData.isi }; yama(c, 'dn', (L[k] || [])[6] || {}); if (yer) c.userData.yer = yer; } return c; }
+export function bagimsizMal(k, yer) { const q = malz(k, 'dn'), c = q.clone(); c.name = k; c.defines = { ...q.defines }; if (q.userData.yer) { c.userData = { isi: q.userData.isi }; yama(c, 'dn', (L[k] || [])[6] || {}); if (yer) c.userData.yer = yer; } return c; }
 // dn: hareketli parça kur (malzemeleri bağımsız uYer ile)
 export function kopya(ad, bagimsiz) {
-  const o = parca[ad].clone(true); o.position.set(0, 0, 0); o.traverse(m => { if (!m.isMesh) return; let q = malz(m.material.name, 'dn'); if (bagimsiz) { const k = q.name; bagimsiz[k] ||= bagimsizMal(k, bagimsiz.yer); q = bagimsiz[k]; } m.material = q; m.castShadow = m.receiveShadow = true; }); return o;
+  const o = new T.Group(); o.add(parca[ad].clone(true)); o.traverse(m => { if (!m.isMesh) return; let q = malz(m.material.name, 'dn'); if (bagimsiz) { const k = q.name; bagimsiz[k] ||= bagimsizMal(k, bagimsiz.yer); q = bagimsiz[k]; } m.material = q; m.castShadow = m.receiveShadow = true; }); return o;
 }

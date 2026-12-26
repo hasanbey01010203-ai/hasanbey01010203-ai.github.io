@@ -2,13 +2,15 @@
 import { T, kopya, tuval } from './mal.js';
 import { yerIsik } from './dunya.js';
 const kat = (o, n) => o.traverse(m => m.layers.set(n));
+// yüzün önüne düşen saçı arala: boş yüz tutamların arasından görünsün
+function yuzAc(m) { const esk = m.material.onBeforeCompile, q = (m.material = m.material.clone()); q.defines = { STANDARD: '', USE_PACKED_NORMALMAP: '' }; const y = { value: m.scale.x }, p = { value: m.position.clone() }; q.onBeforeCompile = s => { esk(s); s.uniforms.uSs = y; s.uniforms.uSp = p; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uSs; uniform vec3 uSp;').replace('#include <map_fragment>', '{ vec3 k=vOb*uSs+uSp; float a=abs(k.x+.006*sin(k.y*70.)); if(k.z>.03&&k.y<.075&&k.y>-.13&&a<.052-.02*smoothstep(-.05,-.13,k.y)) discard; }\n#include <map_fragment>'); }; q.customProgramCacheKey = () => 'sacyuz'; }
 export class SuretM {
   constructor(s) {
-    const y = this.yer = { value: new T.Vector3(.05, .05, .9) }, b = { yer: y }; this.g = new T.Group(); this.k = new T.Group(); this.k.scale.setScalar(1.07); this.g.add(this.k); this.gov = kopya('suret_govde', b); this.k.add(this.gov); this.bas = kopya('suret_bas', b); this.bas.position.set(0, 1.7, .01); this.k.add(this.bas);
+    const y = this.yer = { value: new T.Vector3(.05, .05, .9) }, b = { yer: y }; this.g = new T.Group(); this.k = new T.Group(); this.k.scale.setScalar(1.07); this.g.add(this.k); this.gov = kopya('suret_govde', b); this.k.add(this.gov); this.bas = kopya('suret_bas', b); this.bas.position.set(0, 1.7, .01); this.k.add(this.bas); this.bas.traverse(m => { if (m.isMesh && m.material.name === 'sac') yuzAc(m); });
     this.kol = [-1, 1].map((q, i) => { const u = kopya('suret_ust_' + (i ? 'sag' : 'sol'), b), a = kopya('suret_alt_' + (i ? 'sag' : 'sol'), b); u.position.set(q * .165, 1.475, -.01); a.position.y = -.36; u.add(a); this.k.add(u); return { u, a, q }; }); this.t = Math.random() * 9; this.sv = 0; this.kizgin = 0; this.don = 0; kat(this.g, 1); s.add(this.g); this.gor = 0; this.sars = 0;
     this.g.traverse(m => { m.castShadow = false; m.frustumCulled = false; });
   }
-  gorunur(v) { if (this.gor === v) return; this.gor = v; this.g.traverse(m => { m.layers.set(v ? 0 : 1); m.castShadow = !!v; }); }
+  gorunur(v) { if (this.gor === v) return; this.gor = v; this.g.traverse(m => { m.layers.set(v ? 0 : 1); m.castShadow = !!v; m.receiveShadow = false; }); }
   gunc(dt, hiz, av, don) {
     if (!don) this.t += dt; const t = this.t; this.sv += (Math.min(1, hiz / 2) - this.sv) * Math.min(1, dt * 4); this.kizgin += ((av ? 1 : 0) - this.kizgin) * Math.min(1, dt * 2.5); const k = this.kizgin, tw = Math.max(0, Math.sin(t * 1.3) * Math.sin(t * 2.9) - .55) * 2.2; yerIsik(this.g.position.x, this.g.position.z, this.yer.value);
     this.gov.rotation.x = .05 + .16 * this.sv + .06 * k; this.gov.rotation.z = Math.sin(t * 1.1) * .025; this.k.position.y = Math.sin(t * 1.7) * .018 * (1 - k * .5); const by = this.gov.rotation.x; this.bas.position.set(Math.sin(t * 1.1) * -.04, 1.7 - by * .1, .01 + Math.sin(by) * 1.62);

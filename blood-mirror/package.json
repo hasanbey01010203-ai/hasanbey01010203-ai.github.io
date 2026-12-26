@@ -11,9 +11,9 @@
   "license": "ISC",
   "dependencies": {
     "@fontsource/alegreya": "^6.0.0",
+    "@fontsource/caveat": "^6.0.0",
     "@fontsource/cormorant-sc": "^6.0.0",
     "@fontsource/im-fell-english": "^6.0.0",
-    "@fontsource/reenie-beanie": "^6.0.0",
     "peerjs": "^1.5.5",
     "three": "^0.188.0"
   },
