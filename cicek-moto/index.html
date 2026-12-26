@@ -20,8 +20,8 @@
   <div id="yerler" role="group" aria-label="Nereden başlayalım">
     <button data-yer="basla" aria-pressed="true">Asfalt yol</button><button data-yer="baslaPist" aria-pressed="false">Motokros</button><button data-yer="baslaRampa" aria-pressed="false">Rampa</button>
   </div>
-  <div class="sira"><button id="sur" class="ana">SÜR</button><button id="aksAc" class="ikincil">Aksesuar</button><button class="ayarAc ikincil">Ayarlar</button></div>
-  <p class="ipucu">Ön tekeri havada tuttukça para kazanırsın.</p>
+  <div class="sira"><button id="sur" class="ana">SÜR</button><button id="aksAc" class="ikincil">Garaj</button><button class="ayarAc ikincil">Ayarlar</button></div>
+  <p class="ipucu">Görevler, çiçekler, atlayışlar ve ön kaldırma para kazandırır. Garajda motorunu güçlendir.</p>
 </main>
 
 <div id="gosterge" aria-hidden="true">
@@ -30,6 +30,7 @@
 </div>
 <div id="bildirim" role="status"></div>
 <div id="cuzdan" class="para"></div>
+<div id="gorev"><small></small><b></b><p><span></span><i hidden>↑</i><em></em></p></div>
 <div id="kaldirma" hidden></div>
 <div id="fps" hidden></div>
 <div id="yaris" aria-live="off"><b id="yarisSira"></b><span id="yarisTur"></span><em id="yarisUyari"></em></div>
@@ -59,8 +60,8 @@
   <div class="tuslar"><h3>Klavye</h3><dl><dt>W S / ↑ ↓</dt><dd>gaz, fren</dd><dt>A D / ← →</dt><dd>yatış</dd><dt>Boşluk</dt><dd>arka fren</dd><dt>Q E</dt><dd>gövde geri (ön kaldırma), öne</dd><dt>Z X</dt><dd>vites</dd><dt>C R H Esc</dt><dd>kamera, kaldır, korna, duraklat</dd></dl><h3>Dokunmatik</h3><p>Sol başparmak: yana it, motor yatar. Aşağı çek, gövde geriye gider ve ön kalkar. GAZ ve FREN düğmesinin üstüne doğru bastıkça güç artar.</p></div>
   <button id="ayarKapat" class="ana">Tamam</button>
 </dialog>
-<dialog id="aksesuarlar"><h2>Aksesuar</h2><p><span id="aksMotor"></span> · cebinde <b class="para"></b></p><ul id="aksListe"></ul><button id="aksKapat" class="ana">Tamam</button></dialog>
-<dialog id="yarisSec"><h2>Yarış başlat</h2><p class="ipucu">Odada sürüşte olan herkes başlangıç çizgisine gelir.</p><div class="secim"><button class="ana" data-yaris="pist">Motokros pisti</button><button class="ana" data-yaris="yol">Asfalt yol</button><button id="yarisVazgec" class="ikincil">Vazgeç</button></div></dialog>
+<dialog id="aksesuarlar"><h2>Garaj</h2><p><span id="aksMotor"></span> · cebinde <b class="para"></b></p><p id="garajNot" class="ipucu" role="status"></p><h3>Güçlendir</h3><ul id="gelListe"></ul><h3>Boya (400 ₺)</h3><div id="boyaListe"></div><h3>Aksesuar</h3><ul id="aksListe"></ul><button id="aksKapat" class="ana">Tamam</button></dialog>
+<dialog id="yarisSec"><h2>Yarış başlat</h2><p class="ipucu" id="yarisAciklama">Odada sürüşte olan herkes başlangıç çizgisine gelir.</p><div class="secim"><button class="ana" data-yaris="pist">Motokros pisti</button><button class="ana" data-yaris="yol">Asfalt yol</button><button id="yarisVazgec" class="ikincil">Vazgeç</button></div></dialog>
 <script src="/online.js"></script>
 <script src="oyun.js"></script>
 </body>

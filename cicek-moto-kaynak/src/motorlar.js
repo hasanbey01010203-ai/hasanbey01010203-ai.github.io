@@ -64,6 +64,7 @@ export const SURUCU_KG = 78;
 /** Tablo satırını fiziğin ve gövdenin kullanacağı tam kayda çevirir. */
 export function motorHazirla(satir) {
   const m = { ...SINIF[satir.sinif], ...satir };
+  if (m.tutusK) m.tutus = Object.fromEntries(Object.entries(m.tutus).map(([k, v]) => [k, v * m.tutusK]));
   m.kutle = m.kg + SURUCU_KG;
   m.maxOmega = m.kesici * Math.PI / 30;
   // Tork eğrisini, gücün tepe noktası tam bg olacak şekilde ölçekle

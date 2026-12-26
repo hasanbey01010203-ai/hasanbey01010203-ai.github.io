@@ -5,6 +5,7 @@ export const PAD = { x: 10, z: -84, w: 96, d: 52 };
 // yon: tırmanış yönü. inis: aşağı inen rampa
 export const RAMPALAR = [
   { x: -16, z: -84, yon: Math.PI / 2, boy: 7, en: 4.2, h: 1.55 },
+  { x: -16, z: -69, yon: Math.PI / 2, boy: 7, en: 4.6, h: 1.15 }, // başlangıç rampası: önü boş, yavaş motorla da güvenle inilir
   { x: 7, z: -84, yon: Math.PI / 2, boy: 9, en: 5.0, h: 1.55, inis: true },
 ];
 const YOL = [[-180, -128], [-60, -128], [60, -128], [180, -128], [222, -102], [214, -55], [176, -22], [168, 26], [202, 72], [192, 124], [132, 142], [40, 132], [-60, 144], [-150, 132], [-208, 92], [-200, 30], [-226, -30], [-222, -98]];
@@ -56,7 +57,7 @@ export class Arazi {
     this.kapiYol = { ...y0, w: 6 }; this.kapiPist = { ...p0, w: 6.2 };
     this.basla = { x: this.yol[40].x, z: this.yol[40].z, yon: Math.atan2(this.yol[40].fx, this.yol[40].fz) };
     this.baslaPist = { x: this.pist[14].x, z: this.pist[14].z, yon: Math.atan2(this.pist[14].fx, this.pist[14].fz) };
-    this.baslaRampa = { x: -42, z: -84, yon: Math.PI / 2 };
+    this.baslaRampa = { x: -46, z: -69, yon: Math.PI / 2 };
   }
   taban(x, z) { const k = Math.max(0, Math.max(Math.abs(x) / 262, Math.abs(z) / 182) - 1); return 1.1 * Math.sin(x * .011 + 1) * Math.cos(z * .013) + (k * k * 190 / (1 + k * 5) + k * 6) * (1 + .75 * Math.sin(x * .017 + z * .011) * Math.cos(z * .021 - x * .006)) + Math.min(1, k * 6) * (Math.sin(x * .045) * Math.sin(z * .05) * 1.6); }
   oku(d, x, z) { let u = (x - X0) / H, v = (z - Z0) / H; if (!(u > 0 && v > 0 && u < NX - 1 && v < NZ - 1)) return null; const i = u | 0, j = v | 0, k = j * NX + i; u -= i; v -= j; return (d[k] * (1 - u) + d[k + 1] * u) * (1 - v) + (d[k + NX] * (1 - u) + d[k + NX + 1] * u) * v; }
