@@ -12,11 +12,18 @@
     />
     <title>ABYSSAL · Legends of the Ocean | Kryze</title>
     <script  src="/cihaz.js"></script>
-    <script  src="/online.js"></script>
-    <script type="module" crossorigin src="./assets/index-CnlB643E.js"></script>
+    <script  src="/online.js?v=abyssal2"></script>
+    <script type="module" crossorigin src="./assets/tide-v2.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-DQHIA1p8.js">
-    <link rel="modulepreload" crossorigin href="./assets/physics-OnF19VgH.js">
     <link rel="stylesheet" crossorigin href="./assets/index-PVDY6CS_.css">
+  <style>
+      #gauge:not(:empty){background:linear-gradient(125deg,#062539f7,#093d49f2);box-shadow:0 6px 24px #00142352}
+      #gauge[data-stage="fight"] .track:first-of-type{background:linear-gradient(90deg,#ffca6044 32%,#38efb866 32% 70%,#ff584966 70%)}
+      #gauge[data-stage="bite"]{color:#ffdf87;border-color:currentColor}
+      #gauge .track b{transition:width 75ms linear}
+      @media(max-height:500px){#gauge{bottom:22%;max-width:42vw;font-size:11px}}
+    </style>
+    <link rel="stylesheet" href="./expedition.css">
   </head>
   <body>
     <canvas id="view"></canvas>
@@ -76,6 +83,7 @@
     </div>
     <section id="hud" hidden>
       <div id="status"></div>
+      <button id="current" title="Tayfa ve akıntı (P)" aria-label="Tayfa, akıntı ve rozetler"></button>
       <div id="bar"></div>
       <button id="map" data-do="map" aria-label="Harita">
         <canvas id="radar" width="200" height="200"></canvas>
@@ -96,6 +104,17 @@
       <button data-do="cancel" id="cancel" hidden>Geri çek</button>
     </section>
     <div id="toast" role="status"></div>
+    <dialog id="terms" aria-labelledby="terms-title" aria-describedby="terms-copy">
+      <small>ABYSSAL · KRYZE</small>
+      <h2 id="terms-title">Oyuna girmeden önce</h2>
+      <p id="terms-copy">Bu oyun Hasan Çiçek’e aittir. Oyunun ve Hasan Çiçek’e ait kod, görsel ve seslerin tamamını veya bir kısmını yazılı izin olmadan kopyalamak, değiştirmek, paylaşmak ya da yeniden yayımlamak yasaktır. Kanunun, GitHub şartlarının ve üçüncü taraf lisanslarının tanıdığı haklar saklıdır.</p>
+      <label><input id="consent" type="checkbox"> Okudum ve kabul ediyorum.</label>
+      <div><a href="/">Siteye dön</a><button id="enter" class="prime" disabled>Oyuna gir</button></div>
+    </dialog>
+    <dialog id="crew" aria-labelledby="crew-title">
+      <header><h2 id="crew-title">Tayfa ve akıntı</h2><button id="crew-close" aria-label="Kapat">✕</button></header>
+      <div id="crew-body"></div>
+    </dialog>
     <dialog id="panel"></dialog>
   </body>
 </html>
