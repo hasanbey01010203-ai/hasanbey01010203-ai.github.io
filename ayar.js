@@ -20,6 +20,5 @@ window.KRYZE = {
     { id: 'satranc', ad: 'Hasan Çiçek\'in Satrancı', url: '/hasan-cicek-satranc/', img: 'satranc', tarih: '2026-12-26', yazi: '21 zorlukta bot, turnuvalar ve 219 bulmaca. Tahta iki ya da üç boyutlu.', yeni: 'Online oda, 3D tahta', tur: 'Zekâ' },
   ],
   yakinda: [
-    { ad: 'Hesaplar ve yorumlar', oyun: 'Kryze', y: 'Tek hesapla bütün oyunlar: adın, kaydın ve yorumların.' },
   ],
 };

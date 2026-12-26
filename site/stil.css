@@ -78,3 +78,6 @@ footer{display:flex;justify-content:space-between;color:var(--s);font-size:14px;
 #oh{margin:6px 0 14px}
 
 #kf{margin:26px 0 0;max-width:460px}#kf label{display:block;font-weight:700;margin:0 0 8px}#kf div{display:flex;gap:10px}#kf input{background:var(--k);border:1px solid var(--c);border-radius:10px;padding:11px 14px;flex:1;min-width:0;text-transform:uppercase;letter-spacing:.08em}#kf button{flex:none}#kf .ht{min-height:1.4em;margin:8px 0 0}
+
+#duy{margin:18px 0 0;padding:12px 16px;border-radius:10px;background:var(--k);overflow-wrap:anywhere}#yonetim .ylist{list-style:none;padding:0;margin:12px 0 28px}#yonetim .ylist li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--c)}#yonetim .ylist li>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}#yonetim .ylist .kp{opacity:.5}#yonetim .ylist button{min-height:40px}
+#yonetim h3{margin:28px 0 10px}#yonetim h3+.ylist,#yonetim h3+form{margin-top:0}

@@ -6,7 +6,13 @@ service cloud.firestore {
     function yon() { return giris() && exists(/databases/$(d)/documents/yonetici/$(request.auth.uid)); }
     function k() { return get(/databases/$(d)/documents/kullanici/$(request.auth.uid)).data; }
     function duzey() { return k().vipBit > request.time ? k().vip : 0; }
-    function yazan(v) { return giris() && v.uid == request.auth.uid && v.ad == k().ad && v.vip == duzey() && v.t == request.time; }
+    function yazan(v) { return giris() && v.uid == request.auth.uid && v.ad == k().ad && v.vip == duzey() && v.t == request.time && !k().get('yasak', false); }
+
+    // sitedeki yönetim ayarları: kaldırılan oyunlar ve duyuru
+    match /site/ayar {
+      allow read: if true;
+      allow write: if yon() && request.resource.data.keys().hasOnly(['gizli', 'duyuru']) && request.resource.data.gizli is list && request.resource.data.gizli.size() < 50 && request.resource.data.duyuru is string && request.resource.data.duyuru.size() <= 200;
+    }
 
     match /yonetici/{u} { allow get: if giris() && request.auth.uid == u; }
 
@@ -19,12 +25,13 @@ service cloud.firestore {
 
     match /kullanici/{u} {
       allow get: if giris() && (request.auth.uid == u || yon());
+      allow list: if yon();
       allow create: if giris() && request.auth.uid == u && request.resource.data.keys().hasOnly(['ad', 'vip', 'vipBit', 'sy', 't'])
         && request.resource.data.ad is string && request.resource.data.ad.matches('^[A-Za-z0-9_]{3,16}$') && request.resource.data.vip == 0
         && request.resource.data.vipBit < request.time && request.resource.data.sy < request.time && request.resource.data.t == request.time
         && getAfter(/databases/$(d)/documents/adlar/$(request.resource.data.ad.lower())).data.uid == u;
       allow update: if (giris() && request.auth.uid == u && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sy']) && request.resource.data.sy == request.time)
-        || (yon() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vip', 'vipBit']) && request.resource.data.vip in [0, 1, 2, 3, 4, 5] && request.resource.data.vipBit is timestamp);
+        || (yon() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vip', 'vipBit', 'yasak']) && request.resource.data.vip in [0, 1, 2, 3, 4, 5] && request.resource.data.vipBit is timestamp && request.resource.data.get('yasak', false) is bool);
       // özel kod: okulda ödeyene verilir, bir kez kullanılır
       allow update: if giris() && request.auth.uid == u && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vip', 'vipBit', 'kod'])
         && request.resource.data.kod is string && request.resource.data.kod.matches('^[A-Z0-9]{8}$')
