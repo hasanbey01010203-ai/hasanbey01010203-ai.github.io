@@ -41,13 +41,12 @@ section{padding-top:clamp(52px,7vw,84px)}
 #yl li{display:grid;grid-template-columns:minmax(200px,1fr) 2fr auto;gap:4px 26px;padding:17px 0;border-top:1px solid var(--c);align-items:baseline}
 #yl li:last-child{border-bottom:1px solid var(--c)}
 .ac{color:var(--s);max-width:60ch;margin:-8px 0 26px}
-.vk{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.vk{display:grid;grid-template-columns:repeat(6,1fr);gap:22px}.vk article{grid-column:span 2}.vk article:nth-child(-n+2){grid-column:span 3}
 .vk article{background:var(--k);border-radius:14px;padding:26px 28px;display:flex;flex-direction:column}
-.vk .p{background:#2b2411}
-.vk h3{font-size:30px}.vk .p h3{color:var(--v)}
+.vk h3{font-size:30px;color:var(--r)}
 .fi{color:var(--s);margin:4px 0 16px}
 .vk li{padding:7px 0 7px 26px;position:relative}
-.vk li::before{content:'';position:absolute;left:2px;top:14px;width:11px;height:6px;border:solid var(--v);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg)}
+.vk li::before{content:'';position:absolute;left:2px;top:14px;width:11px;height:6px;border:solid var(--r);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg)}
 .vk .dg{margin-top:auto;align-self:start}.vk ul{margin-bottom:22px}
 #istekler{margin-top:42px}#istekler h3{margin-bottom:14px}
 .sek{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
@@ -57,7 +56,7 @@ form textarea,dialog input,#yonetim input,#yonetim select{width:100%;background:
 form>div{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}
 #yo li,#il li{padding:17px 0;border-bottom:1px solid var(--c);overflow-wrap:anywhere}
 #yo b,#il b{margin-right:8px}
-.rz{font-size:12px;font-weight:700;color:#17130a;background:var(--v);border-radius:4px;padding:1px 6px;margin-right:8px}.rz.b{background:#c9ced8}
+.rz{font-size:12px;font-weight:700;color:#17130a;background:var(--v);border-radius:4px;padding:1px 6px;margin-right:8px}#yo .cz{border-left:4px solid var(--r);padding-left:16px}#efs{margin-top:34px}#efs h3{margin-bottom:10px;color:#ff7a6b}#ef{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:700;font-size:18px}
 .sil{background:none;border:0;color:var(--s);font-size:13px;text-decoration:underline;cursor:pointer;float:right;padding:4px}
 #il .cv{color:var(--v);font-size:14px;margin-top:5px}
 #yonetim form{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 28px}#yonetim input{flex:1 1 180px;width:auto}#yonetim select{width:auto}
@@ -68,7 +67,7 @@ dialog .dz{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}dialog .ht{color
 .lnk{background:none;border:0;text-decoration:underline;color:var(--s);cursor:pointer;padding:4px 0;font-size:14px;margin-top:12px}
 #mes{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--y);color:#111;padding:11px 20px;border-radius:9px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;max-width:90vw}#mes.a{opacity:1;transform:translate(-50%,0)}
 footer{display:flex;justify-content:space-between;color:var(--s);font-size:14px;padding-block:72px 32px}
-@media(max-width:720px){.ust nav a:first-child{display:none}.ust{gap:14px}.ust nav{gap:15px;font-size:14px;overflow-x:auto;scrollbar-width:none}.ust nav a{white-space:nowrap}.dg{padding:8px 13px}.izg,.vk{grid-template-columns:1fr}#bas img,#bas video{aspect-ratio:auto;height:440px;object-position:62% 50%}#bas a::after{background:linear-gradient(0deg,#0b0c10f2 0,#0b0c10a0 45%,transparent 75%)}#yl li{grid-template-columns:1fr}}
+@media(max-width:720px){.ust nav a:first-child{display:none}.ust{gap:14px}.ust nav{gap:15px;font-size:14px;overflow-x:auto;scrollbar-width:none}.ust nav a{white-space:nowrap}.dg{padding:8px 13px}.izg,.vk{grid-template-columns:1fr}.vk article:nth-child(n){grid-column:auto}#bas img,#bas video{aspect-ratio:auto;height:440px;object-position:62% 50%}#bas a::after{background:linear-gradient(0deg,#0b0c10f2 0,#0b0c10a0 45%,transparent 75%)}#yl li{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 /* büyük karede aynayı yazı örtmesin: yazı sağda */
 @media(min-width:721px){#bas a>div{left:auto!important;right:clamp(20px,4.5vw,56px);width:min(400px,40%)}#bas a::after{background:linear-gradient(270deg,#0b0c10e6 0,#0b0c1099 34%,transparent 66%)}}

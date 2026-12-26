@@ -24,7 +24,7 @@ service cloud.firestore {
         && request.resource.data.vipBit < request.time && request.resource.data.sy < request.time && request.resource.data.t == request.time
         && getAfter(/databases/$(d)/documents/adlar/$(request.resource.data.ad.lower())).data.uid == u;
       allow update: if (giris() && request.auth.uid == u && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sy']) && request.resource.data.sy == request.time)
-        || (yon() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vip', 'vipBit']) && request.resource.data.vip in [0, 1, 2] && request.resource.data.vipBit is timestamp);
+        || (yon() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vip', 'vipBit']) && request.resource.data.vip in [0, 1, 2, 3, 4, 5] && request.resource.data.vipBit is timestamp);
       // özel kod: okulda ödeyene verilir, bir kez kullanılır
       allow update: if giris() && request.auth.uid == u && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vip', 'vipBit', 'kod'])
         && request.resource.data.kod is string && request.resource.data.kod.matches('^[A-Z0-9]{8}$')
@@ -48,7 +48,7 @@ service cloud.firestore {
     match /kod/{c} {
       allow get: if giris();
       allow list, delete: if yon();
-      allow create: if yon() && c.matches('^[A-Z0-9]{8}$') && request.resource.data.keys().hasOnly(['vip', 'gun', 'uid', 't']) && request.resource.data.vip in [1, 2] && request.resource.data.gun in [0, 30] && request.resource.data.uid == '';
+      allow create: if yon() && c.matches('^[A-Z0-9]{8}$') && request.resource.data.keys().hasOnly(['vip', 'gun', 'uid', 't']) && request.resource.data.vip in [1, 2, 3, 4, 5] && request.resource.data.gun in [0, 30] && request.resource.data.uid == '';
       allow update: if giris() && resource.data.uid == '' && request.resource.data.uid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid'])
         && getAfter(/databases/$(d)/documents/kullanici/$(request.auth.uid)).data.kod == c;
     }
@@ -66,10 +66,10 @@ service cloud.firestore {
 
     match /istek/{i} {
       allow read: if true;
-      // belge adı: uid_yılay_sıra. Yalnız VIP+ yazar, ayda 3.
-      allow create: if yazan(request.resource.data) && duzey() == 2 && request.resource.data.keys().hasOnly(['uid', 'ad', 'vip', 'y', 't', 'oy']) && request.resource.data.oy == 0
+      // belge adı: uid_yılay_sıra. VIP+ ve üstü yazar; aylık sayı kota().
+      allow create: if yazan(request.resource.data) && duzey() >= 2 && request.resource.data.keys().hasOnly(['uid', 'ad', 'vip', 'y', 't', 'oy']) && request.resource.data.oy == 0
         && request.resource.data.y is string && request.resource.data.y.size() > 0 && request.resource.data.y.size() <= 500
-        && i.matches('^' + request.auth.uid + '_[0-9]{6}_[0-2]$') && int(i.split('_')[1]) == request.time.year() * 100 + request.time.month();
+        && i.matches('^' + request.auth.uid + '_[0-9]{6}_[0-9]{1,2}$') && int(i.split('_')[2]) < kota() && i.split('_')[2] == string(int(i.split('_')[2])) && int(i.split('_')[1]) == request.time.year() * 100 + request.time.month();
       allow update: if yon() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cevap']) && request.resource.data.cevap is string && request.resource.data.cevap.size() <= 200;
       // oy: aynı işlemde bugünün oy belgesi de yazılır, sayı tam oyun değeri kadar artar
       allow update: if giris() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['oy']) && !exists(oyum()) && existsAfter(oyum())
@@ -79,12 +79,20 @@ service cloud.firestore {
 
     // günde bir oy (Türkiye günü). Belge adı: uid_gün. Değiştirilemez, silinemez.
     function gunNo() { return int((request.time.toMillis() + 10800000) / 86400000); }
-    function deger() { return duzey() == 2 ? 15 : duzey() == 1 ? 5 : 1; }
+    function deger() { return [1, 5, 15, 25, 45, 100][duzey()]; }
+    function kota() { return [0, 0, 3, 5, 8, 15][duzey()]; }
     function oyum() { return /databases/$(d)/documents/oy/$(request.auth.uid + '_' + string(gunNo())); }
     match /oy/{o} {
       allow get: if giris() && o.split('_')[0] == request.auth.uid;
       allow create: if giris() && o == request.auth.uid + '_' + string(gunNo()) && request.resource.data.keys().hasOnly(['istek', 't']) && request.resource.data.istek is string && request.resource.data.istek.size() < 60 && request.resource.data.t == request.time
         && getAfter(/databases/$(d)/documents/istek/$(request.resource.data.istek)).data.oy == get(/databases/$(d)/documents/istek/$(request.resource.data.istek)).data.oy + deger();
+    }
+
+    // KryzeVIP adları
+    match /efsane/{u} {
+      allow read: if true;
+      allow create: if giris() && request.auth.uid == u && duzey() == 5 && request.resource.data.keys().hasOnly(['ad', 't']) && request.resource.data.ad == k().ad && request.resource.data.t == request.time;
+      allow delete: if yon() || (giris() && request.auth.uid == u);
     }
 
     match /yakinda/{y} { allow read: if true; allow write: if yon(); }

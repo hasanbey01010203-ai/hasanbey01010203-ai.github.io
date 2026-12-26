@@ -3,7 +3,14 @@ window.KRYZE = {
   // Firebase > Proje ayarları > Web uygulaması bölümündeki bilgiler. null iken giriş ve yorum "yakında" görünür.
   firebase: null,
   // VIP okulda elden ödenir, karşılığında tek kullanımlık kod verilir. Kodlar sitedeki Yönetim bölümünde üretilir.
-  fiyat: { vip: '100 lira', vipplus: '250 lira' },
+  // Sıra önemlidir: 1. VIP, 2. VIP+ ... Oy ve istek sayısı değişirse site-kaynak/firestore.rules içindeki deger() ve kota() da değişmeli.
+  vipler: [
+    { ad: 'VIP', fiyat: '100 lira', oy: 5, istek: 0, renk: '#c9ced8', ozel: ['Yorumların öne çıkar', 'Adının yanında VIP yazar'] },
+    { ad: 'VIP+', fiyat: '250 lira', oy: 15, istek: 3, renk: '#f0c33c', ozel: ['İsteğine cevap alırsın', 'Yorumların VIP\'lerin üstünde çıkar'] },
+    { ad: 'VIP++', fiyat: '300 lira', oy: 25, istek: 5, renk: '#6fd3c7', ozel: ['İsteğine cevap alırsın', 'Adın yorumlarda turkuaz yazılır'] },
+    { ad: 'SüperVIP', fiyat: '450 lira', oy: 45, istek: 8, renk: '#b9a3ff', ozel: ['İsteğine cevap alırsın', 'Adın yorumlarda mor yazılır', 'Yorumların renkli çizgiyle ayrılır'] },
+    { ad: 'KryzeVIP', fiyat: '800 lira', oy: 100, istek: 15, renk: '#ff7a6b', ozel: ['İsteğine cevap alırsın', 'Adın ana sayfadaki Kryze efsaneleri listesinde kalır', 'Yorumların herkesin üstünde, renkli çizgili çıkar'] },
+  ],
   // En son güncellenen en üste kendisi çıkar: güncelleme yapınca tarihi ve "yeni" yazısını değiştir.
   oyunlar: [
     { id: 'blood-mirror', ad: 'Blood Mirror', url: '/blood-mirror/', img: 'blood-mirror', tarih: '2026-12-26', yazi: 'Evde yalnız değilsin ve onu yalnız aynada görebiliyorsun. Kırıkları topla, arkana aynayla bak.', yeni: 'Yeni oyun', tur: 'Korku · tek kişi ya da 2-4 arkadaş' },
