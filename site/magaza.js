@@ -4,28 +4,35 @@ const ls = localStorage, oku = k => { try { return JSON.parse(ls.getItem(k)); } 
 const KIS = ['', ' bin', ' milyon', ' milyar', ' trilyon', ' katrilyon', ' kentilyon', ' sekstilyon', ' septilyon', ' oktilyon'];
 export const yaz = n => { n = Math.floor(n); if (n < 1e6) return n.toLocaleString('tr-TR'); const e = Math.min(KIS.length - 1, Math.floor(Math.log10(n) / 3)), v = n / 10 ** (e * 3); return v.toLocaleString('tr-TR', { maximumFractionDigits: v < 10 ? 2 : v < 100 ? 1 : 0 }) + KIS[e]; };
 const yuvarla = n => { if (n < 100) return Math.max(1, Math.round(n)); const b = 10 ** (Math.floor(Math.log10(n)) - 1); return Math.floor(n / b) * b; };
-// 1 TL puanın oyun parası karşılığı bu kadar kat artırılır
-const DEGER = 200;
+// Denge: 1 TL'nin karşılığı oyuncunun bir sonraki adımının fiyatına bağlıdır. 100 TL her seviyede birkaç adım eder, oyunu bitirmez.
+// Fiyatlar oyunların kendi listeleri: honey src/data/equipment.js, hirt src/45-araba.js, uçak src/7a-gok.js, moto src/gorev.js. Orada değişirse burada da değişmeli.
+const ALET = i => (i < 24 ? 38.25 * 2.62 ** (i - 1) * 1.028 ** ((i - 1) ** 2 * .26) : ALET(23) * 2.6 ** (i - 23)), CANTA = i => (i < 19 ? 46.75 * 3.35 ** (i - 1) * 1.045 ** ((i - 1) ** 2 * .26) : CANTA(18) * 3.4 ** (i - 18));
+const ARABA = { serce: 14000, poyraz: 22000, simsek: 31000, kartopu: 36000, aslan: 48000, karinca: 34000, toraman: 52000, cinar: 78000, kaplan: 96000, anadolu: 125000, dolmus: 88000, dutdut: 60000, firtina: 185000, yildirim: 260000, reis: 390000 }, UCAK = { r44: 12000, hurkus: 20000, b350: 35000, gokbey: 45000, hurjet: 55000, g650: 60000, atak: 70000, f16: 90000, b738: 110000, kaan: 130000, b744: 160000, a380: 220000 }, GEL = [500, 1500, 3500, 7000, 12000];
+const sirada = (f, sende) => { const L = Object.keys(f).filter(k => !sende.includes(k)).map(k => f[k]); return L.length ? Math.min(...L) : Math.max(...Object.values(f)); };
+const enUst = L => Math.max(0, ...(Array.isArray(L) ? L.map(Number).filter(Number.isFinite) : []));
 export const MAGAZA = {
   honey: {
     ad: 'bal', anahtar: () => 'honey-legends-save', gecer: k => Array.isArray(k.bees),
-    oran(k) { const l = say(k.lvl, 1), a = Math.max(1, boy(k.visited)); return { n: DEGER * yuvarla(Math.max(1000 * l * l * (.7 + .1 * a), say(k.gelir) * 90)), neden: `${l}. seviye, ${a} bölge açık` }; },
+    oran(k) {
+      const l = say(k.lvl, 1), a = Math.max(1, boy(k.visited)), t = enUst(k.own?.tool) + 1, c = enUst(k.own?.bag) + 1, L = [...(t < 35 ? [ALET(t)] : []), ...(c < 32 ? [CANTA(c)] : [])];
+      const adim = L.length ? Math.min(...L) * 2 : 2e18 * 1.2 ** say(k.altin); return { n: yuvarla(Math.max(100, say(k.gelir) * 20, adim / 7)), neden: `${l}. seviye, ${a} bölge açık, sıradaki alet ya da çanta ${yaz(adim / 2)} bal` };
+    },
     ver(k, n) { k.honey = say(k.honey) + n; },
     liste: () => [{ id: 'jole', ad: '1 Kraliyet Jölesi', tl: 5, al: k => { k.jelly = say(k.jelly) + 1; } }, { id: 'jole10', ad: '10 Kraliyet Jölesi', tl: 40, al: k => { k.jelly = say(k.jelly) + 10; } }, { id: 'kur', ad: '50 arı kurabiyesi', tl: 5, al: k => { k.treats = say(k.treats) + 50; } }],
   },
   hirt: {
     ad: 'lira', anahtar: () => 'hirt-kayit-' + (ls.getItem('hirt-son') ?? 0), gecer: k => k.st && typeof k.para === 'number',
-    oran(k) { const l = say(k.sv, 1), a = (k.arb || []).length; return { n: DEGER * yuvarla((60 + 25 * l + 4 * l * l) * (1 + .1 * a)), neden: `${l}. seviye, ${a} araç` }; },
+    oran(k) { const l = say(k.sv, 1), a = (k.arb || []).map(q => q?.id), f = sirada(ARABA, a); return { n: yuvarla(Math.max((60 + 25 * l + 4 * l * l) * (1 + .1 * a.length), f / 20)), neden: `${l}. seviye, sıradaki araba ${yaz(f)} lira` }; },
     ver(k, n) { k.para += n; },
   },
   ucak: {
     ad: 'TL uçuş parası', anahtar: () => 'yanik-lastik-v1', gecer: k => k.planes && typeof k.money === 'number',
-    oran(k) { const u = Math.max(1, Object.values(k.planes).filter(Boolean).length), l = 1 + Math.floor(Math.sqrt(say(k.fstat?.xp) / 200)); return { n: DEGER * yuvarla(800 * (1 + .25 * (u - 1) + .2 * (l - 1))), neden: `${l}. seviye, ${u} uçak` }; },
+    oran(k) { const v = Object.keys(k.planes).filter(p => k.planes[p]), u = Math.max(1, v.length), l = 1 + Math.floor(Math.sqrt(say(k.fstat?.xp) / 200)), f = sirada(UCAK, v); return { n: yuvarla(Math.max(800 * (1 + .25 * (u - 1) + .2 * (l - 1)), f / 20)), neden: `${l}. seviye, sıradaki uçak ${yaz(f)} TL` }; },
     ver(k, n) { k.money += n; k.t = Date.now(); },
   },
   moto: {
     ad: '₺', anahtar: () => 'cicek-moto-1', gecer: k => k.surum === 1,
-    oran(k) { const a = Object.values(k.aks || {}).reduce((t, m) => t + boy(m), 0), r = Math.min(25, say(k.rekor?.kaldirma)); return { n: DEGER * yuvarla(10 * (1 + .2 * a + .1 * r)), neden: `ön kaldırma rekorun ${r.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} sn, ${a} aksesuar` }; },
+    oran(k) { const g = k.gelis?.[k.motor] || {}, a = Math.min(GEL.length, Math.max(0, say(g.motor)), Math.max(0, say(g.lastik))), f = GEL[Math.min(a, GEL.length - 1)]; return { n: yuvarla(f / 10), neden: a < GEL.length ? `sıradaki geliştirme ${yaz(f)} ₺` : 'motorunun bütün geliştirmeleri tamam' }; },
     ver(k, n) { k.para = say(k.para) + n; },
   },
   'blood-mirror': {
