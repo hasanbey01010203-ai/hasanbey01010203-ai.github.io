@@ -10,7 +10,7 @@ const ALET = i => (i < 24 ? 38.25 * 2.62 ** (i - 1) * 1.028 ** ((i - 1) ** 2 * .
 const ARABA = { serce: 14000, poyraz: 22000, simsek: 31000, kartopu: 36000, aslan: 48000, karinca: 34000, toraman: 52000, cinar: 78000, kaplan: 96000, anadolu: 125000, dolmus: 88000, dutdut: 60000, firtina: 185000, yildirim: 260000, reis: 390000 }, UCAK = { r44: 12000, hurkus: 20000, b350: 35000, gokbey: 45000, hurjet: 55000, g650: 60000, atak: 70000, f16: 90000, b738: 110000, kaan: 130000, b744: 160000, a380: 220000 }, GEL = [500, 1500, 3500, 7000, 12000];
 const sirada = (f, sende) => { const L = Object.keys(f).filter(k => !sende.includes(k)).map(k => f[k]); return L.length ? Math.min(...L) : Math.max(...Object.values(f)); };
 const enUst = L => Math.max(0, ...(Array.isArray(L) ? L.map(Number).filter(Number.isFinite) : []));
-import {store as abyssal} from '../abyssal/goods.js';
+import {store as abyssal} from '../abyssal/goods.js?v=2';
 // Yalnız TL puanla alınan özel ürünler. d: 0 oyunda dengi var, 1 yalnız görünüş, 2 oyundaki her şeyden güçlü. g: kart renkleri, ik: kart resmi
 const var_ = (k, id) => !!k.tlz?.[id], tlz = (id, ad, tl, d, ac, g, ik, ek) => k => ({ id, ad, tl, d, ac, g, ik, ozel: 1, yok: var_(k, id), al: q => { (q.tlz ||= {})[id] = 1; ek?.(q); } });
 const PET = [['b_seker', 'Şeker Arı', 10, 0, 'Destansı bir yumurta arısı kadar güçlü.', ['#ffb3dc', '#d94f9a']], ['b_neon', 'Neon Arı', 40, 0, 'En güçlü normal arına hep denk kalır.', ['#5ff5ff', '#1670d8']], ['b_altin', 'Altın Kraliçe', 120, 2, 'En güçlü arından her zaman %40 güçlü. Tacı var.', ['#ffe58a', '#c98508']], ['b_kryze', 'Kryze Ejderi', 250, 2, 'Oyunun en iyi peti: en güçlü arının 2 katı.', ['#d59bff', '#5a1fb8']]];
@@ -65,6 +65,10 @@ export const MAGAZA = {
 export const durum = o => { const M = MAGAZA[o]; if (!M) return null; const k = oku(M.anahtar()); if (!k || typeof k !== 'object' || !M.gecer(k)) return { M, k: null }; return { M, k, oran: M.oran?.(k), liste: M.liste?.(k) || [] }; };
 /** Satın alma: önce hesaptaki puan düşer (sunucu eksiye izin vermez), sonra kayda eklenir. */
 export async function al(istek) {
+  if (istek.canli && istek.oyun === 'abyssal') {
+    const buy = () => canliAl(istek);
+    return navigator.locks ? navigator.locks.request('kryze-abyssal-satis', buy) : buy();
+  }
   if (istek.canli) return canliAl(istek);
   if (istek.oyun === 'abyssal' && navigator.locks) {
     return navigator.locks.request('kryze-abyssal-satis', () => satinAl(istek));
@@ -92,6 +96,16 @@ async function ode(F, db, uid, tl) { const r = F.doc(db, 'kullanici', uid); awai
 export const canliDurum = (oyun, k) => { const M = MAGAZA[oyun]; return { M, k, oran: M.oran?.(k), liste: M.liste?.(k) || [] }; };
 async function canliAl({ F, db, uid, oyun, tl, urun, canli }) {
   const M = MAGAZA[oyun], bul = () => M.liste?.(canli.kayit()).find(q => q.id === urun), u = urun && bul(); if (urun && (!u || u.yok)) throw { tr: 'Bu zaten sende.' }; if (u) tl = u.tl; if (!Number.isInteger(tl) || tl < 1) throw { tr: 'Tam sayı yaz.' };
+  if (oyun === 'abyssal') {
+    const live = canli.kayit(), meta = oku('kryze-ks:abyssal');
+    if (!uid || (meta?.u && meta.u !== uid) || (ls.getItem('kryze-uid') && ls.getItem('kryze-uid') !== uid))
+      throw { tr: 'Hesap değişti. Oyunu ana sayfadan tekrar aç.' };
+    if (!M.gecer(live) || ls.getItem(M.anahtar()) !== JSON.stringify(live))
+      throw { tr: 'Oyun kaydı değişti. Oyunu yeniden aç. Puan harcanmadı.' };
+    const probe = 'kryze-satis-kontrol:abyssal';
+    try { ls.setItem(probe, JSON.stringify(live) + ' '.repeat(256)); ls.removeItem(probe); }
+    catch { throw { tr: 'Cihazda kayıt alanı yok. Puan harcanmadı.' }; }
+  }
   const n = u ? 0 : M.oran(canli.kayit()).n * tl; await ode(F, db, uid, tl);
   if (u) u.al(canli.kayit()); else M.ver(canli.kayit(), n); canli.bitti(urun || 'para');
   const B = await import('./bulut.js'); B.yenile(); B.yukle(oyun).catch(e => console.warn('kayıt sonra yüklenecek', e)); return u ? u.ad : `${yaz(n)} ${M.ad}`;
