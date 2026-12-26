@@ -10,6 +10,7 @@ const b = await chromium.launch({
 });
 try {
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  await p.addInitScript(() => sessionStorage.setItem('kryze-onay:abyssal', '1')); // telif onayı verilmiş say
   p.on("console", (c) => console.log(c.type(), c.text().slice(0, 1300)));
   p.on("pageerror", (e) => console.log(e));
   await p.goto("http://127.0.0.1:4111/abyssal/?cihaz=pc&mod=tek");

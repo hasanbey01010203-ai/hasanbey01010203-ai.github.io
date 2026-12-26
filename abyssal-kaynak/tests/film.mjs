@@ -6,6 +6,7 @@ const b = await chromium.launch({
 });
 try {
   const p = await b.newPage({ viewport: { width: 960, height: 540 } });
+  await p.addInitScript(() => sessionStorage.setItem('kryze-onay:abyssal', '1')); // telif onayı verilmiş say
   p.on("pageerror", console.error);
   await p.addInitScript(() => {
     let f,
