@@ -2,10 +2,11 @@
 import { NOTLAR, GECE, BASARI, SON } from './veri.js';
 import { KAL } from './gor.js';
 import { SES } from './ses.js';
+import { ayar } from './oyun.js';
 export const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; };
 export const kac = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ANAH = 'bloodmirror1';
-export const K = Object.assign({ gece: 0, not: [], bas: [], rek: {}, ad: '', gun: 0, ilk: 1, say: { yak: 0, don: 0 } }, oku()); K.ayar = Object.assign({ fare: 1, ses: .8, kal: '', par: 1, sal: 1, ters: 0 }, K.ayar);
+export const K = Object.assign({ gece: 0, not: [], bas: [], rek: {}, ad: '', gun: 0, ilk: 1, say: { yak: 0, don: 0 } }, oku()); if (K.gece === 4 && K.rek[4]) K.gece = 5; if (!K.kay) K.kay = {}; K.ayar = Object.assign({ fare: 1, ses: .8, kal: '', par: 1, sal: 1, ters: 0 }, K.ayar);
 function oku() { try { return JSON.parse(localStorage.getItem(ANAH)) || {}; } catch { return {}; } }
 export const yaz = () => { try { localStorage.setItem(ANAH, JSON.stringify(K)); } catch { /* gizli sekme */ } };
 export const sure = t => `${t / 60 | 0}:${String(t % 60 | 0).padStart(2, '0')}`;
@@ -27,7 +28,7 @@ export function ayarlar(uygula, kap) {
   const s = el('select'); for (const k in KAL) { const o = el('option', '', KAL[k].ad); o.value = k; o.selected = k === A.kal; s.append(o); } s.onchange = () => { A.kal = s.value; A.elle = 1; uygula('kal'); };
   sat('Görüntü kalitesi', s); sat('Parlaklık', kay('par', .6, 1.8, .05)); sat('Ses', kay('ses', 0, 1, .05)); sat('Bakış hızı', kay('fare', .3, 2.5, .05)); sat('Suret sesimi duysun (mikrofon)', kut('mik')); sat('Yürürken sallanma', kut('sal')); sat('Bakışı ters çevir', kut('ters')); pencere(d, [['Tamam']], 'kt', () => { yaz(); kap?.(); });
 }
-export function geceSec(basla, baslik = 'Gece seç', geri) { const d = el('div'); d.append(el('h2', '', baslik)); const g = el('div', 'gc'); GECE.forEach((G, i) => { const r = K.rek[i], b = el('button', '', `<b>${G.ad}</b><span>${i > K.gece ? 'Önceki geceyi bitirince açılır.' : `${G.ac} ${G.p} kırık.${r ? ` En iyi süren ${sure(r.t)}.` : ''}`}</span><em>${r ? r.d : ''}</em>`); b.disabled = i > K.gece; b.onclick = () => { pKapat(); basla(i); }; g.append(b); }); d.append(g); pencere(d, [['Geri', geri]]); }
+export function geceSec(basla, baslik = 'Gece seç', geri) { const d = el('div'); d.append(el('h2', '', baslik)); const g = el('div', 'gc'); const L = GECE.map((G, i) => [G, i]); for (let i = Math.max(5, K.gece - 2); i <= K.gece; i++) L.push([ayar(i, 0), i]); if (K.gece < 5) L.push([{ ad: 'Kâbus geceleri' }, 5]); L.forEach(([G, i]) => { const r = K.rek[i], b = el('button', '', `<b>${G.ad}</b><span>${i > K.gece ? i === 5 ? 'Beşinci geceyi bitirince açılır. Sonu yok, her biri daha zor.' : 'Önceki geceyi bitirince açılır.' : `${G.ac} ${G.p} kırık.${r ? ` En iyi süren ${sure(r.t)}.` : ''}`}</span><em>${r ? r.d : ''}</em>`); b.disabled = i > K.gece; b.onclick = () => { pKapat(); basla(i); }; g.append(b); }); d.append(g); pencere(d, [['Geri', geri]]); }
 export function hudKirik(p, al, tak) { $('#kirik').innerHTML = Array.from({ length: p }, (_, i) => `<svg viewBox="0 0 20 28" class="${i < tak ? 't' : i < al ? 'v' : ''}"><path d="${['M4 3l11 3 3 11-7 9-9-8z', 'M9 1l8 9-3 14-8 2-4-13z', 'M3 6l13-4 2 13-9 11-6-6z'][i % 3]}"/></svg>`).join(''); }
 export function hudCan(n, top) { $('#can').innerHTML = Array.from({ length: top }, (_, i) => `<svg viewBox="0 0 11 30" class="${i < n ? '' : 'x'}"><path class="al" d="M5.500 0c2.800 4 3 6 0 9-3-3-2.800-5 0-9z"/><path d="M1.500 12h8v18h-8z"/></svg>`).join(''); }
 // son sahne: satırlar sırayla belirir

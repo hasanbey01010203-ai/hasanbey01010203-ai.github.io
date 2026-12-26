@@ -11,7 +11,13 @@ export function rast(s) { let a = s >>> 0 || 1; return () => { a = (a + 0x6D2B79
 export const karistir = (L, r) => { for (let i = L.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [L[i], L[j]] = [L[j], L[i]]; } return L; };
 export const gunNo = () => { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 0, 1)) / 864e5); };
 // gece ayarı; g=-1 günün gecesi
-export function ayar(g, seed) { if (g >= 0) return { can: 3, ...GECE[g] }; const r = rast(seed), G = { can: 3, ...GECE[1 + (r() * 3 | 0)], ad: 'Günün gecesi', kural: [] }; for (const k of karistir([...KURAL], r).slice(0, 2)) { k.f(G); G.kural.push(k); } return G; }
+// g > 4: kâbus geceleri, sonu yok. kolay: üst üste kaybedene yardımlı gece
+export const kabusAd = g => `Kâbus ${g - 4}`;
+export function ayar(g, seed, kolay) {
+  if (g >= 0) {
+    const G = { can: 3, ...GECE[Math.min(g, 4)] }; if (g > 4) { const n = g - 4, r = rast(g * 977 + 5); G.ad = kabusAd(g); G.p = 6; G.hiz = Math.min(1.29, 1.2 + n * .01); G.duy = Math.min(1.9, 1.35 + n * .05); G.bos = Math.min(2, 1.4 + n * .05); const k = karistir(KURAL.filter(q => !/Aceleci|Kırık|Tek can/.test(q.ad)), r)[0]; k.f(G); if (n % 3 === 0) { G.p = 7; } G.ac = `${k.ad}: ${k.n}`; }
+    if (kolay) { G.can = 5; G.hiz *= .84; G.duy *= .7; G.bos *= .7; G.ilk += 25; G.mum = Math.max(.6, G.mum); G.kolay = 1; } return G;
+  } const r = rast(seed), G = { can: 3, ...GECE[1 + (r() * 3 | 0)], ad: 'Günün gecesi', kural: [] }; for (const k of karistir([...KURAL], r).slice(0, 2)) { k.f(G); G.kural.push(k); } return G; }
 // her oyunda değişen yerleşim: aynı tohum herkeste aynı evi verir
 export function dizi(seed, G) {
   const r = rast(seed ^ 0x51ab), K = D.p.kirik, odalar = {}, L = []; K.forEach((k, i) => { if (k[3] !== 'calisma') (odalar[k[3]] ||= []).push(i); });

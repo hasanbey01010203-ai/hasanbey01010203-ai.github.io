@@ -13,12 +13,12 @@ window.KRYZE = {
   ],
   // En son güncellenen en üste kendisi çıkar: güncelleme yapınca tarihi ve "yeni" yazısını değiştir.
   oyunlar: [
-    { id: 'moto', ad: 'Çiçek Moto', url: '/cicek-moto/', img: 'moto', tarih: '2026-12-27', yazi: 'Üç motordan birini seç, ön kaldır, rampadan uç, arkadaşlarınla yarış.', yeni: 'Yeni oyun: birlikte sür, asfalt ve motokros yarışı', tur: 'Motosiklet · tek kişi ya da 2-8 arkadaş' },
-    { id: 'blood-mirror', ad: 'Blood Mirror', url: '/blood-mirror/', img: 'blood-mirror', tarih: '2026-12-26', yazi: 'Evde yalnız değilsin ve onu yalnız aynada görebiliyorsun. Eşyaları topla, arabana binip kaç.', yeni: 'Yeni canavar, mikrofon, radyolar, arabayla kaçış', tur: 'Korku · tek kişi ya da 2-4 arkadaş' },
-    { id: 'ucak', ad: 'Çiçek Simulator', url: '/ucak-atolyesi/', img: 'ucak', tarih: '2026-12-26', yazi: 'Uçağını seç, havalan, kariyer yap ya da hava savaşına gir.', yeni: 'Birlikte uç, kolay kilitlen', tur: 'Uçuş ve hava savaşı' },
-    { id: 'honey', ad: 'Honey Legends', url: '/honey-legends-simulator/', img: 'honey', tarih: '2026-12-26', yazi: 'Polen topla, arılarını büyüt, adaları tek tek aç.', yeni: 'Dev galaksi, 4 gizli ada, 12 gizli sürpriz', tur: 'Macera ve biriktirme' },
-    { id: 'hirt', ad: 'Hırt Simülatör', url: '/hirt-simulator/', img: 'hirt', tarih: '2026-12-26', yazi: 'Mahallenin efsanesi ol: al sat, araba modifiye et, yarış.', yeni: 'Online: birlikte gez, yarış', tur: 'Açık dünya' },
-    { id: 'satranc', ad: 'Hasan Çiçek\'in Satrancı', url: '/hasan-cicek-satranc/', img: 'satranc', tarih: '2026-12-26', yazi: '21 zorlukta bot, turnuvalar ve 219 bulmaca. Tahta iki ya da üç boyutlu.', yeni: 'Altın ve zümrüt tahta, altın taşlar', tur: 'Zekâ' },
+    { id: 'moto', ad: 'Çiçek Moto', url: '/cicek-moto/', img: 'moto', tarih: '2026-12-27', yazi: 'Üç motordan birini seç, ön kaldır, rampadan uç, arkadaşlarınla yarış.', yeni: 'Görevler, çiçek toplama, garaj, hayaletinle yarış', tur: 'Motosiklet · tek kişi ya da 2-8 arkadaş' },
+    { id: 'blood-mirror', ad: 'Blood Mirror', url: '/blood-mirror/', img: 'blood-mirror', tarih: '2026-12-27', yazi: 'Evde yalnız değilsin ve onu yalnız aynada görebiliyorsun. Eşyaları topla, arabana binip kaç.', yeni: 'Bitmeyen Kâbus geceleri, yardımlı deneme', tur: 'Korku · tek kişi ya da 2-4 arkadaş' },
+    { id: 'ucak', ad: 'Çiçek Simulator', url: '/ucak-atolyesi/', img: 'ucak', tarih: '2026-12-27', yazi: 'Uçağını seç, havalan, kariyer yap ya da hava savaşına gir.', yeni: 'W ile kolay kalkış, takılınca sonraki görev açılır', tur: 'Uçuş ve hava savaşı' },
+    { id: 'honey', ad: 'Honey Legends', url: '/honey-legends-simulator/', img: 'honey', tarih: '2026-12-27', yazi: 'Polen topla, arılarını büyüt, adaları tek tek aç.', yeni: 'Altın Kovan, dev galaksi, 12 gizli sürpriz', tur: 'Macera ve biriktirme' },
+    { id: 'hirt', ad: 'Hırt Simülatör', url: '/hirt-simulator/', img: 'hirt', tarih: '2026-12-27', yazi: 'Mahallenin efsanesi ol: al sat, araba modifiye et, yarış.', yeni: 'Hikâye bitince usta işleri', tur: 'Açık dünya' },
+    { id: 'satranc', ad: 'Hasan Çiçek\'in Satrancı', url: '/hasan-cicek-satranc/', img: 'satranc', tarih: '2026-12-27', yazi: '21 zorlukta bot, turnuvalar ve 219 bulmaca. Tahta iki ya da üç boyutlu.', yeni: 'Kazanınca sıradaki rakip, zorlanınca kolay rakip', tur: 'Zekâ' },
   ],
   yakinda: [
   ],
