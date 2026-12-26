@@ -31,7 +31,9 @@ service cloud.firestore {
         && get(/databases/$(d)/documents/kod/$(request.resource.data.kod)).data.uid == ''
         && getAfter(/databases/$(d)/documents/kod/$(request.resource.data.kod)).data.uid == u
         && request.resource.data.vip == get(/databases/$(d)/documents/kod/$(request.resource.data.kod)).data.vip
-        && request.resource.data.vip >= duzey() && request.resource.data.vipBit == timestamp.date(2100, 1, 1);
+        && request.resource.data.vip >= duzey() && bitis(get(/databases/$(d)/documents/kod/$(request.resource.data.kod)).data.get('gun', 0), request.resource.data);
+      // süreli kod: kalan süreye en çok kendi günü kadar eklenir (saat farkı için 1 gün pay)
+      function bitis(g, y) { return g == 0 ? y.vipBit == timestamp.date(2100, 1, 1) : (y.vipBit <= (resource.data.vip == y.vip && resource.data.vipBit > request.time ? resource.data.vipBit : request.time) + duration.value(g + 1, 'd') && y.vipBit > request.time); }
       allow delete: if giris() && request.auth.uid == u;
 
       // oyun kayıtları: yalnız sahibi görür; sıra numarası iki cihazın birbirini ezmesini önler
@@ -46,7 +48,7 @@ service cloud.firestore {
     match /kod/{c} {
       allow get: if giris();
       allow list, delete: if yon();
-      allow create: if yon() && c.matches('^[A-Z0-9]{8}$') && request.resource.data.keys().hasOnly(['vip', 'uid', 't']) && request.resource.data.vip in [1, 2] && request.resource.data.uid == '';
+      allow create: if yon() && c.matches('^[A-Z0-9]{8}$') && request.resource.data.keys().hasOnly(['vip', 'gun', 'uid', 't']) && request.resource.data.vip in [1, 2] && request.resource.data.gun in [0, 30] && request.resource.data.uid == '';
       allow update: if giris() && resource.data.uid == '' && request.resource.data.uid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid'])
         && getAfter(/databases/$(d)/documents/kullanici/$(request.auth.uid)).data.kod == c;
     }
