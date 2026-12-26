@@ -32,6 +32,7 @@ const ESKI = 'kryze-eski-giris', eskiler = () => { try { return JSON.parse(local
 const adres = x => (x.includes('@') ? x : (Object.hasOwn(eskiler(), x.toLowerCase()) && eskiler()[x.toLowerCase()]) || yeniAdres(x));
 const eskiYaz = (ad, posta) => { if (!ad || !posta || posta === yeniAdres(ad)) return; try { localStorage.setItem(ESKI, JSON.stringify({ ...eskiler(), [ad.toLowerCase()]: posta })); } catch { /* kapalı */ } };
 function girisPen(yeni) {
+  if (acikAd()) return mes('Hesabın açık, bilgilerin geliyor. Birkaç saniye sonra yeniden dene.');
   if (!K.firebase) return pencere('Hesaplar yakında', el('p', 's', 'Hesap açma ve yorum yazma çok yakında burada olacak. Oyunların hepsini hesap açmadan oynayabilirsin.'));
   const g = (ad, tip, id, ac) => { const l = el('label', '', ad); l.htmlFor = id; const i = el('input'); i.type = tip; i.id = id; i.autocomplete = ac; return [l, i]; }, ht = el('p', 'ht'), [ls, s] = g('Şifre', 'password', 'fs', yeni ? 'new-password' : 'current-password'), [la, a] = g('Kullanıcı adı', 'text', 'fa', 'username'); a.autocapitalize = 'none'; a.spellcheck = false; if (!yeni) try { a.value = localStorage.getItem('kryze-son') || ''; } catch { /* kapalı */ }
   const d = pencere(yeni ? 'Hesap aç' : 'Giriş yap', la, a, ...(yeni ? [el('p', 's', 'Harf, rakam ve alt çizgi. Türkçe harf yok. Gerçek soyadını yazma.')] : []), ls, s, ...(yeni ? [el('p', 's', 'Şifreni bir yere yaz: unutursan geri alınamaz.')] : []), ht), b = el('button', 'dg an', yeni ? 'Hesap aç' : 'Giriş yap'), x = el('button', 'lnk', yeni ? 'Hesabım var, giriş yap' : 'Hesabım yok, yeni aç'); x.onclick = () => girisPen(!yeni); d.prepend(b); pen.append(x);
@@ -50,7 +51,7 @@ function hesapPen() {
   const v = duzey(ben), p = el('p', 's', v ? `${VT[v].ad} üyesin.${ben.vipBit.toDate().getFullYear() > 2090 ? '' : ' Bitiş: ' + gun(ben.vipBit.toDate())}` : 'VIP üyeliğin yok.'), p2 = el('p', 's', `${tlp().toLocaleString('tr-TR')} TL puanın var.`), d = pencere(ben.ad, p, p2), c = el('button', 'dg an', 'Çıkış yap'), s = el('button', 'lnk', 'Hesabımı sil'); c.onclick = () => { F.signOut(au); pen.close(); }; d.prepend(c); pen.append(s);
   s.onclick = async () => { if (!s.d) { s.d = 1; s.textContent = 'Eminsen bir daha bas: yorumların, adın ve kayıtların da silinir'; return; } try { const u = au.currentUser; { const q = await F.getDocs(F.collection(db, 'kullanici', u.uid, 'kayit')); for (const x of q.docs) await F.deleteDoc(x.ref); } await F.deleteDoc(F.doc(db, 'efsane', u.uid)); for (const t of ['yorum', 'istek']) { const q = await F.getDocs(F.query(F.collection(db, t), F.where('uid', '==', u.uid))); for (const x of q.docs) await F.deleteDoc(x.ref); } const w = F.writeBatch(db); w.delete(F.doc(db, 'adlar', ben.ad.toLowerCase())); w.delete(F.doc(db, 'kullanici', u.uid)); await w.commit(); await F.deleteUser(u); pen.close(); mes('Hesabın silindi.'); } catch (e) { mes(hata(e)); } };
 }
-$('#giris').onclick = () => (ben ? hesapPen() : acikAd() ? mes('Hesabın açık, bilgilerin geliyor. Birkaç saniye bekle.') : girisPen(false));
+$('#giris').onclick = () => (ben ? hesapPen() : girisPen(false));
 // ---------- mağaza: VIP alınca fiyatı kadar TL puan gelir, oyunlarda harcanır
 const FIYAT = v => parseInt(VT[v]?.fiyat) || 0, tlp = () => ben?.tl || 0;
 function magazaCiz() {
