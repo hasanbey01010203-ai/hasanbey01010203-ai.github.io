@@ -1,0 +1,55 @@
+// Görüntü: aynalar, son işleme (bloom, gren, korku), kalite
+import { T, U } from './mal.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
+export const KAL = { dusuk: { ad: 'Düşük', pr: .8, ayna: .45, n: 1, golge: 512, msaa: 0, ao: 0 }, orta: { ad: 'Orta', pr: 1.1, ayna: .6, n: 1, golge: 1024, msaa: 2, ao: 0 }, yuksek: { ad: 'Yüksek', pr: 1.5, ayna: .85, n: 2, golge: 1536, msaa: 4, ao: 1 }, ultra: { ad: 'Ultra', pr: 2, ayna: 1, n: 2, golge: 2048, msaa: 4, ao: 1 } };
+const VS = 'varying vec2 v; void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}';
+const sm = (u, f) => new T.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: f, depthTest: false, depthWrite: false, toneMapped: false });
+export class Gor {
+  constructor(cv, sahne, cam) {
+    this.s = sahne; this.c = cam; const r = this.r = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance', stencil: false }); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace; r.info.autoReset = false;
+    this.q = new FullScreenQuad(); this.olc = 1; this.bloom = new UnrealBloomPass(new T.Vector2(256, 256), .55, .7, .85);
+    this.ao = sm({ tD: { value: null }, res: { value: new T.Vector2() }, inv: { value: new T.Matrix4() }, prj: { value: new T.Matrix4() } }, `varying vec2 v; uniform sampler2D tD; uniform vec2 res; uniform mat4 inv,prj; vec3 P(vec2 u){float d=texture2D(tD,u).r; vec4 p=inv*vec4(u*2.-1.,d*2.-1.,1.); return p.xyz/p.w;}
+      void main(){ float d0=texture2D(tD,v).r; vec3 p=P(v); vec2 e=1./res; vec3 l=p-P(v-vec2(e.x,0.)),r=P(v+vec2(e.x,0.))-p,b=p-P(v-vec2(0.,e.y)),t=P(v+vec2(0.,e.y))-p; vec3 dx=abs(l.z)<abs(r.z)?l:r,dy=abs(b.z)<abs(t.z)?b:t; vec3 n=normalize(cross(dx,dy)); float ig=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); float R=.42,sr=min(R*prj[1][1]*.5/max(-p.z,.1),.14),o=0.; for(int i=0;i<10;i++){float f=(float(i)+ig)/10.,a=f*20.1+ig*6.283; vec2 q2=vec2(cos(a),sin(a))*sr*sqrt(f+.02)*vec2(res.y/res.x,1.); vec3 q=P(v+q2)-p; float dd=dot(q,q); o+=max(dot(q,n)-.012-(-p.z)*.001,0.)/(dd+.02)*max(0.,1.-dd/(R*R*1.6));} gl_FragColor=vec4(clamp(1.-o*.085,0.,1.),-p.z/60.,0.,1.); }`);
+    this.bl = sm({ t: { value: null }, d: { value: new T.Vector2() } }, `varying vec2 v; uniform sampler2D t; uniform vec2 d; void main(){vec4 c=texture2D(t,v); float s=c.r,w=1.; for(int i=1;i<=3;i++)for(int k=-1;k<=1;k+=2){vec4 q=texture2D(t,v+d*float(i*k)); float a=max(0.,1.-abs(q.g-c.g)*120.)*(1.-float(i)*.2); s+=q.r*a; w+=a;} gl_FragColor=vec4(s/w,c.g,0.,1.);}`);
+    this.bir = sm({ t: { value: null }, a: { value: null }, k: { value: 0 }, tD: { value: null }, inv: { value: new T.Matrix4() }, fen: { value: 0 }, fr: { value: new T.Vector3(0, 0, -1) }, fo: { value: new T.Vector3() }, g: U.gur, tm: U.t }, `varying vec2 v; uniform sampler2D t,a,tD,g; uniform float k,fen,tm; uniform mat4 inv; uniform vec3 fr,fo; void main(){ vec3 c=texture2D(t,v).rgb; float o=mix(1.,texture2D(a,v).r,k); float l=dot(c,vec3(.3,.6,.1)); c*=mix(o,1.,smoothstep(.6,1.8,l));
+      vec4 p=inv*vec4(v*2.-1.,texture2D(tD,v).r*2.-1.,1.); p/=p.w; float L=min(length(p.xyz),9.); vec3 d=normalize(p.xyz); float s=0.,j=fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5); for(int i=0;i<8;i++){ float r=(float(i)+j)/8.*L; vec3 q=d*r-fo; float m=length(q); float cs=dot(q/m,fr); float n=texture2D(g,(q.xy+q.z*.4)*.16+vec2(tm*.012,tm*.006)).r; s+=smoothstep(.86,.985,cs)/(1.+m*m*.35)*(.35+n)*L/8.; } c+=vec3(1.,.93,.78)*s*fen*.019; gl_FragColor=vec4(min(c,vec3(30.)),1.);}`);
+    this.son = sm({ t: { value: null }, tm: U.t, korku: { value: 0 }, kizil: { value: 0 }, kara: { value: 0 }, par: { value: 1.15 }, px: { value: new T.Vector2() }, bul: { value: 0 }, asp: { value: 1 } }, `varying vec2 v; uniform sampler2D t; uniform float tm,korku,kizil,kara,par,bul,asp; uniform vec2 px;
+      float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);} vec3 aces(vec3 x){ const mat3 A=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602); x=A*x; x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081); return clamp(B*x,0.,1.);} vec3 lm(vec3 q){return q/(1.+max(q.r,max(q.g,q.b)));}
+      void main(){ vec2 q=v-.5; float r2=dot(q*vec2(asp,1.)*.8,q*vec2(asp,1.)*.8); vec2 u=v+q*r2*(-.05-korku*.1)+korku*.004*vec2(sin(v.y*40.+tm*9.),cos(v.x*34.+tm*7.))*r2*4.; float ca=(.0012+.007*korku+.01*kizil)*r2*3.; vec3 c=vec3(texture2D(t,u+q*ca).r,texture2D(t,u).g,texture2D(t,u-q*ca).b);
+        if(bul>.01){ vec3 b=vec3(0.); for(int i=0;i<12;i++){float a=float(i)*2.4; b+=lm(texture2D(t,u+vec2(cos(a),sin(a)*asp)*sqrt(float(i)+.5)*.006*bul).rgb);} c=mix(c,b/12.*1.5,min(1.,bul)); }
+        else { vec3 m=lm(c),b=(lm(texture2D(t,u+vec2(px.x,0.)).rgb)+lm(texture2D(t,u-vec2(px.x,0.)).rgb)+lm(texture2D(t,u+vec2(0.,px.y)).rgb)+lm(texture2D(t,u-vec2(0.,px.y)).rgb))*.25; m=clamp(m+(m-b)*.4,vec3(0.),vec3(.97)); c=m/(1.-max(m.r,max(m.g,m.b))); }
+        c*=par; float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,1.04-.55*korku); c*=mix(vec3(.86,.97,1.14),vec3(1.05,1.,.94),smoothstep(.0,.35,l)); c=mix(c,c*vec3(1.7,.3,.26)+vec3(.05,0.,0.)*l,kizil); c=aces(c*1.5); c=pow(c,vec3(1./2.2)); float vg=1.-smoothstep(.12,.95-.35*korku,r2*1.5)*(.85+.15*korku); c*=vg; float gr=h(gl_FragCoord.xy+fract(tm)*917.)-.5; c+=gr*(.045+.05*korku)*(1.-l*.5); gl_FragColor=vec4(c*(1.-kara),1.);}`);
+  }
+  kur(k) { this.k = KAL[k]; this.kad = k; this.boy(); }
+  boy() {
+    const w = innerWidth, h = innerHeight, k = this.k, r = this.r, d = devicePixelRatio || 1; r.setPixelRatio(Math.min(k.pr < 1 ? k.pr * Math.min(d, 1.5) : Math.min(d, k.pr) * (d < 1.2 && k.pr >= 1.5 ? 1.15 : 1)) * this.olc); r.setSize(w, h, false); this.c.aspect = w / h; this.c.updateProjectionMatrix(); const s = r.getDrawingBufferSize(new T.Vector2()), W = Math.max(8, s.x), H = Math.max(8, s.y);
+    for (const n of ['m', 'a1', 'a2', 'c1']) { this[n]?.depthTexture?.dispose(); this[n]?.dispose(); } const o = { type: T.HalfFloatType };
+    this.m = new T.WebGLRenderTarget(W, H, { ...o, samples: k.msaa, depthTexture: new T.DepthTexture(W, H, T.UnsignedIntType) }); this.c1 = new T.WebGLRenderTarget(W, H, { ...o, depthBuffer: false }); this.a1 = new T.WebGLRenderTarget(W >> 1, H >> 1, { ...o, depthBuffer: false }); this.a2 = this.a1.clone(); this.bloom.setSize(W, H); this.W = W; this.H = H;
+    this.arts?.forEach(x => x.dispose()); this.arts = [0, 1].map(() => new T.WebGLRenderTarget(Math.max(8, W * k.ayna | 0), Math.max(8, H * k.ayna | 0), { ...o, samples: k.msaa ? 2 : 0 })); this.elrt?.dispose(); this.elrt = new T.WebGLRenderTarget(512 * Math.max(.7, k.ayna) | 0, 640 * Math.max(.7, k.ayna) | 0, { ...o, samples: k.msaa ? 2 : 0 });
+  }
+  gec(m, t) { this.q.material = m; this.r.setRenderTarget(t); this.q.render(this.r); }
+  // ayna: düzlemsel yansıma
+  aynaKur(A) { this.ay = A; this.ac = new T.PerspectiveCamera(); this.ac.layers.enable(1); this.ac.matrixAutoUpdate = false; this.ec = new T.PerspectiveCamera(62, .8, .05, 40); this.ec.layers.enable(1); }
+  aynalar(dt, el) {
+    const c = this.c, P = c.getWorldPosition(new T.Vector3()), D = c.getWorldDirection(new T.Vector3()), F = (this.fr ||= new T.Frustum()).setFromProjectionMatrix(this.pm ||= new T.Matrix4()); this.pm.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); F.setFromProjectionMatrix(this.pm);
+    const L = []; for (const a of this.ay) { const v = P.clone().sub(a.p), d = v.dot(a.n), uz = v.length(); a.akt = null; if (d < .02 || uz > (a.b ? 14 : 8.5) || !F.intersectsSphere(a.kur) || (a.gorunmez && a.gorunmez(P))) continue; L.push([uz - (a.b ? 3 : 0) - (a === this.sonA ? .5 : 0), a]); } L.sort((x, y) => x[0] - y[0]); this.sonA = L[0]?.[1];
+    this.gol(); L.slice(0, this.k.n).forEach(([, a], i) => this.birAyna(a, this.arts[i], P));
+    for (const a of this.ay) { const u = a.m.material.uniforms; u.akt.value += ((a.akt ? 1 : 0) - u.akt.value) * Math.min(1, dt * 9); if (a.akt) u.t.value = a.akt.texture; }
+    if (el) { const e = this.ec; e.position.copy(P); e.quaternion.copy(c.quaternion).multiply(this.yq ||= new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI)); e.position.addScaledVector(D, .12); e.updateMatrixWorld(); this.r.setRenderTarget(this.elrt); this.r.render(this.s, e); }
+    this.r.setRenderTarget(null);
+  }
+  gol() { this.r.shadowMap.needsUpdate = true; }
+  birAyna(a, rt, P) {
+    const c = this.c, m = this.ac, n = a.n, v = a.p.clone().sub(P); v.reflect(n).negate().add(a.p); const look = new T.Vector3(0, 0, -1).applyQuaternion(c.quaternion).add(P), tg = a.p.clone().sub(look).reflect(n).negate().add(a.p); m.position.copy(v); m.up.set(0, 1, 0).applyQuaternion(c.quaternion).reflect(n); m.lookAt(tg); m.near = c.near; m.far = c.far; m.updateMatrix(); m.updateMatrixWorld(true); m.projectionMatrix.copy(c.projectionMatrix);
+    a.tm.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(m.projectionMatrix).multiply(m.matrixWorldInverse).multiply(a.m.matrixWorld);
+    const pl = new T.Plane().setFromNormalAndCoplanarPoint(n, a.p.clone().addScaledVector(n, .005)).applyMatrix4(m.matrixWorldInverse), cp = new T.Vector4(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant), e = m.projectionMatrix.elements, q = new T.Vector4((Math.sign(cp.x) + e[8]) / e[0], (Math.sign(cp.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); cp.multiplyScalar(2 / cp.dot(q)); e[2] = cp.x; e[6] = cp.y; e[10] = cp.z + 1; e[14] = cp.w; m.projectionMatrixInverse.copy(m.projectionMatrix).invert();
+    a.m.visible = false; this.r.setRenderTarget(rt); this.r.render(this.s, m); a.m.visible = true; a.akt = rt;
+  }
+  ciz(fen) {
+    const r = this.r, c = this.c; r.setRenderTarget(this.m); r.render(this.s, c); const ac = r.autoClear, b = this.bir.uniforms;
+    if (this.k.ao) { const u = this.ao.uniforms; u.tD.value = this.m.depthTexture; u.res.value.set(this.a1.width, this.a1.height); u.inv.value.copy(c.projectionMatrixInverse); u.prj.value.copy(c.projectionMatrix); this.gec(this.ao, this.a1); this.bl.uniforms.t.value = this.a1.texture; this.bl.uniforms.d.value.set(1.3 / this.a1.width, 0); this.gec(this.bl, this.a2); this.bl.uniforms.t.value = this.a2.texture; this.bl.uniforms.d.value.set(0, 1.3 / this.a1.height); this.gec(this.bl, this.a1); }
+    b.t.value = this.m.texture; b.a.value = this.a1.texture; b.k.value = this.k.ao ? 1 : 0; b.tD.value = this.m.depthTexture; b.inv.value.copy(c.projectionMatrixInverse); b.fen.value = fen.g; b.fr.value.copy(fen.d).transformDirection(c.matrixWorldInverse); b.fo.value.copy(fen.p).applyMatrix4(c.matrixWorldInverse); this.gec(this.bir, this.c1);
+    this.bloom.renderToScreen = false; this.bloom.render(r, null, this.c1, 0, false); r.autoClear = ac; const s = this.son.uniforms; s.t.value = this.c1.texture; s.px.value.set(1 / this.W, 1 / this.H); s.asp.value = this.W / this.H; this.gec(this.son, null);
+  }
+}
