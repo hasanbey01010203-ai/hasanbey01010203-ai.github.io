@@ -1,7 +1,7 @@
 // Oyun içi TL puan mağazası. Oyun hazır olunca window.KRYZE_DUKKAN tanımlar:
 // { kayit(): canlı kayıt, bitti(id): satın alınanı uygula ve kaydet, acik(): düğme görünsün mü, yer: css, once()/sonra(): açılınca/kapanınca, resim(id): resim adresi ya da '' }
 const bekle = () => new Promise(r => { const t = setInterval(() => { if (window.KRYZE_DUKKAN) { clearInterval(t); r(window.KRYZE_DUKKAN); } }, 500); });
-const [D, MG, { OYUN }] = await Promise.all([bekle(), import('./magaza.js'), import('./bulut.js')]), oyun = OYUN[location.pathname.split('/')[1]];
+const [D, MG, { OYUN }] = await Promise.all([bekle(), import('./magaza.js?v=2'), import('./bulut.js')]), oyun = OYUN[location.pathname.split('/')[1]];
 const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const S = { // kart resimleri: tek renk çizimler
   pet: 'M32 20c9 0 15 6 15 14s-6 14-15 14-15-6-15-14 6-14 15-14zM24 14c-3-6-8-7-10-4M40 14c3-6 8-7 10-4M18 30C8 22 4 28 8 34s9 4 10 3M46 30c10-8 14-2 10 4s-9 4-10 3',
@@ -41,30 +41,69 @@ const p = E('dialog'); p.id = 'kdp'; p.setAttribute('aria-label', 'Mağaza'); do
 for (const o of ['keydown', 'keyup', 'keypress', 'pointerdown', 'mousedown', 'touchstart', 'wheel', 'click']) { p.addEventListener(o, e => e.stopPropagation()); d.addEventListener(o, e => e.stopPropagation()); }
 let pu0 = '';
 const kutla = k => { const u = MG.canliDurum(oyun, D.kayit()).liste.find(q => q.id === k), e = E('div', 'k-kut'), r = E('div'), im = u && D.resim?.(k); if (im?.length) for (const s of [].concat(im)) { const i = E('img'); i.src = s; i.alt = ''; r.append(i); } else r.innerHTML = u ? ciz(u.ik) : PARA; e.append(r, E('b', '', not.replace(' artık senin!', '')), E('span', '', 'artık senin!')); for (let i = 0; i < 46; i++) { const c = E('i'), a = Math.random() * 6.28, m = 130 + Math.random() * 330; c.style.cssText = `--c:${['#ffd23c', '#ff5a7a', '#6af07a', '#6fd0ff', '#c98bff', '#fff'][i % 6]};--x:${Math.cos(a) * m | 0}px;--y:${Math.sin(a) * m * .75 + 130 | 0}px;--r:${Math.random() * 900 - 450 | 0}deg;animation-delay:${Math.random() * .15}s`; e.append(c); } e.onclick = () => e.remove(); p.querySelector('.k-ku').append(e); setTimeout(() => e.remove(), 2600); };
+// ABYSSAL uses the same VIP expiry and balance as the main site.
+let tier = null, expiry = 0, shelf = '';
+function badge(profile) {
+  if (oyun !== 'abyssal') return;
+  const levels = window.KRYZE?.vipler || [];
+  expiry = profile?.vipBit?.toMillis?.() || 0;
+  tier = expiry > Date.now() ? levels[Math.min(profile?.vip, levels.length) - 1] : null;
+  D.uyelik?.(tier, expiry);
+}
 let F, db, au, uid = '', tl = 0, dur = 'yuk', kes, not = '', iyi = 0, mesgul = 0, emin = '';
 const goster = () => { yer(); d.hidden = !(D.acik?.() ?? true) || p.open; }; setInterval(goster, 400); goster();
 async function hesap() {
   if (F) return; F = await import('./fb.js'); await import('/ayar.js'); const K = window.KRYZE; if (!K.firebase) { dur = 'yok'; return; } await import('./bulut.js'); const app = F.getApps()[0] || F.initializeApp(K.firebase); au = F.getAuth(app); db = F.getFirestore(app);
   if (/^(localhost|127\.)/.test(location.hostname) && new URLSearchParams(location.search).has('deneme') && !au.emulatorConfig) { F.connectAuthEmulator(au, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8088); }
-  F.onAuthStateChanged(au, u => { kes?.(); kes = null; uid = u?.uid || ''; tl = 0; dur = u ? 'yuk' : 'cik'; ciz_(); if (u) kes = F.onSnapshot(F.doc(db, 'kullanici', u.uid), s => { tl = s.data()?.tl || 0; dur = 'ac'; ciz_(); }, () => { dur = 'hata'; ciz_(); }); });
+  F.onAuthStateChanged(au, u => { kes?.(); kes = null; uid = u?.uid || ''; badge(null); emin = ''; tl = 0; dur = u ? 'yuk' : 'cik'; ciz_(); if (u) kes = F.onSnapshot(F.doc(db, 'kullanici', u.uid), s => { const profile = s.data(); tl = profile?.tl || 0; badge(profile); dur = 'ac'; ciz_(); }, () => { badge(null); dur = 'hata'; ciz_(); }); });
 }
 const hata = e => { console.warn(e.code || e); return e.tr || (e.code === 'permission-denied' ? 'Mağaza daha açılmadı. Puanın eksilmedi.' : navigator.onLine === false ? 'İnternet bağlantısı yok.' : 'Olmadı, biraz sonra yeniden dene.'); };
 async function al(x) {
   if (mesgul) return; const k = x.urun || 'tl' + x.tl; if (emin !== k) { emin = k; not = ''; return ciz_(); } emin = ''; mesgul = 1; not = 'Alınıyor…'; iyi = 1; ciz_();
   try { const n = await MG.al({ F, db, uid, oyun, canli: D, ...x }); not = `${n} artık senin!`; iyi = 1; } catch (e) { not = hata(e); iyi = 0; } mesgul = 0; ciz_(); if (iyi && p.open) kutla(k);
 }
-const dugme = (x, ucret, yok, ad) => { const k = x.urun || 'tl' + x.tl, b = E('button', 'k-fy' + (emin === k ? ' k-em' : ''), yok ? 'Sende var' : ad || ''); if (yok) b.classList.add('k-var'); else { const f = E('small'); f.innerHTML = PARA; f.append(emin === k ? `Emin misin? ${ucret} TL` : `${ucret} TL`); if (ad && emin !== k) b.append(f); else { b.textContent = ''; b.append(...f.childNodes); } } b.type = 'button'; b.dataset.k = k; b.disabled = yok || mesgul || dur !== 'ac' || ucret > tl; b.onclick = () => al(x); return b; };
+const dugme = (x, ucret, yok, ad) => { const k = x.urun || 'tl' + x.tl, b = E('button', 'k-fy' + (emin === k ? ' k-em' : ''), yok ? 'Sende var' : ad || ''); if (yok) b.classList.add('k-var'); else { const f = E('small'); f.innerHTML = PARA; const price = ucret + (oyun === 'abyssal' ? ' TL puan' : ' TL'); f.append(emin === k ? 'Onayla · '+price : price); if (ad && emin !== k) b.append(f); else { b.textContent = ''; b.append(...f.childNodes); } } b.type = 'button'; b.dataset.k = k; b.disabled = yok || mesgul || dur !== 'ac' || ucret > tl; b.onclick = () => al(x); return b; };
 let ilk = 1;
 function ciz_() {
   if (!p.open) return; const Q = MG.canliDurum(oyun, D.kayit()), eski = p.querySelector('.k-ic')?.scrollTop || 0, od = document.activeElement?.dataset?.k, us = E('div', 'k-us'), pu = E('span', 'k-pu'), x = E('button', 'k-x', '✕'), ic = E('div', 'k-ic' + (ilk ? ' k-ilk' : '')), se = E('div', 'k-se'), ht = E('p', 'k-ht' + (iyi ? ' k-ok' : ''), not); ht.setAttribute('role', 'status');
   pu.innerHTML = PARA; pu.append(dur === 'ac' ? tl.toLocaleString('tr-TR') + ' TL' : dur === 'yuk' ? '…' : '0 TL'); x.type = 'button'; x.setAttribute('aria-label', 'Kapat'); x.onclick = () => p.close(); us.append(E('h2', '', 'TL Mağaza'), pu); if (+pu0 !== tl) { if (pu0 !== '') pu.classList.add('k-em'); pu0 = tl; } const bol = (ad, ...e) => { const h = E('h3', '', ad), b = E('button', '', ad.split(' ')[0] === 'Yalnız' ? 'Özel' : ad.split(' ').pop() === 'parası' ? 'Para' : ad); b.type = 'button'; b.onclick = () => ic.scrollTo({ top: h.offsetTop - 10, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); se.append(b); h.b = b; ic.append(h, ...e); };
+  if (oyun==='abyssal' && dur==='yuk') ic.append(E('p','', 'TL puan bakiyesi kontrol ediliyor…'));
   if (dur === 'cik' || dur === 'yok') { const g = E('div', 'k-gr'), a = E('a', '', 'Hesabına gir'); a.href = '/?giris=1'; a.target = '_blank'; g.append(E('p', '', 'TL puan harcamak için sitedeki hesabına gir. Girince buraya dön, oyunun yerinde durur.'), a); ic.append(g); }
   else if (dur === 'ac' && !tl) { const g = E('div', 'k-gr'), a = E('a', '', 'VIP’lere bak'); a.href = '/#vip'; a.target = '_blank'; g.append(E('p', '', 'TL puanın yok. VIP kodu kullanınca fiyatı kadar TL puan gelir.'), a); ic.append(g); }
+  if (oyun === 'abyssal') {
+    const box = E('div', 'aby-vip'), active = expiry > Date.now() && tier;
+    box.style.setProperty('--badge', active?.renk || '#ffdb60');
+    const link = E('a', '', 'VIP seçenekleri');
+    link.href = '/#vip'; link.target = '_blank'; link.rel = 'noopener';
+    box.append(E('b','',active?.ad || 'Kryze'), E('span','',active ?
+      'Üyelik renginde misina ve tayfa halesi açık.' :
+      'VIP kodundan gelen TL puanlarını burada kullanabilirsin.'), link);
+    if (dur === 'hata') box.append(E('span','','Bakiye okunamadı. Bağlantını kontrol et.'));
+    ic.append(box);
+  }
   const kart = (u, i) => { const k = E('div', 'k-kr' + (u.d === 2 ? ' k-u' : '') + (u.id === 'paket' ? ' k-gn' : '')), r = E('div', 'k-rs'), a = E('div', 'k-al'), im = D.resim?.(u.id); k.style.setProperty('--i', i); k.style.setProperty('--a', (u.g || ['#8a909b'])[0]); k.style.setProperty('--b', (u.g || [, '#2a2e37'])[1]); if (im?.length) for (const s of [].concat(im)) { const i = E('img'); i.src = s; i.alt = ''; r.append(i); } else r.innerHTML = ciz(u.ik); if (u.d !== undefined) r.append(E('span', 'k-et', ['Dengi var', 'Görünüş', 'EN İYİ'][u.d])); a.append(E('b', '', u.ad), E('p', '', u.ac || ''), dugme({ urun: u.id }, u.tl, u.yok)); k.append(r, a); return k; };
-  const oz = Q.liste.filter(u => u.ozel), di = Q.liste.filter(u => !u.ozel); if (oz.length) { const z = E('div', 'k-iz'); z.append(...oz.map(kart)); bol('Yalnız TL ile', z); }
+  const oz = Q.liste.filter(u => u.ozel), di = Q.liste.filter(u => !u.ozel); if (oz.length) { const z = E('div', oyun==='abyssal'?'k-iz abyss-special':'k-iz'); z.append(...oz.map(kart)); bol('Yalnız TL ile', z); }
   if (Q.oran) { const z = E('div', 'k-pr'), t = E('p'); t.append(E('b', '', `1 TL = ${MG.yaz(Q.oran.n)} ${Q.M.ad}`), `. ${Q.oran.neden}. Sen ilerledikçe artar.`); z.append(t, ...[10, 25, 50, 100].map(n => dugme({ tl: n }, n, 0, '+' + MG.yaz(Q.oran.n * n)))); bol('Oyun parası', z); }
-  if (di.length) { const z = E('div', 'k-iz'); z.append(...di.map(kart)); bol('Diğer', z); }
+  if (di.length && oyun === 'abyssal') {
+    const tabs = E('div','aby-filters'), grid = E('div','k-iz'), groups = [...new Set(di.map(u => u.group))];
+    if (!groups.includes(shelf)) shelf = groups[0];
+    function draw() {
+      for (const btn of tabs.children) btn.setAttribute('aria-pressed', String(btn.textContent === shelf));
+      grid.replaceChildren(...di.filter(u => u.group === shelf).map((u,i) => kart(u, Math.min(i,8))));
+    }
+    for (const group of groups) {
+      const b = E('button','',group); b.type='button';
+      b.onclick = () => { shelf = group; emin = ''; draw(); };
+      tabs.append(b);
+    }
+    draw(); bol('Ekipman', tabs, grid);
+  } else if (di.length) { const z = E('div', 'k-iz'); z.append(...di.map(kart)); bol('Diğer', z); }
   const ku = E('div', 'k-ku'), k0 = p.querySelector('.k-ku'), kut = p.querySelector('.k-kut'); if (k0) ku.style.animation = 'none'; ku.append(us, x, ...(se.children.length > 1 ? [se] : []), ht, ic); if (kut) ku.append(kut); p.replaceChildren(ku); ic.scrollTop = eski; const isa = () => { const H = [...ic.querySelectorAll('h3')], son = ic.scrollTop + ic.clientHeight >= ic.scrollHeight - 4 && ic.scrollTop > 4; let a = H[0]; for (const h of H) if (h.offsetTop <= ic.scrollTop + 60) a = h; if (son) a = H.at(-1); for (const h of H) h.b.classList.toggle('k-on', h === a); }; ic.onscroll = isa; isa(); if (dur === 'ac') ilk = 0; if (od) p.querySelector(`[data-k="${od}"]`)?.focus({ preventScroll: true });
 }
 d.onclick = () => { document.exitPointerLock?.(); D.once?.(); not = ''; emin = ''; ilk = 1; pu0 = ''; p.replaceChildren(); p.showModal(); d.hidden = true; ciz_(); hesap().then(ciz_, e => { console.warn(e); dur = 'hata'; not = 'Mağazaya bağlanılamadı. İnternetini kontrol et.'; iyi = 0; F = null; ciz_(); }); };
 p.addEventListener('close', () => { D.sonra?.(); goster(); }); p.addEventListener('click', e => { if (e.target === p) p.close(); });
+
+// Resolve the membership on entry as well, so cosmetics work before the first visit to the store.
+if (oyun === 'abyssal' && localStorage.getItem('kryze-uid')) {
+  hesap().catch(() => { F = null; dur = 'hata'; badge(null); ciz_(); });
+}

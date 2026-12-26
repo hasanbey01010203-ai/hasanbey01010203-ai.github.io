@@ -25,13 +25,67 @@
     async coz(b, i) { try { const m = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, this.K, b.subarray(12)))); if (!this.bitti && m && typeof m.f === 'string') this.al(m.f.slice(0, 12), m.m, i); } catch { /* bozuk ya da yabancı mesaj */ } }
     async yolla(kime, m, i) { if (this.bitti) return; const iv = crypto.getRandomValues(new Uint8Array(12)), v = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this.K, new TextEncoder().encode(JSON.stringify({ f: this.ben, m })))), k = this.yazi(this.T + kime), b = new Uint8Array(k.length + 12 + v.length); b.set(k); b.set(iv, k.length); b.set(v, k.length + 12); const p = this.paket(0x30, b); this.W.forEach((w, j) => { if (w?.readyState === 1 && (i === undefined || i === j) && w.bufferedAmount < 60000) w.send(p); }); }
     // PeerJS bağlantısı gibi davranan bağ; konum mesajları seyreltilir
-    bag(kime, i) { const F = {}, son = new Map(), c = { yedek: 1, open: true, on: (t, f) => (F[t] = f), ver: (t, x) => F[t]?.(x), send: m => { if (!c.open) return; if (m.t === 'm' && m.v?.s) { const k = m.i || '', n = simdi(); if (n - (son.get(k) || 0) < 170) return; son.set(k, n); } this.yolla(kime, m, i); }, close: () => { if (!c.open) return; this.yolla(kime, { t: 'kapa' }, i); c.open = false; setTimeout(() => F.close?.()); } }; return c; }
+    bag(kime, i) { const F = {}, son = new Map(), c = { yedek: 1, open: true, on: (t, f) => (F[t] = f), ver: (t, x) => F[t]?.(x), send: m => { if (!c.open) return; if (m.t === 'm' && m.v?.s) { const k = m.i || '', n = simdi(); if (n - (son.get(k) || 0) < 170) return; son.set(k, n); } this.yolla(kime, m, typeof i==='function'?i():i); }, close: () => { if (!c.open) return; this.yolla(kime, { t: 'kapa' }, typeof i==='function'?i():i); c.open = false; setTimeout(() => F.close?.()); } }; return c; }
     kapat() { this.bitti = 1; setTimeout(() => (this.H || []).forEach(w => w.close()), 400); }
   }
 
   class Oda {
     constructor(ad, sinir) { this.ad = ON + ad.toLowerCase().replace(/[^a-z0-9]+/g, '-'); this.sinir = sinir; this.L = new Map(); this.b = new Map(); this.f = new Set(); this.mf = new Set(); this.kf = new Set(); this.v = null; this.ben = kod(10); this.bitti = 0; }
-    static async gir(ad, sinir = 12) { await peerjs(); const o = new Oda(ad, sinir); await o.bagla(); o.z = setInterval(() => o.yokla(), 3000); o.ph = () => o.leave(); addEventListener('pagehide', o.ph); document.addEventListener('visibilitychange', o.gor = () => o.uyan()); addEventListener('online', o.gor); return o; }
+    static async gir(ad, sinir = 12, mode = '') {
+      const o = new Oda(ad, sinir);
+      try {
+        if (mode === 'relay-host' || mode === 'relay-guest') await o.relay(mode === 'relay-host');
+        else {
+          await peerjs();
+          if (mode === 'join') await o.konuk(); else await o.bagla();
+        }
+      } catch (err) { await o.leave(); throw err; }
+       o.z = setInterval(() => o.yokla(), 3000); o.ph = () => o.leave(); addEventListener('pagehide', o.ph); document.addEventListener('visibilitychange', o.gor = () => o.uyan()); addEventListener('online', o.gor); return o; }
+    // Optional private rooms use the existing encrypted relay on browsers without RTC.
+    // A code with the Y prefix and eight more characters always uses this transport.
+    async relay(host) {
+      this.relayOnly = true;
+      if (host) {
+        this.host = 1; this.yedekAc(); await this.y.hz;
+        for (let t=0; t<80 && !this.bitti; t++) {
+          if (this.y?.W.some(w => w?.readyState === 1)) return;
+          await bekle(150);
+        }
+        throw new Error('Yedek sunucuya ulaşılamadı. Başka bir bağlantı dene.');
+      }
+      let route;
+      const y = this.y = new Yedek(this.ad, this.ben, (sender, message, index) => {
+        if (sender === 'ev' && !buyuk(message)) {
+          if (route === undefined && message?.t === 'l') route = index;
+          if (route === undefined || route === index) conn.ver('data', message);
+        }
+      });
+      const conn = y.bag('ev', () => route);
+      await y.hz;
+      await new Promise((ok,fail) => {
+        const timer = setInterval(() => conn.send({t:'h', i:this.ben, v:this.v}), 650);
+        const limit = setTimeout(() => finish(new Error('Oda bulunamadı. Kodu ve bağlantını kontrol et.')), 12500);
+        const finish = err => {
+          clearInterval(timer); clearTimeout(limit);
+          if(err) fail(err); else ok();
+        };
+        conn.on('data', m => {
+          if (!m || this.bitti) return;
+          conn.son = simdi();
+          if (m.t === 'dolu') return finish(new Error('Oda dolu.'));
+          if (m.t === 'kapa') return this.koptu();
+          if (m.t === 'l' && !this.h && Array.isArray(m.L) && m.L.length<=this.sinir) {
+            this.h = conn; this.host = 0;
+            this.L = new Map(m.L.filter(q => Array.isArray(q) && q[0] !== this.ben));
+            this.duyur(); finish(); return;
+          }
+          if (!this.h || m.i === this.ben) return;
+          if (m.t === 'p') { this.L.set(m.i, m.v); this.duyur(); }
+          if (m.t === 'x') { this.L.delete(m.i); this.duyur(); }
+          if (m.t === 'm') this.mf.forEach(f => f(m.i, m.v));
+        });
+      });
+    }
     async bagla() {
       let son; for (let i = 0; i < 7 && !this.bitti; i++) {
         try { const s = await this.sahip(); if (s) return; } catch (e) { son = e; if (e.kes) throw e; }
@@ -62,9 +116,10 @@
       p.on('open', () => { const c = p.connect(this.ad, { reliable: true, serialization: 'json' }); kur(c); c.on('open', () => c.send({ t: 'h', i: this.ben, v: this.v }));
         yz = setTimeout(() => { if (a) return; let v; y = new Yedek(this.ad, this.ben, (f, m) => f === 'ev' && v.ver('data', m)); v = y.bag('ev'); kur(v); ys = setInterval(() => v.send({ t: 'h', i: this.ben, v: this.v }), 1100); }, 5000); }); }); }
     // telefonda başka uygulamaya geçip dönünce: sunucu bağı koptuysa odaya yeniden gir
-    uyan() { if (this.bitti) return; if (document.hidden) { this.uy = Date.now(); return; } const n = Date.now() - (this.uy || Date.now()); this.uy = 0; if (!this.host || this.yb) return; if (n > 15000 && ![...this.b.values()].some(c => c.open)) this.koptu(); else if (this.p?.disconnected && !this.p.destroyed) try { this.p.reconnect(); } catch { /* yok */ } }
+    uyan() { if (this.bitti || this.relayOnly) return; if (document.hidden) { this.uy = Date.now(); return; } const n = Date.now() - (this.uy || Date.now()); this.uy = 0; if (!this.host || this.yb) return; if (n > 15000 && ![...this.b.values()].some(c => c.open)) this.koptu(); else if (this.p?.disconnected && !this.p.destroyed) try { this.p.reconnect(); } catch { /* yok */ } }
     // odayı taşıyan gitti: kalanlardan ilk davranan yeniden kurar
-    async koptu() { if (this.bitti || this.yb) return; this.yb = 1; this.h = null; this.host = 0; this.yedekKapat(); try { this.p?.destroy(); } catch { /* yok */ } this.b.clear(); this.L.clear(); this.duyur(); await bekle(200 + Math.random() * 1500); try { await this.bagla(); this.presence(this.v); } catch { if (!this.bitti) { this.leave(); this.kf.forEach(f => f()); } } this.yb = 0; }
+    async koptu() { if (this.bitti || this.yb) return;
+      if (this.relayOnly) { this.leave(); this.kf.forEach(f=>f()); return; } this.yb = 1; this.h = null; this.host = 0; this.yedekKapat(); try { this.p?.destroy(); } catch { /* yok */ } this.b.clear(); this.L.clear(); this.duyur(); await bekle(200 + Math.random() * 1500); try { await this.bagla(); this.presence(this.v); } catch { if (!this.bitti) { this.leave(); this.kf.forEach(f => f()); } } this.yb = 0; }
     yokla() { const n = simdi(), uy = this.yn && n - this.yn > 9000; this.yn = n; if (this.host) { for (const c of [...this.b.values()]) { if (uy) c.son = n; if (n - (c.son ||= n) > 16000) { try { c.close(); } catch { /* yok */ } this.at(c); } else if (c.open) c.send({ t: 'n' }); } } else if (this.h) { if (uy) this.h.son = n; if (n - (this.h.son ||= n) > 16000) this.koptu(); else if (this.h.open) this.h.send({ t: 'n' }); } }
     yay(m, haric) { for (const [i, c] of this.b) if (i !== haric && c.open) c.send(m); }
     duyur() { if (this.dz) return; this.dz = 1; queueMicrotask(() => { this.dz = 0; const c = { peers: this.peers() }; this.f.forEach(f => f(c)); }); }
@@ -95,13 +150,17 @@
       const at = i => { const k = K.get(i); if (!k) return; K.delete(i); try { A.sil?.(k); } catch (e) { console.warn(e); } k.e.remove(); };
       const S = {
         get acik() { return !!oda; }, get ben() { return oda ? oda.ben : ''; }, get kisiler() { return K; }, kod: () => kd,
-        async gir(k, acik) {
-          if (oda || bekliyor) return; bekliyor = 1; let r; try { if (acik) { for (let i = 1; ; i++) try { r = await Oda.gir(`${A.oyun}-herkes-${i}`, 8); kd = 'HERKES'; break; } catch (e) { if (!e.dolu || i > 9) throw e; } } else { kd = k.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (kd.length < 4) throw new Error('Kod 5 harf ya da rakam.'); r = await Oda.gir(`${A.oyun}-${kd}`, 8); } } finally { bekliyor = 0; }
+        async gir(k, acik, creating = false) {
+          if (oda || bekliyor) return; bekliyor = 1; let r; try { if (acik) { for (let i = 1; ; i++) try { r = await Oda.gir(`${A.oyun}-herkes-${i}`, 8); kd = 'HERKES'; break; } catch (e) { if (!e.dolu || i > 9) throw e; } } else { kd = k.toUpperCase().replace(/[^A-Z0-9]/g, ''); const relay=A.oyun==='abyssal' && /^Y[A-Z0-9]{8}$/.test(kd);
+            if (A.oyun==='abyssal' ? (!relay && kd.length !== 5) : kd.length < 4)
+              throw new Error(A.oyun==='abyssal' ? 'Normal kod 5, yedek oda kodu 9 karakter.' : 'Kod 5 harf ya da rakam.');
+            r = await Oda.gir(`${A.oyun}-${kd}`, 8, relay ? (creating ? 'relay-host' : 'relay-guest') : (A.oyun==='abyssal'&&!creating?'join':''));
+             } } finally { bekliyor = 0; }
           oda = r; await r.presence(sun()); D.classList.add('a');
           off = [r.onPeers(c => {
             const v = new Set(); for (const p of c.peers) { if (p.sameTab || !p.presence) continue; v.add(p.id); let q = K.get(p.id); const ad = temiz(p.presence.ad); if (!q) { q = { id: p.id, ad, g: null, s: null, t: 0, e: E('div', 'ko-e'), sz: E('i'), nd: E('span', '', ad) }; q.sz.hidden = true; q.e.append(q.sz, q.nd); q.e.hidden = true; document.body.append(q.e); K.set(p.id, q); de(ad + ' geldi'); } if (q.ad !== ad) { q.ad = ad; q.nd.textContent = ad; } const g = JSON.stringify(p.presence.g); if (g !== q.gS) { q.gS = g; q.g = p.presence.g; q.yeni = 1; } }
             for (const [i, q] of [...K]) if (!v.has(i)) { if (!r.yb) de(q.ad + ' çıktı'); at(i); } D.textContent = K.size ? `Online ${K.size + 1}` : 'Online'; if (S.pen?.open) S.pencere();
-          }, () => { S.cik(); de('Bağlantı koptu'); }), r.onMsg((i, m) => { const k = K.get(i); if (!k || !m || typeof m !== 'object') return; if (Array.isArray(m.s)) { if (m.s.length < 40 && m.s.every(x => x === null || Number.isFinite(x) || (typeof x === 'string' && x.length < 40))) { k.s = m.s; k.t = simdi(); } } else if (Number.isInteger(m.z)) { const y = A.sozler?.[m.z]; if (y) { k.sz.textContent = y; k.sz.hidden = false; k.szT = simdi() + 5000; if (k.e.hidden) de(k.ad + ': ' + y); } } else if (m.o) A.olay?.(k, m.o); })];
+          }, () => { S.cik(); de('Bağlantı koptu'); if (S.pen?.open) S.pencere(); }), r.onMsg((i, m) => { const k = K.get(i); if (!k || !m || typeof m !== 'object') return; if (Array.isArray(m.s)) { if (m.s.length < 40 && m.s.every(x => x === null || Number.isFinite(x) || (typeof x === 'string' && x.length < 40))) { k.s = m.s; k.t = simdi(); } } else if (Number.isInteger(m.z)) { const y = A.sozler?.[m.z]; if (y) { k.sz.textContent = y; k.sz.hidden = false; k.szT = simdi() + 5000; if (k.e.hidden) de(k.ad + ': ' + y); } } else if (m.o) A.olay?.(k, m.o); })];
         },
         cik() { if (!oda) return; off.forEach(f => f()); oda.leave(); oda = null; for (const i of [...K.keys()]) at(i); D.classList.remove('a'); D.textContent = 'Online'; kd = ''; },
         soz(i) { if (!oda || simdi() - sozN < 900) return; sozN = simdi(); oda.send({ z: i }); de('Sen: ' + A.sozler[i]); },
@@ -118,8 +177,23 @@
           const b = (y, f, c) => { const x = E('button', c, y); x.type = 'button'; x.onclick = f; return x; }, kap = b('Kapat', () => d.close()), ht = E('p', 'ht');
           if (oda) { const ul = E('ul'); ul.append(E('li', '', adim() + ' (sen)'), ...[...K.values()].map(k => { const l = E('li', '', k.ad + (A.bilgi?.(k) ? ', ' + A.bilgi(k) : '')); if (A.eylem) { l.className = 'ey'; l.append(b(A.eylem[0], () => { d.close(); A.eylem[1](k); })); } return l; })); const sz = E('div', 'sz'); (A.sozler || []).forEach((y, i) => sz.append(b(y, () => { S.soz(i); d.close(); }))); const L = [E('h2', '', kd === 'HERKES' ? 'Herkese açık oda' : 'Oda kodu')]; if (kd !== 'HERKES') { L.push(E('div', 'kd', kd), E('p', '', 'Arkadaşın aynı oyunda Online düğmesine basıp bu kodu yazsın. Kodu gönderdikten sonra oyuna geri dön, ekran açık kalsın.')); } const alt = E('div', 's'); if (kd !== 'HERKES') alt.append(b('Bağlantıyı kopyala', async e => { const u = new URL(location.href); u.search = ''; u.searchParams.set('oda', kd); try { await navigator.clipboard.writeText(u.href); e.target.textContent = 'Kopyalandı'; } catch { e.target.textContent = 'Kopyalanamadı'; } })); alt.append(b('Odadan çık', () => { S.cik(); S.pencere(); })); d.replaceChildren(...L, ul, sz, alt, kap); }
           else {
-            const h = KryzeOnline.hesapAdi(), i = E('input'); i.maxLength = 5; i.placeholder = 'Kod'; i.autocapitalize = 'characters'; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Oda kodu'); i.value = new URLSearchParams(location.search).get('oda')?.slice(0, 5) || ''; const kilit = async (f, y) => { const B = [...d.querySelectorAll('button')]; B.forEach(x => (x.disabled = true)); ht.textContent = ''; const t = y.textContent; y.textContent = 'Bağlanıyor'; const bz = setTimeout(() => { ht.textContent = 'Biraz uzun sürüyor. Arkadaşının oyunu ekranda açık kalsın.'; }, 6000); try { await f(); clearTimeout(bz); S.pencere(); } catch (e) { clearTimeout(bz); ht.textContent = e.message; B.forEach(x => (x.disabled = false)); y.textContent = t; } };
-            const g = b('Gir', () => kilit(() => S.gir(i.value), g)), o = b('Oda kur', () => kilit(() => S.gir(kod(5)), o), 'an'), a = b('Herkesle oyna', () => kilit(() => S.gir('', 1), a)), s1 = E('div', 's'), s2 = E('div', 's'); s1.append(o, a); s2.append(i, g); i.onkeydown = e => { if (e.key === 'Enter') g.click(); };
+            const h = KryzeOnline.hesapAdi(), i = E('input'); i.maxLength = A.oyun==='abyssal'?9:5; i.placeholder = 'Kod'; i.autocapitalize = 'characters'; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Oda kodu'); i.value = new URLSearchParams(location.search).get('oda')?.slice(0, i.maxLength) || ''; const kilit = async (f, y) => { const B = [...d.querySelectorAll('button')]; B.forEach(x => (x.disabled = true)); ht.textContent = ''; const t = y.textContent; y.textContent = 'Bağlanıyor'; const bz = setTimeout(() => { ht.textContent = 'Biraz uzun sürüyor. Arkadaşının oyunu ekranda açık kalsın.'; }, 6000); try { await f(); clearTimeout(bz); S.pencere(); } catch (e) { clearTimeout(bz); ht.textContent = e.message; B.forEach(x => (x.disabled = false)); y.textContent = t; } };
+            const g = b('Gir', () => kilit(() => S.gir(i.value), g)), o = b('Oda kur', () => kilit(() => S.gir(kod(5), false, true), o), 'an'), a = b('Herkesle oyna', () => kilit(() => S.gir('', 1), a)), s1 = E('div', 's'), s2 = E('div', 's'); s1.append(o, a);
+            if (A.oyun==='abyssal') {
+              const alt = b('Yedek oda kur',()=>kilit(()=>S.gir('Y'+kod(8),false,true), alt));
+              const unavailable = !window.RTCPeerConnection;
+              if (unavailable) s1.replaceChildren();
+              alt.style.flexBasis='100%';
+              s1.style.flexWrap='wrap';
+              s1.append(alt);
+              i.placeholder = 'Oda kodu';
+              i.title = '5 karakter veya Y ile başlayan 9 karakter';
+              const hint = E('p','', unavailable
+                ? 'Bu tarayıcıda yedek oda kullan. Arkadaşına 9 karakterli kodu gönder.'
+                : 'Bağlanamazsan yedek oda kur. Yedek odada kurucu çıkınca oyun bağlantısı biter.');
+              hint.style.flexBasis="100%"; s1.append(hint);
+            }
+             s2.append(i, g); i.onkeydown = e => { if (e.key === 'Enter') g.click(); };
             d.replaceChildren(E('h2', '', 'Arkadaşlarınla oyna'), E('p', '', `Adın: ${adim()}.` + (h ? '' : ' Kryze hesabın varsa onun adı görünür.')), s1, E('label', '', 'Arkadaşının oda kodu'), s2, ht, kap);
           }
           if (!d.open) d.showModal();
