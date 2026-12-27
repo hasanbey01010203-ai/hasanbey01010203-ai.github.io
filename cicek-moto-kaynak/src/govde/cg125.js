@@ -159,6 +159,15 @@ export function cg125(m) {
   y.ekle('gidon', tornaAra([0, fy + .001, fz + .052], [0, fy - .003, fz + .078], [[0, .092], [.3, .097], [.75, .095], [1, .086], [1, .084]], 30), 'krom');
   y.ekle('gidon', tornaAra([0, fy - .001, fz + .068], [0, fy - .004, fz + .09], [[0, .086], [.45, .075], [.85, .040], [1, .001]], 30), 'far');
   y.ekle('gidon', cubuk([.075, fy, fz - .005], [.10, fy, fz - .035], .009), 'krom', { ayna: true });
+  // Yuvarlak farın tel koruması, reflektör çemberi ve iki bağlantı bileziği.
+  for (const s of [-1,1]) {
+    for(let i=0;i<3;i++) {
+      const h = s * (.013+i*.023), w = Math.sqrt(.086**2-h*h);
+      y.ekle('gidon',boru([[-w, fy+h, fz+.082],[0,fy+h,fz+.099],[w,fy+h,fz+.082]],.0022,{k:6,ara:4}),'siyahMetal');
+    }
+    y.ekle('gidon',cubuk([.088*s,fy-.013,fz+.076],[.088*s,fy+.013,fz+.076],.006),'krom');
+    y.ekle('sasi',boru([[.123*s,.56,.95],[.193*s,.452,.94],[.198*s,.236,.85],[.128*s,.224,.683]],.012),'krom');
+  }
   // göstergeler
   for (const s of [-1, 1]) {
     const g0 = [s * .058, .945, cz(.945) + .035], g1 = [s * .058, 1.000, cz(.945) + .005];

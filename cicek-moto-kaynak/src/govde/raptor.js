@@ -6,6 +6,14 @@ function balon(y, ad, r, w, jr, xs) {
   for (const x of xs) {
     const h = r - jr + .01, rc = r - h / 2, s0 = Math.sign(x) || 1;
     y.ekle(ad, izgara(40, 16, (u, v) => { const a = u * 6.28319, t = v * 6.28319, c = Math.cos(t), s = Math.sin(t), R = rc + Math.sign(c) * Math.abs(c) ** .62 * h / 2; return [x + Math.sign(s) * Math.abs(s) ** .6 * w, Math.sin(a) * R, Math.cos(a) * R]; }, { kapali: true }), 'lastik');
+    // Sökülebilir jant kilidi, somunlar ve mil kapağı.
+    const outer=x+s0*w*.825;
+    y.ekle(ad,torna([[outer,jr+.013],[outer+s0*.006,jr+.011],[outer+s0*.007,jr-.009],[outer,jr-.012]]),'siyahMetal');
+    for(let k=0;k<14;k++){
+      const a=k*Math.PI/7, h=jr*Math.cos(a),z=jr*Math.sin(a);
+      y.ekle(ad,cubuk([outer,h,z],[outer+s0*.012,h,z],.005,.005,6),'celik');
+    }
+    y.ekle(ad,cubuk([x+s0*w*.475,0,0],[x+s0*w*.696,0,0],.033,.023,10),'siyahMetal');
     const n = 22; for (let i = 0; i < n; i++) for (const k of i % 2 ? [-.36, .36] : [-.80, 0, .80]) y.ekle(ad, kutu([w * .56, .022, .034], [x + k * w * .92, r - .002 - k * k * .016, 0], [0, Math.sign(k) * 24, -k * 20], .25).rotateX(i / n * 6.28319), 'lastik');
     y.ekle(ad, torna([[-w * .82, jr + .012], [-w * .8, jr - .006], [-w * .2, jr - .022], [w * .3, jr - .022], [w * .8, jr - .006], [w * .82, jr + .012]], [x, 0, 0], 32), 'alu');
     y.ekle(ad, torna([[s0 * w * .20, jr - .02], [s0 * w * .30, .075], [s0 * w * .52, .05], [s0 * w * .56, .001]], [x, 0, 0], 28), 'alu');
@@ -48,6 +56,11 @@ export function raptor(m) {
   y.cikartma('sasi', panel([[.127, .80, 1.02], [.145, .785, .86], [.133, .755, .68]], [[.132, .66, 1.03], [.155, .64, .88], [.136, .69, .68]], { sis: .008, pay: .008 }), yaziTuvali(512, 220, (g) => { g.fillStyle = m.renk; g.font = 'italic 900 104px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('RAPTOR', 256, 110, 470); }), { ayna: true });
   for (const s of [-1, 1]) { y.ekle('sasi', tornaAra([s * .185, .665, 1.46], [s * .195, .650, 1.585], [[0, .03], [.4, .062], [.9, .070], [1, .066]], 22), 'siyah'); y.ekle('sasi', tornaAra([s * .195, .651, 1.575], [s * .1965, .648, 1.60], [[0, .064], [.6, .05], [1, .001]], 22), 'far'); }
   y.ekle('sasi', kutu([.14, .045, .03], [0, .765, -.36], [0, 0, 0], .3), 'kirmiziCam'); y.ekle('sasi', boru([[.10, .69, -.10], [.11, .72, -.36], [.07, .73, -.44], [0, .73, -.45]], .013), 'aluMat', { ayna: true });
+  for(const s of [-1,1]){
+    // Dış koruma kafesi.
+    y.ekle('sasi',boru([[0,.389,1.60],[.225*s,.427,1.617],[.278*s,.53,1.59],[.247*s,.751,1.516],[.131*s,.755,1.511],[.094*s,.581,1.593],[0,.523,1.633]],.013),'siyahMetal');
+    y.ekle('sasi',cubuk([.14*s,.39,1.475],[.205*s,.424,1.607],.016),'aluMat');
+  }
   // Arka salıncak, amortisör
   y.ekle('salincak', loft([{ p: [.09, .325, .47], w: .02, h: .035, e: 3.5 }, { p: [.075, .30, .25], w: .02, h: .04, e: 3.5 }, { p: [.05, rR, .03], w: .03, h: .045, e: 3 }], { n: 14 }), 'alu', { ayna: true }); y.ekle('salincak', torna([[-.09, .001], [-.09, .05], [.09, .05], [.09, .001]], [0, rR, 0], 20), 'alu'); y.ekle('salincak', boru([[.07, .40, .56], [.07, rR + .11, 0]], .007), ['#b08a3c', .4, .9]);
   y.amort = { ust: [0, .66, .36], alt: [0, .33, .24] }; y.ekle('amort', yay([0, .64, .353], [0, .40, .265], .036, .007, 6), mavi); y.ekle('amort', cubuk([0, .33, .24], [0, .66, .36], .016), 'celik');

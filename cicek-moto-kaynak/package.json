@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --outfile=../cicek-moto/oyun.js && cp index.html oyun.css ../cicek-moto/",
-    "test": "node test/fizik.test.js && node test/parkur.test.js"
+    "test": "node test/fizik.test.js && node test/parkur.test.js && node test/sprint.test.js",
+    "standalone": "node standalone.mjs"
   },
   "devDependencies": { "esbuild": "^0.25.0", "three": "^0.180.0" }
 }

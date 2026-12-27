@@ -3,6 +3,12 @@
 // Satırda yazmayan her değer SINIF'tan gelir; satırda yazılan değer sınıfı ezer.
 
 export const SINIF = {
+  spor: {
+    dingil: 1.435, onR: .302, arkaR: .321, lastikEn: .087, catalAcisi: 24, gidonAcisi: 32,
+    agirlikY: .615, agirlikZ: .715, stroke: [.122,.129], sag: .32, sonum: .59,
+    yatis: 55, ceviklik: 6.9, tutus: { asfalt: 1.2, toprak: .58, cim: .4 },
+    onFren: 1.12, arkaFren: .56, cda: .38, yaylanma: .92,
+  },
   klasik: {
     dingil: 1.30, onR: 0.300, arkaR: 0.295, lastikEn: 0.04, catalAcisi: 26, gidonAcisi: 42,
     agirlikY: 0.66, agirlikZ: 0.60, stroke: [0.115, 0.075], sag: 0.33, sonum: 0.42,
@@ -29,7 +35,26 @@ export const SINIF = {
 // egri: [devir oranı 0..1, tork oranı 0..1]; tepe güç bg'ye göre ölçeklenir
 export const MOTORLAR = [
   {
-    id: 'cg125', ad: 'Honda CG 125', yil: 1992, sinif: 'klasik', tip: 'benzin', govde: 'cg125',
+    id: 'rs900', kisa: 'RS 900', ad: 'Kryze RS 900', yil: 2026, sinif: 'spor', tip: 'benzin', govde: 'sport',
+    bg: 148, kg: 193, hiz: 263, fiyat: 0, renk: '#eb1821',
+    rolanti: 1500, kesici: 13500, gucDevri: 11900, kalkis: 5100, atalet: .012,
+    oran: [13.7,10.7,8.76,7.32,6.28,5.72], vitesSuresi: .082, motorFreni: .35,
+    egri: [[0,.34],[.15,.52],[.35,.72],[.57,.92],[.75,1],[.89,.96],[1,.77]],
+    ses: { tur: 'dort', cc: 899, boru: .85, sertlik: .79, govdeHz: 165 },
+    not: 'Dört silindirli pist motoru. Uzun düzlükler ve hızlı virajlar.',
+  },
+  {
+    id: 's650', kisa: 'S 650', ad: 'Kryze S 650', yil: 2026, sinif: 'spor', tip: 'benzin', govde: 'sport',
+    bg: 76, kg: 177, hiz: 202, fiyat: 0, renk: '#00b1a6', dingil: 1.408,
+    agirlikY: .67, agirlikZ: .69, ceviklik: 8.2, gidonAcisi: 38, yatis: 50,
+    rolanti: 1250, kesici: 10300, gucDevri: 9100, kalkis: 3800, atalet: .009,
+    oran: [15.3,11.5,9.18,7.8,6.45,5.72], vitesSuresi: .123, motorFreni: .41,
+    egri: [[0,.55],[.18,.72],[.4,.91],[.6,1],[.83,.96],[.9,.88],[1,.74]],
+    ses: { tur: 'cift', cc: 649, boru: 1.02, sertlik: .61, govdeHz: 120 },
+    not: 'Çift silindir, açık şasi ve yüksek gidon. Kıvrak sokak motoru.',
+  },
+  {
+    id: 'cg125', kisa: 'CG 125', ad: 'Honda CG 125', yil: 1992, sinif: 'klasik', tip: 'benzin', govde: 'cg125',
     bg: 11, kg: 114, hiz: 105, fiyat: 0, renk: '#a5120f',
     rolanti: 1400, kesici: 9800, gucDevri: 8500, kalkis: 3600, atalet: 0.0042,
     oran: [33.5, 21.6, 16.0, 12.7, 10.3], vitesSuresi: 0.24, motorFreni: 0.30,
@@ -38,7 +63,7 @@ export const MOTORLAR = [
     not: '124 cc hava soğutmalı tek silindir, 5 vites. Yavaş ama inatçı.',
   },
   {
-    id: 'varg', ad: 'Stark VARG MX', yil: 2026, sinif: 'motokros', tip: 'elektrik', govde: 'varg',
+    id: 'varg', kisa: 'VARG', ad: 'Stark VARG MX', yil: 2026, sinif: 'motokros', tip: 'elektrik', govde: 'varg',
     bg: 80, kg: 118, hiz: 122, fiyat: 520000, renk: '#c3161c',
     tutus: { asfalt: 1.0, toprak: 0.96, cim: 0.76 },
     rolanti: 0, kesici: 14200, gucDevri: 9000, kalkis: 0, atalet: 0.0016,
@@ -48,7 +73,7 @@ export const MOTORLAR = [
     not: 'Elektrikli motokros. Vites yok, debriyaj yok, tork anında gelir.',
   },
   {
-    id: 'raptor', ad: 'Yamaha Raptor 700R', yil: 2024, sinif: 'atv', tip: 'benzin', govde: 'raptor',
+    id: 'raptor', kisa: 'ATV', ad: 'Yamaha Raptor 700R', yil: 2024, sinif: 'atv', tip: 'benzin', govde: 'raptor',
     bg: 46, kg: 192, hiz: 122, fiyat: 390000, renk: '#1240a8',
     rolanti: 1500, kesici: 8200, gucDevri: 6800, kalkis: 3000, atalet: 0.0100,
     oran: [24.0, 15.8, 11.4, 8.5, 6.2], vitesSuresi: 0.18, motorFreni: 0.28,

@@ -1,4 +1,5 @@
 // Deneme alanı. Üst kısım (Arazi) saf veridir: fizik ve testler kullanır. Alt kısım görüntüdür.
+import { pitLane } from './pist.js';
 import * as THREE from 'three';
 import { Arazi, X0, Z0, EN, BOY, RAMPALAR, PAD } from './arazi.js';
 import * as doku from './doku.js';
@@ -7,20 +8,20 @@ import { ortakMalzeme } from './motor3d.js';
 import { TELEFON } from './kalite.js';
 
 const rast = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-export const GUNES = new THREE.Vector3(.52, .60, .42).normalize();
+export const GUNES = new THREE.Vector3(.93, .285, .222).normalize();
 
 export class Dunya {
   constructor(renderer, kalite) {
     this.arazi = new Arazi(); this.sahne = new THREE.Scene(); this.kok = new THREE.Group(); this.sahne.add(this.kok);
     this.aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     const s = this.sahne;
-    s.fog = new THREE.Fog('#bcd0de', 160, 900);
+    s.fog = new THREE.Fog('#ebc4ab', 121, 900);
     this.gok(renderer);
-    this.hemi = new THREE.HemisphereLight('#cfe2f5', '#7d7050', 1.15); s.add(this.hemi);
-    const g = this.gunes = new THREE.DirectionalLight('#fff0d8', 3.0); g.castShadow = true;
+    this.hemi = new THREE.HemisphereLight('#cce1ff', '#967c6d', 1.41); s.add(this.hemi);
+    const g = this.gunes = new THREE.DirectionalLight('#ffd6a6', 3.55); g.castShadow = true;
     const c = g.shadow.camera; c.left = c.bottom = -16; c.right = c.top = 16; c.near = 1; c.far = 110;
     g.shadow.bias = -.0006; g.shadow.normalBias = .035; s.add(g, g.target);
-    this.zemin(); this.yollar(); this.rampalar(); this.agaclar(); this.esyalar(kalite); this.otlar();
+    this.zemin(); this.yollar(); this.rampalar(); this.agaclar(); this.esyalar(kalite); pitLane(this.kok,this.arazi); this.otlar();
   }
 
   gok(renderer) {
@@ -33,17 +34,17 @@ export class Dunya {
         float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
         float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<6;i++){ s+=a*n(p); p=p*2.03+17.; a*=.5; } return s; }
         void main(){ vec3 d=normalize(y); float e=max(d.y,0.);
-          vec3 c=mix(vec3(.55,.68,.80),vec3(.10,.27,.60),pow(e,.55));
-          c=mix(vec3(.78,.80,.78),c,smoothstep(0.,.22,e+.02));
-          float g=max(dot(d,gunes),0.); c+=vec3(1.,.75,.45)*(pow(g,8.)*.16+pow(g,90.)*.35);
+          vec3 c=mix(vec3(.97,.58,.40),vec3(.026,.175,.53),pow(e,.55));
+          c=mix(vec3(1.12,.72,.52),c,smoothstep(0.,.22,e+.02));
+          float g=max(dot(d,gunes),0.); c+=vec3(1.,.56,.25)*(pow(g,8.)*.25+pow(g,90.)*.87+pow(g,650.)*1.85);
           if(d.y>.015){ vec2 p=d.xz/(d.y+.12)*1.3; float b=smoothstep(.50,.80,fbm(p+3.)); float ic=fbm(p*1.0+3.+gunes.xz*.12);
-            vec3 bc=mix(vec3(1.05,1.02,.98),vec3(.60,.66,.74),smoothstep(.45,.85,ic)); c=mix(c,bc,b*smoothstep(.015,.2,d.y)*.9); }
+            vec3 bc=mix(vec3(1.48,1.01,.72),vec3(.38,.39,.57),smoothstep(.45,.85,ic)); c=mix(c,bc,b*smoothstep(.015,.2,d.y)*.9); }
           c+=vec3(1.,.93,.8)*smoothstep(.9994,.9998,g)*14.;
           if(d.y<0.) c=mix(vec3(.60,.63,.58),vec3(.22,.21,.14),smoothstep(0.,-.18,d.y));
           gl_FragColor=vec4(c,1.); }`,
     });
     const kup = new THREE.Mesh(new THREE.SphereGeometry(50, 48, 32), m); k.add(kup);
-    const rt = new THREE.WebGLCubeRenderTarget(768, { type: THREE.HalfFloatType, generateMipmaps: false });
+    const rt = new THREE.WebGLCubeRenderTarget(TELEFON ? 256 : 512, { type: THREE.HalfFloatType, generateMipmaps: false });
     new THREE.CubeCamera(.1, 100, rt).update(renderer, k);
     const p = new THREE.PMREMGenerator(renderer);
     this.sahne.background = rt.texture; this.sahne.environment = p.fromScene(k, 0, .1, 100).texture; this.sahne.environmentIntensity = .75;

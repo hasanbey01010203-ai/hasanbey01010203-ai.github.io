@@ -46,15 +46,45 @@ dialog label{display:flex;justify-content:space-between;align-items:center;min-h
 .tus.bas{background:linear-gradient(to top,var(--r) calc(var(--d,1)*100%),rgba(20,24,28,.6) 0)}
 #gaz{right:calc(var(--s) + 18px);bottom:calc(var(--a) + 18px);width:88px;height:150px;--r:#2f9150}#fren{right:calc(var(--s) + 118px);bottom:calc(var(--a) + 18px);width:88px;height:112px;--r:var(--gul)}#arka{right:calc(var(--s) + 118px);bottom:calc(var(--a) + 142px);width:88px;height:54px;font-size:.76rem;line-height:1.1;--r:#b3691c}
 #vitesler{right:calc(var(--s) + 218px);bottom:calc(var(--a) + 18px);display:grid;gap:8px}#vitesler button{width:56px;height:52px;border-radius:12px;font-size:1.6rem;font-weight:800;background:rgba(20,24,28,.6)}
-@media (pointer:coarse) and (not (any-pointer:fine)),(hover:none) and (pointer:coarse){
- [data-durum=sur] #dokunmatik{display:block}
- #gosterge{right:auto;left:50%;transform:translateX(-50%) scale(.86);transform-origin:bottom;bottom:calc(var(--a) + .3rem)}
-}
+.touch[data-durum=sur] #dokunmatik{display:block}
+.touch #gosterge{right:auto;left:50%;transform:translateX(-50%) scale(.78);transform-origin:bottom;bottom:calc(var(--a) + .3rem)}
 @media (max-height:480px){.not,.ipucu{display:none}#menu{width:min(400px,50vw);padding-top:calc(var(--u) + .7rem);padding-bottom:calc(var(--a) + .7rem);gap:.5rem;justify-content:center}h1{font-size:1.7rem}.kart{padding:.45rem .85rem}.ana{min-height:46px}}
 @media (orientation:portrait){
  #menu{inset:auto 0 0 0;width:auto;max-height:64vh;padding:1.2rem calc(var(--s) + 1.2rem) calc(var(--a) + 1.2rem) calc(var(--g) + 1.2rem);justify-content:flex-end}h1{font-size:2.3rem}
 }
-@media (orientation:portrait) and (pointer:coarse){[data-durum=sur] #cevir{display:grid;position:fixed;inset:0;place-content:center;justify-items:center;gap:1rem;background:rgba(20,24,28,.9);z-index:6;font-size:1.3rem;font-weight:700}#cevir svg{width:96px;height:96px;stroke-width:3}}
+@media (orientation:portrait) {
+ .touch #ust button{height:41px;width:41px}
+ .touch #cuzdan{font-size:1rem;top:calc(var(--u) + 1.25rem)}
+ .touch #gorev{max-width:50vw;left:.6rem;top:calc(var(--u) + 3.9rem);font-size:.77rem}
+ .touch #gorev b{font-size:.85rem}
+ .touch #bildirim{top:auto;bottom:27%;font-size:12px;max-width:92%;width:max-content;pointer-events:none}
+ .touch #kaldirma{top:calc(var(--u) + 10rem);font-size:15px}
+ .touch #dragHud{top:calc(var(--u) + 4rem)}
+ .touch #taban{left:calc(var(--g) + 20vw);width:26vw;height:26vw;margin:-13vw}
+ .touch #topuz{inset:25%}
+ .touch #cubuk{top:43%;width:48%}
+ .touch #gaz{height:135px;width:17vw;right:3vw}
+ .touch #fren,.touch #arka{width:17vw;right:22vw;font-size:.87rem}
+ .touch #fren{height:96px}
+ .touch #arka{height:55px;bottom:calc(var(--a) + 123px)}
+ .touch #vitesler{bottom:calc(var(--a) + 192px);right:4vw;grid-template-columns:repeat(2,1fr)}
+ .touch #gosterge{bottom:calc(var(--a) + 148px);transform:translateX(-50%) scale(.69)}
+}
+@media(max-aspect-ratio:103/100) and (max-height:760px){
+ html body[data-durum=menu] #menu.pit{gap:1.1vh;padding-bottom:calc(var(--a) + 1.8vh)}
+ #studioControls{top:41vh}
+ #menu .selection .line{display:none}
+}
+@media(max-width:740px) and (min-aspect-ratio:104/100){
+ html body[data-durum=menu] #menu.pit{width:41vw;padding-left:calc(2vw + var(--g))}
+ #power div{font-size:16px}
+ #power div+div{padding-left:3%}
+ .pit .choose #bikeName{font-size:17px}
+ html body #menu.pit #motorlar .kart{font-size:9px}
+ #menu.pit #motorlar{gap:2px}
+ #menu .launch .ikincil svg{width:17px}
+ html body #menu.pit .brand h1{font-size:19px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-height:480px){.sira .ana{flex:2 1 0}.sira{flex-wrap:nowrap}.sira .ikincil{padding:.4rem .6rem}}
 
@@ -75,3 +105,98 @@ dialog label{display:flex;justify-content:space-between;align-items:center;min-h
 #gorev small{display:block;color:#c3c9ce;font-size:.78rem}#gorev b{display:block;font-size:1rem}#gorev p{display:flex;gap:.6rem;align-items:center;font-weight:700;color:var(--sari);font-variant-numeric:tabular-nums;font-size:.92rem}#gorev i{font-style:normal;display:inline-block;color:#fff;font-size:1.2rem;line-height:1}#gorev em{font-style:normal;color:#fff}#gorev.tamam{background:rgba(31,122,68,.92)}
 #aksesuarlar h3{margin-top:.8rem;font-size:1.05rem}#gelListe{margin:.2rem 0 .4rem}#gelListe i{font-style:normal;color:var(--sari);letter-spacing:.12em;margin-left:.3rem}#gelListe small{display:block;color:#b7bdc2}#boyaListe{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}#boyaListe button{width:44px;height:44px;border-radius:50%;border:3px solid #3a4249}#boyaListe [aria-pressed=true]{border-color:var(--sari);outline:2px solid #20262b;outline-offset:-5px}
 @media (max-height:480px){#gorev{top:calc(var(--u) + 3.4rem);padding:.35rem .6rem;max-width:32vw}#gorev b{font-size:.86rem}#gorev small{font-size:.7rem}#gorev p{font-size:.8rem}}
+
+/* Garaj ve 3B inceleme */
+body[data-durum=menu] #sahne{cursor:grab}
+body[data-durum=menu] #sahne:active{cursor:grabbing}
+body[data-durum=menu]:before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#080b10 1%,#0b0e15f7 19%,#0a0d14c9 32%,transparent 54%),linear-gradient(#05080d85,transparent 21%,transparent 76%,#0006)}
+html body[data-durum=menu] #menu.pit{--acc:#ff6029;position:fixed;inset:0 auto 0 0;border:none;box-shadow:none;background:transparent;z-index:2;width:min(37vw,535px);padding:calc(var(--u) + 6vh) 0 calc(var(--a) + 6vh) calc(4vw + var(--g));display:flex;gap:clamp(14px,4vh,38px);justify-content:center;max-height:none;overflow:auto;color:white;font:600 14px/1.2 Arial,sans-serif;letter-spacing:0}
+#menu .brand,.pit .choose,.pit .line,#menu .launch,#studioControls,#power{display:flex;align-items:center}
+#menu .brand{gap:10px;color:var(--acc);margin-bottom:auto}
+html body #menu.pit .brand h1{font:italic 1000 clamp(24px,2.7vw,44px)/1 Arial,sans-serif;letter-spacing:-.063em;-webkit-text-stroke:1px currentColor;text-shadow:none;white-space:nowrap}
+#menu .brand i{color:var(--acc)}
+.pit .line{gap:.9rem;color:#b5bfcd;font:bold 11px/1.5 Arial,sans-serif;letter-spacing:.17em}
+.pit .line div{height:1px;flex:1;background:#fff3}
+#class,.pit .line b{color:var(--acc)}
+.pit .line b{color:#ccc;font-variant-numeric:tabular-nums}
+#menu.pit .choose{gap:6px;margin:1.3vh 0 1.7vh}
+#bikeName{margin-right:auto;font:bold italic clamp(23px,3.47vw,50px)/1.12 Arial,sans-serif;letter-spacing:-.067em;white-space:nowrap}
+html body #menu.pit button,#studioControls button,#studioControls span{border-radius:8px;box-shadow:none;color:white;background:#242a36dd;border:1px solid #ffffff1a;min-width:0;transition:background .18s;cursor:pointer;animation:none;font-weight:700;letter-spacing:0}
+html body #menu.pit .choose button{border-radius:50%;display:grid;place-content:center;width:clamp(30px,3vw,44px);height:clamp(30px,3vw,44px);font:400 30px/.84 Arial;padding-bottom:3px}
+html body #menu.pit button:hover,#studioControls button:hover{background:#404c5f}
+html body #menu.pit #motorlar{display:grid;grid-template-columns:repeat(5,1fr);padding:0;overflow:visible;gap:5px}
+html body #menu.pit #motorlar .kart{display:block;padding:.87em 0;text-align:center;color:#c7cdd6;font-size:clamp(10px,.86vw,14px);white-space:nowrap;border-radius:5px}
+html body #menu.pit #motorlar .kart.secili,html body #menu.pit #yerler button[aria-pressed=true],#studioControls button[aria-pressed=true]{border-color:var(--acc,#ff6029);color:#ff804f;background:#422116}
+#power{gap:0;margin-top:3vh}
+#power div{flex:1;display:flex;align-items:baseline;gap:6px;line-height:1;color:white;font-size:clamp(21px,2.2vw,36px);font-weight:800;letter-spacing:-.06em}
+#power div+div{padding-left:5%;border-left:1px solid #fff3}
+#power small{font-size:10px;color:#aeb6c4;letter-spacing:.06em;white-space:nowrap}
+#menu.pit #yerler{gap:6px;margin-top:1.55vh}
+html body #menu.pit #yerler button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;height:clamp(60px,10.6vh,88px);font-size:clamp(12px,1vw,16px)}
+#menu button svg:not(#sur svg),#studioControls svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#menu.pit .launch{gap:8px;margin-top:auto}
+#menu.pit .launch button{height:clamp(46px,8.4vh,70px);min-height:0;display:flex;align-items:center;justify-content:center;padding:0 1.3vw;gap:.55em;font-size:15px}
+html body #menu.pit #sur.ana{flex:1;justify-content:space-between;color:#fff!important;background:#f4481b!important;font:bold italic clamp(19px,1.9vw,30px)/1 Arial,sans-serif;padding:0 1.64vw;text-shadow:none}
+html body #menu.pit #sur.ana:hover{background:#ff6537!important}
+#menu.pit #sur svg{width:1.48em}
+#studioControls{display:none;position:fixed;bottom:calc(var(--a) + 6vh);right:calc(var(--s) + 4vw);z-index:2;gap:7px;font:600 14px Arial,sans-serif}
+[data-durum=menu] #studioControls{display:flex}
+#studioControls button,#studioControls span{height:42px;padding:0 15px;display:grid;place-items:center;background:#151a22e3;border:1px solid #fff3}
+#studioControls span{color:#ffd777;cursor:default}
+@media(max-aspect-ratio:103/100){
+  body[data-durum=menu]:before{background:linear-gradient(0deg,#0b0e15 33%,#0b0e15e6 42%,transparent 57%,#0006 100%)}
+  html body[data-durum=menu] #menu.pit{inset:auto 0 0;width:100%;padding:2vh 6vw calc(3vh + var(--a));gap:2vh}
+  #menu .brand{position:fixed;top:calc(2vh + var(--u));left:5vw;gap:5px}
+  #menu .brand svg{width:34px}
+  html body #menu.pit .brand h1{font-size:21px}
+  #menu.pit .choose{margin:.7vh 0 1vh}
+  #bikeName{font-size:clamp(27px,6.5vw,39px)}
+  #power{margin-top:1.8vh}
+  #studioControls{top:calc(49vh - 19px);bottom:auto;right:6vw}
+  #studioControls button,#studioControls span{height:34px;padding:0 12px;font-size:12px}
+  #menu.pit #yerler{margin-top:.8vh}
+  html body #menu.pit #yerler button{height:clamp(49px,7.2vh,67px);gap:4px}
+  #menu.pit .launch button{height:clamp(43px,6.6vh,65px);padding:0 5vw}
+  html body #menu.pit #sur.ana{padding:0 6vw}
+  #menu.pit .locations .line{display:none}
+}
+@media(max-height:560px) and (min-aspect-ratio:104/100){
+  html body[data-durum=menu] #menu.pit{gap:3.4vh;padding-top:3.6vh;padding-bottom:3.6vh}
+  #menu .brand svg{width:33px;height:26px}
+  html body #menu.pit .brand h1{font-size:24px}
+  .pit .line{font-size:9px}
+  .pit .choose #bikeName{font-size:clamp(18px,2.9vw,28px)}
+  #power{margin-top:2.4vh}
+  #power div{font-size:19px;gap:4px}
+  #power small{font-size:8px}
+  html body #menu.pit #yerler button{height:50px;gap:2px;font-size:11px}
+  #menu.pit .launch button{height:42px;padding:0 1.1vw;font-size:13px}
+  #menu.pit .locations .line{display:none}
+  #studioControls{bottom:3vh}
+  #studioControls button,#studioControls span{height:34px;font-size:12px;padding:0 10px}
+  #menu.pit #yerler{margin-top:0}
+}
+
+
+#dragHud{display:none;position:fixed;top:calc(10px + var(--u));left:50%;transform:translateX(-50%);background:#101720ee;box-shadow:0 8px 18px #10172238;border-radius:8px;text-align:center;min-width:174px;font:bold 15px/1.3 Arial;color:#fff;overflow:hidden;pointer-events:none}
+[data-durum=sur][data-sprint="1"] #dragHud{display:grid}
+#dragHud b{padding:.55em .8em .25em}
+#meters{padding:0 .8em .65em;background:linear-gradient(90deg,#ff5729 var(--pct),#fff2 0) left bottom/100% 4px no-repeat;font-size:13px;color:#d3dce5;font-variant-numeric:tabular-nums}
+body[data-sprint="1"] :is(#gorev,#yarisBtn,#bildirim,#kaldirBtn,#durak>*){display:none!important}
+body[data-sprint="1"] #durak :is(#devam,#bastan,#menuye){display:block!important}
+#dragSon{width:min(445px,95vw);background:#151a23;color:white;border:1px solid #fff2;border-top:4px solid #ff6227;padding:24px;margin:auto}
+#dragSon small{letter-spacing:.24em;color:#ff8650}#dragTime{font:italic bold 34px Arial}#dragStats{margin:18px 0;color:#ddd}
+#dragSon .sira>*{flex:1;padding:6px}
+@media(max-width:720px){#dragHud{font-size:12px;min-width:132px}#meters{font-size:11px}}
+
+
+#map{display:none;pointer-events:none;border-radius:50%;border:2px solid #ffffff60;background:#09111edb;position:fixed;bottom:calc(var(--a) + 20px);left:calc(var(--g) + 20px);width:clamp(96px,13vw,170px);aspect-ratio:1}
+body:not(.touch)[data-durum=sur]:not([data-sprint]) #map{display:block}
+#dragStats{white-space:pre-line;line-height:1.6;text-wrap:balance}
+#dragSon::backdrop{background:#050a125e}
+html body[data-sprint="1"] #durak{background:#050a123b}
+body[data-sprint="1"]:has(#dragSon[open]) #durak{display:none}
+@media (max-height:450px){.touch #gosterge{transform:translateX(-50%) scale(.66)}}
+#bikeName.long{font-size:clamp(17px,2.21vw,34px)}
+@media(max-aspect-ratio:103/100){#bikeName.long{font-size:clamp(18px,5.45vw,35px)}}
+@media(max-height:460px) and (max-width:680px){#bikeName.long{font-size:14px}}
