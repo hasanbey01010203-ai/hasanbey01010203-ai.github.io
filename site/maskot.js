@@ -16,6 +16,32 @@
     ['frieren','Frieren'],
     ['yor','Yor Forger'],
   ];
+  // Arka plan, yüzey, vurgu ve ışık rengi
+  const themes = {
+    meliodas: ['#101e17','#1d392b','#d2f87a','#46b773'],
+    diane: ['#2a1717','#47272a','#ffb578','#ef685f'],
+    ban: ['#111c30','#1a3551','#7de0ff','#468dff'],
+    king: ['#192518','#2a4025','#f6db7d','#9ecb42'],
+    gowther: ['#2b1327','#482139','#ff99d1','#ee4da8'],
+    merlin: ['#19132d','#30204e','#d1acff','#9955ff'],
+    escanor: ['#2d190b','#503013','#ffcb64','#fa8516'],
+    selam: ['#082521','#104239','#94ffd0','#33d2a2'],
+    usta: ['#0c2427','#13373a','#f3c64b','#32b292'],
+    zafer: ['#251f13','#403620','#ffe472','#dab33c'],
+    frieren: ['#102634','#204054','#aeecff','#69baff'],
+    yor: ['#260f19','#451925','#ff9aa5','#ee2546']
+  };
+  const meta = document.querySelector('meta[name="theme-color"]');
+  function theme(id) {
+    const root = document.documentElement;
+    const colors = themes[id];
+    root.toggleAttribute('data-maskot-tema',!!colors);
+    ['--z','--k','--v','--isik'].forEach((key,i) => {
+      if (colors) root.style.setProperty(key, colors[i]);
+      else root.style.removeProperty(key);
+    });
+    if (meta) meta.content = colors?.[0] || '#0c2427';
+  }
   const byPage = {
     oyunlar: 'usta', vip: 'zafer', magaza: 'selam',
     istekler: 'frieren', yorumlar: 'yor', yonetim: 'gowther',
@@ -42,6 +68,8 @@
     pic.dataset.pic = String(index);
     pic.setAttribute('aria-hidden', 'true');
     item.dataset.id = id;
+    item.style.setProperty('--ornek',themes[id][2]);
+    item.style.setProperty('--fon',themes[id][1]);
     const [title, pose] = name.split(' · ');
     caption.textContent = title;
     if (pose) {
@@ -80,6 +108,7 @@
     const guest = location.hash === '#kf' ? 'merlin' : byPage[page] || 'meliodas';
     const pos = cast.findIndex(([id]) => id === (choice === 'oto' ? guest : choice));
     const off = choice === 'gizli';
+    theme(off ? null : cast[pos][0]);
     for (const group of spots) {
       group.hidden = off;
       if (!off) {

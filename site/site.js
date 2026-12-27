@@ -16,10 +16,14 @@ addEventListener('click', e => { const a = e.target.closest?.('[data-oyun]'); if
 let SA = { gizli: [], duyuru: '' }; try { SA = { ...SA, ...JSON.parse(localStorage.getItem('kryze-site') || '{}') }; } catch { /* yok */ }
 function oyCiz() {
   const L = OY.filter(o => !SA.gizli.includes(o.id)); goz.disconnect(); $('#bas').replaceChildren(); $('#liste').replaceChildren(); $('#bas').hidden = !L.length; $('#liste-b').hidden = L.length < 2; $('#duy').textContent = SA.duyuru; $('#duy').hidden = !SA.duyuru; if (!L.length) return;
+  function kredi(o) {
+    if (!o.yapimci) return [];
+    return [el('span','oy-yazar','Yapımcı · '+o.yapimci)];
+  }
   const bag = o => { const a = el('a'); a.href = o.url; a.dataset.oyun = o.id; return a; };
-  { const o = L[0], a = bag(o), i = kare(o), m = el('div', 'm'), r = el('span', 'r'); i.fetchPriority = 'high'; r.append(i); m.append(el('span', 'ye', `En yeni oyun · ${gun(cik(o))}`), el('h1', '', o.ad), el('p', '', o.yazi), el('span', 's', o.tur), el('span', 'dg an', 'Hemen oyna')); a.append(m, r); $('#bas').append(a); }
+  { const o = L[0], a = bag(o), i = kare(o), m = el('div', 'm'), r = el('span', 'r'); i.fetchPriority = 'high'; r.append(i); m.append(el('span', 'ye', `En yeni oyun · ${gun(cik(o))}`), el('h1', '', o.ad), el('p', '', o.yazi), el('span', 's', o.yapimci ? o.tur.replace(' · '+o.yapimci,'') : o.tur), ...kredi(o), el('span', 'dg an', 'Hemen oyna')); a.append(m, r); $('#bas').append(a); }
   // satırlar hep dolu bitsin: dörde bölünmeyen sayıda baştakiler üçerli (gerekirse ikili) büyük durur
-  const G = L.slice(1), n = G.length, uc = [0, 9, 6, 3][n % 4]; G.forEach((o, i) => { const a = bag(o), r = el('span', 'r'); a.className = 'oy ' + (n < uc ? (n === 2 || (n === 5 && i < 2) ? 'b2' : n === 1 ? 'b1' : 'b3') : i < uc ? 'b3' : ''); r.append(kare(o)); a.append(r, el('h3', '', o.ad), el('span', 's', o.tur), el('span', 'ye', o.yeni)); $('#liste').append(a); });
+  const G = L.slice(1), n = G.length, uc = [0, 9, 6, 3][n % 4]; G.forEach((o, i) => { const a = bag(o), r = el('span', 'r'); a.className = 'oy ' + (n < uc ? (n === 2 || (n === 5 && i < 2) ? 'b2' : n === 1 ? 'b1' : 'b3') : i < uc ? 'b3' : ''); r.append(kare(o)); a.append(r, el('h3', '', o.ad), el('span', 's', o.tur), ...(o.yapimci && o.yeni === 'Yapımcı · '+o.yapimci ? [] : [el('span', 'ye', o.yeni)]), ...kredi(o)); $('#liste').append(a); });
   const o = L.find(q => q.id === sonOyun()), d = $('#dev'); d.hidden = !o; if (o) { d.href = o.url; d.dataset.oyun = o.id; const i = el('img'); i.src = `/site/img/${o.img}.webp`; i.alt = ''; d.replaceChildren(i, el('span', '', `${o.ad}: devam et`)); }
 }
 oyCiz();
