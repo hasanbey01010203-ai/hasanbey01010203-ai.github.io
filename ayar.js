@@ -13,7 +13,7 @@ window.KRYZE = {
   ],
   // En son güncellenen en üste kendisi çıkar: güncelleme yapınca tarihi ve "yeni" yazısını değiştir.
   oyunlar: [
-    { id: 'abyssal', ad: 'ABYSSAL', url: '/abyssal/', img: 'abyssal', tarih: '2026-12-27', yazi: 'Kayıp Pusula’nın izini sür, adalarda balık tut ve denizdeki sırları çöz. Tek başına ya da arkadaşlarınla yelken aç.', yeni: 'Kayıp Pusula, kolay av ve hareketli kıyafetler', tur: 'Balıkçılık ve keşif · tek kişi ya da 2-8 arkadaş' },
+    { id: 'abyssal', ad: 'ABYSSAL', url: '/abyssal/', img: 'abyssal', tarih: '2026-12-27', yazi: 'İlk balığınla Çakıl’ı yanına al. Arkadaşlarınla yelken aç, deniz yıldızlarını topla ve altın desenli balıkları keşfet.', yeni: 'Üç deniz dostu, İnci Dalgası ve yıldız rotaları', tur: 'Balıkçılık ve keşif · tek kişi ya da 2-8 arkadaş' },
     { id: 'moto', ad: 'Çiçek Moto', url: '/cicek-moto/', img: 'moto', tarih: '2026-12-27', yazi: 'Üç motordan birini seç, ön kaldır, rampadan uç, arkadaşlarınla yarış.', yeni: 'TL Mağaza: altın boya, neon ve Kryze turbo', tur: 'Motosiklet · tek kişi ya da 2-8 arkadaş' },
     { id: 'blood-mirror', ad: 'Blood Mirror', url: '/blood-mirror/', img: 'blood-mirror', tarih: '2026-12-27', yazi: 'Evde yalnız değilsin ve onu yalnız aynada görebiliyorsun. Eşyaları topla, arabana binip kaç.', yeni: 'TL Mağaza: altın ayna, Kryze feneri, ek can', tur: 'Korku · tek kişi ya da 2-4 arkadaş' },
     { id: 'ucak', ad: 'Çiçek Simulator', url: '/ucak-atolyesi/', img: 'ucak', tarih: '2026-12-27', yazi: 'Uçağını seç, havalan, kariyer yap ya da hava savaşına gir.', yeni: 'TL Mağaza: altın kaplama, gökkuşağı dumanı', tur: 'Uçuş ve hava savaşı' },
