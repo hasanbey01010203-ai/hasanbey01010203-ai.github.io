@@ -34,6 +34,21 @@ service cloud.firestore {
         // mağazada harcama: TL puan yalnız azalır
         || (giris() && request.auth.uid == u && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tl']) && request.resource.data.tl is int && request.resource.data.tl >= 0 && request.resource.data.tl < resource.data.get('tl', 0))
         || (yon() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vip', 'vipBit', 'yasak', 'tl']) && request.resource.data.get('tl', 0) is int && request.resource.data.get('tl', 0) >= 0 && request.resource.data.get('tl', 0) <= 1000000 && request.resource.data.vip in [0, 1, 2, 3, 4, 5] && request.resource.data.vipBit is timestamp && request.resource.data.get('yasak', false) is bool);
+      // TL puan: 30 gün, aynı pakette kalan süre korunur.
+      function puanVip() {
+        let a = resource.data;
+        let b = request.resource.data;
+        let eski = a.vipBit > request.time ? a.vip : 0;
+        let ay = duration.value(30, 'd');
+        return !a.get('yasak', false) && a.vipBit < timestamp.date(2090, 1, 1)
+          && b.diff(a).affectedKeys().hasOnly(['vip', 'vipBit', 'tl'])
+          && b.vip is int && b.vip in [1, 2, 3, 4, 5] && b.vip >= eski
+          && b.tl is int && b.tl >= 0 && b.tl == a.get('tl', 0) - [0, 100, 250, 300, 450, 800][b.vip]
+          && b.vipBit is timestamp
+          && (eski == b.vip ? b.vipBit == a.vipBit + ay :
+             (b.vipBit >= request.time + ay - duration.value(5, 'm') && b.vipBit <= request.time + ay + duration.value(5, 'm')));
+      }
+      allow update: if giris() && request.auth.uid == u && puanVip();
       // özel kod: okulda ödeyene verilir, bir kez kullanılır
       allow update: if giris() && request.auth.uid == u && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vip', 'vipBit', 'kod', 'tl'])
         && request.resource.data.tl == resource.data.get('tl', 0) + [0, 100, 250, 300, 450, 800][request.resource.data.vip]
