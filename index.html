@@ -5,27 +5,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kryze: tarayıcıda oyunlar</title>
 <meta name="description" content="Kryze oyunları: balıkçılık, korku, uçuş, motosiklet, macera, açık dünya ve satranç. Tarayıcıda oyna, indirme yok.">
-<meta name="theme-color" content="#0f1115">
+<meta name="theme-color" content="#0c2427">
 <meta property="og:title" content="Kryze"><meta property="og:description" content="Tarayıcıda oyna, indirme yok."><meta property="og:image" content="https://hasanbey01010203-ai.github.io/site/img/abyssal.webp">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23f0c33c'/><path d='M9 6h5v8l7-8h6l-8 9 8 11h-6l-7-10v10H9z' fill='%23111'/></svg>">
 <link rel="preload" href="/site/a1.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// Adresteki # hangi bölümün görüneceğini seçer (stil.css). Sayfa çizilmeden önce çalışır ki bölüm sonradan atlamasın.
+(function () { var B = { vip: 'vip', kf: 'vip', magaza: 'magaza', istekler: 'istekler', yorumlar: 'yorumlar', yonetim: 'yonetim' }, K = document.documentElement, i = 1; function sec() { K.dataset.s = B[location.hash.slice(1)] || (!location.hash && /[?&]abyssal=/.test(location.search) ? 'magaza' : 'oyunlar'); if (!i) scrollTo(0, 0); i = 0; dispatchEvent(new Event('bolum')); } sec(); addEventListener('hashchange', sec); })();
+</script>
 <link rel="stylesheet" href="/site/stil.css">
 </head>
 <body>
-<header class="ust"><a class="logo" href="#ust">KRYZE</a><nav><a href="#oyunlar">Oyunlar</a><a href="#yakinda">Yakında</a><a href="#vip">VIP</a><a href="#magaza">Mağaza</a><a href="#yorumlar">Yorumlar</a></nav><button id="giris" class="dg">Giriş yap</button></header>
-<main id="ust">
+<header class="ust"><a class="logo" href="#oyunlar">KRYZE</a><nav aria-label="Bölümler"><a href="#oyunlar" data-b="oyunlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 4.9 6l-.4 2.2a2.5 2.5 0 0 1-4.3 1.2L15.5 15h-7l-1.7 2.4a2.5 2.5 0 0 1-4.3-1.2L2.1 14A5 5 0 0 1 7 8zM7.5 10.3v3M6 11.8h3M16.5 11.8h.01"/></svg><span>Oyunlar</span></a><a href="#vip" data-b="vip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M4 15 3 7l5 3.5L12 5l4 5.5L21 7l-1 8z"/></svg><span>VIP</span></a><a href="#magaza" data-b="magaza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg><span>Mağaza</span></a><a href="#istekler" data-b="istekler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3zM9.5 19.5h5"/></svg><span>İstekler</span></a><a href="#yorumlar" data-b="yorumlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-4.5 3.5V16H4z"/></svg><span>Yorumlar</span></a><a href="#yonetim" data-b="yonetim" id="yt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Yönetim</span></a></nav><a id="pu" href="#magaza" hidden></a><button id="giris" class="dg">Giriş yap</button></header>
+<main>
 <p id="duy" role="status" hidden></p>
-<section id="bas"></section>
-<section id="oyunlar"><h2>Diğer oyunlar</h2><div class="izg" id="liste"></div></section>
-<section id="yakinda"><h2>Yakında gelecekler</h2><ul id="yl"></ul></section>
-<section id="vip"><h2>VIP üyelikler</h2><p class="ac">Oyunların hepsi herkese ücretsiz. VIP, bir sonraki oyunun ne olacağında söz sahibi olmak isteyenler için.</p>
+<div data-s="oyunlar"><section id="bas"></section>
+<section id="liste-b"><div class="bs"><h2>Diğer oyunlar</h2><a id="dev" hidden></a></div><div class="izg" id="liste"></div></section>
+<section id="yakinda"><h2>Yakında gelecekler</h2><ul id="yl"></ul></section></div>
+<div data-s="vip"><section id="vip"><div class="bs"><div><h1>VIP üyelikler</h1><p class="ac">Oyunların hepsi herkese ücretsiz. VIP, bir sonraki oyunun ne olacağında söz sahibi olmak isteyenler için.</p></div>
+<form id="kf"><label for="kk">VIP kodun mu var?</label><div><input id="kk" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX"><button class="dg an">Kodu kullan</button></div><p class="ht" id="kh" role="status"></p></form></div>
 <div class="vk" id="vk5"></div>
-<div id="efs" hidden><h3>Kryze efsaneleri</h3><p id="ef"></p></div>
-<form id="kf"><label for="kk">VIP kodun mu var?</label><div><input id="kk" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX"><button class="dg an">Kodu kullan</button></div><p class="ht" id="kh" role="status"></p></form>
-<div id="istekler"><h3>Oyun istekleri</h3><p class="s" id="oh"></p><form id="if" hidden><textarea maxlength="500" rows="3" aria-label="İsteğin" placeholder="Nasıl bir oyun ya da güncelleme istersin?"></textarea><div><span class="s" id="ih"></span><button class="dg an">İsteği gönder</button></div></form><ul id="il"></ul></div></section>
-<section id="magaza"><h2>Mağaza</h2><p class="ac">VIP alınca ödediğin fiyat kadar TL puan hesabına gelir. Puanı istediğin oyunda harca. Oyunda ne kadar ilerlediysen 1 TL o kadar çok şey verir.</p><p id="mgp"></p><ul id="mgl"></ul></section>
-<section id="yorumlar"><h2>Yorumlar</h2><p class="ac">Oyunlarda ne eksik, ne eklensin, ne bozuk? Yaz, gönder; herkes hemen görür. Yapılanların yanına işaret koyuyoruz.</p><div class="sek" id="ys" role="tablist"></div><form id="yf"><textarea maxlength="400" rows="3" aria-label="Yorumun"></textarea><div><span class="s" id="yh"></span><button class="dg an">Gönder</button></div></form><ul id="yo"></ul></section>
-<section id="yonetim" hidden></section>
+<div id="efs" hidden><h2>Kryze efsaneleri</h2><p id="ef"></p></div></section></div>
+<div data-s="magaza"><section id="magaza"><div class="bs"><div><h1>Mağaza</h1><p class="ac">VIP alınca ödediğin fiyat kadar TL puan hesabına gelir. Puanı istediğin oyunda harca. Oyunda ne kadar ilerlediysen 1 TL o kadar çok şey verir.</p></div><p id="mgp"></p></div><ul id="mgl"></ul></section></div>
+<div data-s="istekler"><section id="istekler" class="iki"><div><h1>Oyun istekleri</h1><p class="ac" id="oh"></p><form id="if" hidden><textarea maxlength="500" rows="4" aria-label="İsteğin" placeholder="Nasıl bir oyun ya da güncelleme istersin?"></textarea><div><span class="s" id="ih"></span><button class="dg an">İsteği gönder</button></div></form><p class="s" id="iv">İstek yazmak VIP+ ve üstü üyelere açık. <a href="#vip">VIP türlerine bak</a></p></div><ul id="il"></ul></section></div>
+<div data-s="yorumlar"><section id="yorumlar" class="iki"><div><h1>Yorumlar</h1><p class="ac">Oyunlarda ne eksik, ne eklensin, ne bozuk? Yaz, gönder; herkes hemen görür. Yapılanların yanına işaret koyuyoruz.</p><form id="yf"><textarea maxlength="400" rows="4" aria-label="Yorumun"></textarea><div><span class="s" id="yh"></span><button class="dg an">Gönder</button></div></form></div><div><div class="sek" id="ys" role="tablist"></div><ul id="yo"></ul></div></section></div>
+<div data-s="yonetim"><section id="yonetim" hidden></section><p class="ac yk">Bu bölüm yalnız site yöneticisine açık. Yöneticiysen giriş yap, birkaç saniye içinde açılır.</p></div>
 </main>
 <footer><span>© 2026 Kryze</span><span>Yapan: Hasan Çiçek</span></footer>
 <dialog id="pen"></dialog>
