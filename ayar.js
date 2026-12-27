@@ -13,7 +13,7 @@ window.KRYZE = {
   ],
   // En son güncellenen en üste kendisi çıkar: güncelleme yapınca tarihi ve "yeni" yazısını değiştir.
   oyunlar: [
-    { id: 'kripto-garaj', ad: 'Kripto Garaj', url: '/kripto-garaj.html', img: 'kripto-garaj', tarih: '2026-12-27', yazi: 'Eski laptopla başla, ilk ekran kartını al ve kendi rafını kur. Kazım ve satış tamamen oyun içi.', yeni: 'Online garaj ve birlikte kazım', tur: 'Simülasyon · tek kişi veya 2-8 arkadaş' },
+    { id: 'kripto-garaj', ad: 'Kripto Garaj', url: '/kripto-garaj.html', img: 'kripto-garaj', tarih: '2026-12-27', yazi: 'Meydanda altın topla, kartlarını tak ve eski laptopunu süper bilgisayara dönüştür. Kazım ve satış tamamen oyun içi.', yeni: '3 paket parkuru, turbo testi, 9 kart ve 13 görev', tur: 'Simülasyon · tek kişi veya 2-8 arkadaş' },
     { id: 'abyssal', ad: 'ABYSSAL', url: '/abyssal/', img: 'abyssal', tarih: '2026-12-27', yazi: 'İlk balığınla Çakıl’ı yanına al. Arkadaşlarınla yelken aç, deniz yıldızlarını topla ve altın desenli balıkları keşfet.', yeni: 'Üç deniz dostu, İnci Dalgası ve yıldız rotaları', tur: 'Balıkçılık ve keşif · tek kişi ya da 2-8 arkadaş' },
     { id: 'moto', ad: 'Çiçek Moto', url: '/cicek-moto/', img: 'moto', tarih: '2026-12-27', yazi: 'Üç motordan birini seç, ön kaldır, rampadan uç, arkadaşlarınla yarış.', yeni: 'TL Mağaza: altın boya, neon ve Kryze turbo', tur: 'Motosiklet · tek kişi ya da 2-8 arkadaş' },
     { id: 'blood-mirror', ad: 'Blood Mirror', url: '/blood-mirror/', img: 'blood-mirror', tarih: '2026-12-27', yazi: 'Evde yalnız değilsin ve onu yalnız aynada görebiliyorsun. Eşyaları topla, arabana binip kaç.', yeni: 'TL Mağaza: altın ayna, Kryze feneri, ek can', tur: 'Korku · tek kişi ya da 2-4 arkadaş' },
