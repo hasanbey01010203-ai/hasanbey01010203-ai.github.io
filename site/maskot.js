@@ -1,5 +1,6 @@
 // Yalnız site kabuğunda çalışır. Oyun kayıtlarına veya üyelik hesabına dokunmaz.
 (() => {
+  if (!document.querySelector('main #liste-b') || !document.getElementById('maskot-ac')) return;
   const key = 'kryze-maskot-v1';
   const cast = [
     ['meliodas', 'Meliodas'],
@@ -10,10 +11,14 @@
     ['merlin', 'Merlin'],
     ['escanor', 'Escanor'],
     ['selam', 'Meliodas · Selam'],
+    ['usta','Meliodas · Onay'],
+    ['zafer','Meliodas · Zafer'],
+    ['frieren','Frieren'],
+    ['yor','Yor Forger'],
   ];
   const byPage = {
-    oyunlar: 'selam', vip: 'escanor', magaza: 'ban',
-    istekler: 'king', yorumlar: 'diane', yonetim: 'gowther',
+    oyunlar: 'usta', vip: 'zafer', magaza: 'selam',
+    istekler: 'frieren', yorumlar: 'yor', yonetim: 'gowther',
   };
   const button = document.getElementById('maskot-ac');
   const restore = document.getElementById('maskot-geri');
@@ -48,11 +53,41 @@
     item.onclick = () => select(id);
     list.append(item);
   }
+  const spots = [];
+  function place(selector, ...ids) {
+    const target = document.querySelector(selector);
+    if (!target) return;
+    const group = document.createElement('span');
+    group.className = 'ms-konuk';
+    group.setAttribute('aria-hidden', 'true');
+    for (const id of ids) {
+      const el = document.createElement('span');
+      el.className = 'ms-resim';
+      el.dataset.pic = String(id);
+      group.append(el);
+    }
+    target.append(group);
+    spots.push(group);
+  }
+  place('#liste-b h2', 10, 9, 11);
+  place('#yakinda h2', 8);
+  place('#vip h1', 11);
+  place('#magaza h1', 10);
+  place('#istekler h1', 8);
+  place('#yorumlar h1', 9);
   function update() {
     const page = document.documentElement.dataset.s;
     const guest = location.hash === '#kf' ? 'merlin' : byPage[page] || 'meliodas';
     const pos = cast.findIndex(([id]) => id === (choice === 'oto' ? guest : choice));
     const off = choice === 'gizli';
+    for (const group of spots) {
+      group.hidden = off;
+      if (!off) {
+        if (!group.dataset.initial) group.dataset.initial = group.firstElementChild.dataset.pic;
+        group.firstElementChild.dataset.pic = choice === 'oto' ? group.dataset.initial : String(pos);
+        group.classList.toggle('ms-tek',choice !== 'oto');
+      }
+    }
     button.hidden = off;
     restore.hidden = !off;
     if (!off) {

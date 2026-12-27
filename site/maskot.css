@@ -101,3 +101,26 @@ footer:has(#maskot-geri:not([hidden])){flex-wrap:wrap; gap:4px 16px; align-items
   #ms-liste{grid-template-columns:repeat(3,1fr)}
   #maskotlar #ms-oto{padding-inline:10px;font-size:13px}
 }
+.ms-resim:is([data-pic="8"],[data-pic="9"],[data-pic="10"],[data-pic="11"]){
+ background-image:url("/site/img/maskotlar.webp");background-size:200% 200%;clip-path:inset(0);
+}
+.ms-resim:is([data-pic="9"],[data-pic="11"]){--ms-x:100%}
+.ms-resim:is([data-pic="10"],[data-pic="11"]){--ms-y:100%}
+.ms-konuk:not([hidden]){
+ display:inline-flex;align-items:end;vertical-align:middle;margin-left:18px;
+ pointer-events:none;filter:drop-shadow(0 4px 7px #0005);
+}
+.ms-konuk .ms-resim{width:clamp(67px,7vw,99px)}
+.ms-konuk .ms-resim:nth-child(2){width:clamp(81px,8.6vw,120px);z-index:1}
+.ms-konuk .ms-resim+.ms-resim{margin-left:-12px}
+.ms-konuk.ms-tek .ms-resim+.ms-resim{display:none}
+#liste-b h2:has(.ms-konuk:not([hidden])){display:flex;align-items:center}
+#liste-b .bs:has(.ms-konuk:not([hidden])){align-items:center;margin-bottom:8px;gap:6px 20px}
+#maskotlar {max-height:90dvh;overflow-y:auto}
+@media(max-width:760px){
+ .ms-konuk:not([hidden]){margin-left:9px}
+ .ms-konuk .ms-resim{width:clamp(42px,12vw,65px)}
+ .ms-konuk .ms-resim:nth-child(2){width:clamp(52px,15vw,76px)}
+ .ms-konuk .ms-resim+.ms-resim{margin-left:-7px}
+}
+main section:is(#vip,#magaza,#istekler,#yorumlar){scroll-margin-top:72px}
