@@ -32,7 +32,7 @@ const yakCiz = L => { $('#yakinda').hidden = !L.length; $('#yl').replaceChildren
 const bolum = () => { for (const a of document.querySelectorAll('nav [data-b]')) if (a.dataset.b === document.documentElement.dataset.s) { a.setAttribute('aria-current', 'page'); document.title = a.dataset.b === 'oyunlar' ? 'Kryze: tarayıcıda oyunlar' : a.textContent + ' | Kryze'; } else a.removeAttribute('aria-current'); }; addEventListener('bolum', bolum); bolum();
 // VIP türleri ayar.js içinden gelir; 0 üyeliksiz
 const VT = [{ ad: '', oy: 1, istek: 0 }, ...K.vipler];
-K.vipler.forEach((t, i) => { const a = el('article'), u = el('ul'), b = el('button', 'dg an', 'Satın al'); a.style.setProperty('--r', t.renk); for (const x of [`Günlük oyun ${t.oy} oy sayılır`, `${parseInt(t.fiyat)} TL puan gelir, oyunlarda harcarsın`, ...(t.istek ? [`Kendi oyun isteğini yaz, ayda ${t.istek} tane`] : []), ...t.ozel]) u.append(el('li', '', x)); b.dataset.al = i + 1; b.setAttribute('aria-label', t.ad + ' satın al'); a.append(el('h3', '', t.ad), el('p', 'fi', t.fiyat), u, b); $('#vk5').append(a); });
+K.vipler.forEach((t, i) => { const a = el('article'), u = el('ul'), b = el('button', 'dg an', 'TL puanla al'); a.style.setProperty('--r', t.renk); for (const x of [`Günlük oyun ${t.oy} oy sayılır`, '30 günlük üyelik', ...(t.istek ? [`Kendi oyun isteğini yaz, ayda ${t.istek} tane`] : []), ...t.ozel]) u.append(el('li', '', x)); b.dataset.al = i + 1; b.setAttribute('aria-label', t.ad + ' TL puanla al'); a.append(el('h3', '', t.ad), el('p', 'fi', parseInt(t.fiyat)+' TL puan'), u, b); $('#vk5').append(a); });
 // ---------- pencere
 const pen = $('#pen'); pen.addEventListener('click', e => { if (e.target === pen) pen.close(); });
 function pencere(b, ...ic) { const d = el('div', 'dz'), k = el('button', 'dg', 'Kapat'); k.onclick = () => pen.close(); pen.replaceChildren(el('h2', '', b), ...ic, d); d.append(k); if (!pen.open) pen.showModal(); return d; }
@@ -77,6 +77,8 @@ $('#giris').onclick = () => (ben ? hesapPen() : girisPen(!sonAd()));
 // ---------- mağaza: VIP alınca fiyatı kadar TL puan gelir, oyunlarda harcanır
 const FIYAT = v => parseInt(VT[v]?.fiyat) || 0, tlp = () => ben?.tl || 0;
 function magazaCiz() {
+  const bakiye = $('#vip-bakiye');
+  if (bakiye) bakiye.textContent = ben ? 'Bakiyen · '+tlp().toLocaleString('tr-TR')+' TL puan' : 'Bakiyeni görmek için giriş yap.';
   $('#pu').hidden = !ben; $('#pu').textContent = `${tlp().toLocaleString('tr-TR')} TL`; $('#pu').setAttribute('aria-label', `${tlp()} TL puanın var, mağazaya git`); $('#mgp').className = ben ? '' : 'bos'; $('#mgp').textContent = ben ? `${tlp().toLocaleString('tr-TR')} TL puan` : 'Giriş yapınca puanın burada görünür'; $('#mgl').replaceChildren(...OY.filter(o => MG.MAGAZA[o.id] && !SA.gizli.includes(o.id)).map(o => {
     const q = MG.durum(o.id), l = el('li'), i = el('img'), a = el('div'), b = el('button', 'dg', q.k ? 'Mağazayı aç' : 'Önce oyna'); i.src = `/site/img/${o.img}.webp`; i.alt = ''; i.loading = 'lazy'; a.append(el('h3', '', o.ad));
     if (q.oran) a.append(el('p', 'or', `1 TL = ${MG.yaz(q.oran.n)} ${q.M.ad}`), el('p', 's', q.oran.neden + '. Geliştikçe artar.')); else a.append(el('p', 's', q.k ? q.liste.map(u => u.ad).join(', ') : 'Bu cihazda kaydın yok. Oyuna bir kez gir, sonra buraya dön.'));
@@ -97,7 +99,7 @@ function magazaPen(o) {
       if (!confirm(label + ' için ' + (item?.tl ?? x.tl) + ' TL puan harcansın mı? Ürün bu tarayıcıdaki oyun kaydına eklenir.')) return;
     }
     mesgul = 1; b.disabled = true; ht.textContent = ''; try { const n = await MG.al({ F, db, uid: au.currentUser.uid, oyun: o.id, ...x }); pen.close(); mes(`${o.ad}: ${n} eklendi.`); magazaCiz(); } catch (e) { ht.textContent = hata(e); b.disabled = false; } mesgul = 0; };
-  if (q.oran) { const f = el('form', 'mgf'), i = el('input'), c = el('p', 'or'), s = el('div', 'sek'), b = el('button', 'dg an', 'Satın al'), g = () => { const n = Math.floor(+i.value) || 0; c.textContent = n > 0 ? `${n} TL = ${MG.yaz(n * q.oran.n)} ${q.M.ad}` : ''; b.disabled = n < 1 || n > tlp(); }; i.type = 'number'; i.min = 1; i.max = tlp(); i.step = 1; i.inputMode = 'numeric'; i.value = Math.min(10, tlp()); i.setAttribute('aria-label', 'Kaç TL puan'); i.oninput = g; for (const n of [1, 10, 50, 100].filter(n => n < tlp()).concat(tlp() ? [tlp()] : [])) { const k = el('button', '', n === tlp() ? `Hepsi (${n})` : n + ' TL'); k.type = 'button'; k.onclick = () => { i.value = n; g(); }; s.append(k); } g(); f.onsubmit = e => { e.preventDefault(); sat({ tl: Math.floor(+i.value) }, b); }; f.append(i, s, c, b); ic.push(f); }
+  if (q.oran) { const f = el('form', 'mgf'), i = el('input'), c = el('p', 'or'), s = el('div', 'sek'), b = el('button', 'dg an', 'TL puanla al'), g = () => { const n = Math.floor(+i.value) || 0; c.textContent = n > 0 ? `${n} TL = ${MG.yaz(n * q.oran.n)} ${q.M.ad}` : ''; b.disabled = n < 1 || n > tlp(); }; i.type = 'number'; i.min = 1; i.max = tlp(); i.step = 1; i.inputMode = 'numeric'; i.value = Math.min(10, tlp()); i.setAttribute('aria-label', 'Kaç TL puan'); i.oninput = g; for (const n of [1, 10, 50, 100].filter(n => n < tlp()).concat(tlp() ? [tlp()] : [])) { const k = el('button', '', n === tlp() ? `Hepsi (${n})` : n + ' TL'); k.type = 'button'; k.onclick = () => { i.value = n; g(); }; s.append(k); } g(); f.onsubmit = e => { e.preventDefault(); sat({ tl: Math.floor(+i.value) }, b); }; f.append(i, s, c, b); ic.push(f); }
   const filtre = q.liste.some(u => u.group) ? el('div','sek') : null;
   const urunler = [];
   if (filtre) {
@@ -123,7 +125,7 @@ function magazaPen(o) {
       requestAnimationFrame(() => hedef[1].scrollIntoView({ block: 'center' }));
     }
   }
-  if (!tlp()) ic.push(el('p', '', 'Puanın yok. VIP alınca fiyatı kadar TL puan hesabına gelir.')); pencere(o.ad + ' mağazası', ...ic, ht);
+  if (!tlp()) ic.push(el('p', '', 'Puanın yok. VIP kodu kullanınca hesabına TL puan gelir.')); pencere(o.ad + ' mağazası', ...ic, ht);
 }
 // ---------- VIP düğmeleri
 // kodu hesaba işler; 30 günlük kod, aynı üyeliğin kalan süresine eklenir
@@ -134,11 +136,55 @@ async function kodKullan(i, ht, b) {
     const bit = g ? Math.max(Date.now(), son) + g * 864e5 : Date.UTC(2100, 0, 1), u = au.currentUser.uid, w = F.writeBatch(db); w.update(F.doc(db, 'kod', c), { uid: u }); w.update(F.doc(db, 'kullanici', u), { vip: v, vipBit: F.Timestamp.fromMillis(bit), kod: c, tl: tlp() + FIYAT(v) }); await w.commit(); i.value = ''; if (pen.open) pen.close(); mes(`${VT[v].ad} oldun, ${FIYAT(v)} TL puan geldi!${g ? ' Bitiş: ' + gun(new Date(bit)) : ''}`); } catch (e) { ht.textContent = hata(e); } b.disabled = false;
 }
 $('#kf').onsubmit = e => { e.preventDefault(); kodKullan($('#kk'), $('#kh'), $('#kf button')); };
-const vipPen = k => {
-  const { ad, fiyat } = VT[k], i = el('input'), ht = el('p', 'ht'), l = el('label', '', 'Kodun varsa yaz'), b = el('button', 'dg an', 'Kodu kullan'); i.id = 'vk'; l.htmlFor = 'vk'; i.maxLength = 12; i.autocomplete = 'off'; i.placeholder = 'XXXX-XXXX'; i.style.textTransform = 'uppercase';
-  pencere(`${ad}, ${fiyat}`, el('p', '', `Okulda Hasan'a ${fiyat} öde, o da sana özel kodunu versin.`), el('p', 's', 'Her kod bir kez kullanılır. Ödemeden önce ailene haber ver.'), l, i, ht).prepend(b);
-  b.onclick = () => kodKullan(i, ht, b);
-};
+const AY30 = 30 * 86400000;
+function teklif(k, v, now) {
+  const eski = duzey(k), son = eski ? k.vipBit.toMillis() : 0, fiyat = FIYAT(v);
+  if (k.yasak) throw {tr:'Bu hesapla üyelik alınamıyor.'};
+  if (son >= Date.UTC(2090,0,1)) throw {tr:'Süresiz üyeliğin korunuyor.'};
+  if (eski > v) throw {tr:'Daha yüksek bir üyeliğin var. Süresi dolunca bu paketi alabilirsin.'};
+  if (!Number.isSafeInteger(k.tl ?? 0) || (k.tl ?? 0) < fiyat) throw {tr:'Bu paket için '+(fiyat-(k.tl || 0))+' TL puan eksik.'};
+  const bit = (eski===v ? son : now) + AY30;
+  return {eski, bit, kalan:k.tl-fiyat};
+}
+let vipIslem = false;
+function vipPen(id) {
+  if (!ben || !au?.currentUser) return girisPen(!sonAd());
+  if (vipIslem) return mes('Üyelik işlemi sürüyor.');
+  const v = Number(id), ad = VT[v].ad, uid = au.currentUser.uid, fiyat = FIYAT(v);
+  const bakiye = el('p','s','Bakiyen · '+tlp()+' TL puan'), ht = el('p','ht');
+  ht.setAttribute('role','status');
+  let plan;
+  try { plan = teklif(ben,v,Date.now()); }
+  catch(e) { pencere(ad+' · '+fiyat+' TL puan',bakiye,el('p','',e.tr)); return; }
+  const bilgi = plan.eski === v ? 'Kalan sürene 30 gün eklenecek.' : plan.eski ?
+    VT[plan.eski].ad+' üyeliğin şimdi sona erecek. Kalan süren aktarılmayacak. Yeni paket 30 gün geçerli.' :
+    'Üyeliğin 30 gün geçerli. Otomatik yenilenmez.';
+  const before = [ben.tl,ben.vip,ben.vipBit.toMillis()].join('/');
+  const b = el('button','dg an',fiyat+' TL puan harca');
+  pencere(ad+' · 30 gün',bakiye,el('p','',bilgi),el('p','s','Bitiş · '+new Date(plan.bit).toLocaleDateString('tr-TR')+' · Kalan bakiye '+plan.kalan+' TL puan'),ht).prepend(b);
+  b.onclick = async () => {
+    if (vipIslem || b.disabled) return;
+    b.disabled = vipIslem = true;
+    ht.textContent = 'Üyeliğin doğrulanıyor…';
+    try {
+      const ref = F.doc(db,'kullanici',uid);
+      const bit = await F.runTransaction(db,async tr=>{
+        const doc = await tr.get(ref), k = doc.data();
+        if (au.currentUser?.uid!==uid || !k || [k.tl,k.vip,k.vipBit.toMillis()].join('/')!==before)
+          throw {tr:'Hesap bilgileri değişti. Bakiyeni kontrol edip paketi tekrar aç.'};
+        const next = teklif(k,v,Date.now());
+        if (next.eski!==plan.eski) throw {tr:'Üyelik durumun değişti. Paketi tekrar aç.'};
+        tr.update(ref,{vip:v,vipBit:F.Timestamp.fromMillis(next.bit),tl:next.kalan});
+        return next.bit;
+      });
+      if (b.isConnected && pen.open) pen.close();
+      mes(ad+' aktif. Bitiş · '+new Date(bit).toLocaleDateString('tr-TR'));
+    } catch(e) {
+      const m = e.tr || 'İşlem doğrulanamadı. Tekrar denemeden önce bakiyeni kontrol et.';
+      if (ht.isConnected && pen.open) ht.textContent=m; else mes(m);
+    } finally {vipIslem=false;}
+  };
+}
 for (const b of document.querySelectorAll('[data-al]')) b.onclick = () => vipPen(b.dataset.al);
 // KryzeVIP olanların adı bir kez yazılır ve kalır
 let EF = null; const efsCiz = () => { if (!EF) return; $('#efs').hidden = !EF.length; $('#ef').replaceChildren(...EF.map(q => { const s = el('span', '', q.ad); if (yonetici) { s.title = 'Listeden sil'; s.onclick = () => confirm(q.ad + ' listeden silinsin mi?') && F.deleteDoc(F.doc(db, 'efsane', q.id)); } return s; })); };
