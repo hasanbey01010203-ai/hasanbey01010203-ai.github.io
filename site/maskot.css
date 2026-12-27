@@ -1,0 +1,103 @@
+/* Portreler sabittir. Dört sütunlu tek görsel, her sayfada önbellekten okunur. */
+.ms-resim {
+  display:block; aspect-ratio:1; width:100%;
+  background:url("/site/img/yedili.webp") no-repeat;
+  background-size:400% 200%;
+  background-position:var(--ms-x,0%) var(--ms-y,0%);
+  clip-path:inset(1.4% 1.4% 2.2%);
+}
+.ms-resim:is([data-pic="1"],[data-pic="5"]){--ms-x:33.333333%}
+.ms-resim:is([data-pic="2"],[data-pic="6"]){--ms-x:66.666667%}
+.ms-resim:is([data-pic="3"],[data-pic="7"]){--ms-x:100%}
+.ms-resim:is([data-pic="4"],[data-pic="5"],[data-pic="6"],[data-pic="7"]){--ms-y:100%}
+#maskot-ac, #maskot-geri, #maskotlar button {
+  cursor:pointer; border:0; padding:0; color:inherit; background:transparent;
+}
+#maskot-ac{
+  position:relative; width:55px; flex:none; margin-right:-7px; border-radius:50%;
+  background:radial-gradient(circle at 50% 60%,#dbbb614f 0%,#dbbb6117 48%,transparent 50%);
+}
+#maskot-ac .ms-resim{clip-path:ellipse(51% 52% at 50% 46%)}
+#maskot-ac::after{
+  content:""; width:14px; height:14px; position:absolute; right:-1px; bottom:1px;
+  border-radius:50%; border:2px solid var(--z);
+  background:var(--v) url("data:image/svg+xml,%3Csvg viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%230c2427' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E") center/10px no-repeat;
+}
+#maskot-ac:hover{background-color:var(--c)}
+#maskot-geri{font-weight:600; color:var(--v); min-height:44px}
+footer:has(#maskot-geri:not([hidden])){flex-wrap:wrap; gap:4px 16px; align-items:center}
+#maskotlar{width:min(490px,calc(100vw - 24px)); padding:clamp(15px,4vw,24px); box-shadow:0 14px 70px #0006}
+.ms-ust,.ms-alt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#maskotlar h2{margin:0; font-size:clamp(22px,5vw,27px)}
+#maskotlar svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#ms-aciklama{color:var(--s);font-size:14px}
+#maskotlar #ms-kapat{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--c)}
+#ms-liste{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1.6vw,11px);margin-block:18px}
+#ms-liste button{
+  border-radius:14px;display:flex;flex-direction:column;align-items:center;
+  gap:5px;background:linear-gradient(155deg,#29474a,var(--z));border:1px solid #fff1;
+  padding:9px 1px; font-size:clamp(11px,2.6vw,14px);font-weight:600;line-height:1.2;
+}
+#ms-liste span:last-child{margin:auto 0;max-width:94%;text-wrap:balance}
+#ms-liste small{display:block;color:var(--s);font-weight:500}
+#ms-liste .ms-resim{width:94%}
+#maskotlar button[aria-pressed="true"]{
+  border-color:var(--v); color:var(--v);
+  background:linear-gradient(130deg,#66502866,#162b26);
+  box-shadow:inset 0 0 0 1px var(--v);
+}
+#maskotlar button:hover{color:var(--v);border-color:var(--v)}
+.ms-alt{padding-top:15px;border-top:1px solid var(--c);font-size:14px;font-weight:600}
+#maskotlar #ms-oto{display:flex;gap:7px;align-items:center;border:1px solid var(--c);border-radius:22px;padding:8px 14px;min-height:44px}
+#maskotlar #ms-oto[aria-pressed="true"]{border-color:var(--v)}
+#maskotlar #ms-gizle{min-height:44px;padding-inline:10px}
+/* Sadece KRYZE yazısının yanındaki özgün yıldız girişte bir kez parlar. */
+@media(prefers-reduced-motion:no-preference){
+  .ust .logo{position:relative}
+  #maskot-ac:not([hidden]) + .logo::after{
+    content:"";pointer-events:none;position:absolute;top:-5px;right:-11px;width:12px;height:12px;
+    background:#ffec9d;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);
+    opacity:0;animation:kryze-parilti 1.6s .24s ease-out 1;
+  }
+  @keyframes kryze-parilti{
+    0%{opacity:0;transform:scale(.2) rotate(0)}
+    34%{opacity:1;transform:scale(1.2) rotate(48deg)}
+    100%{opacity:0;transform:scale(.35) rotate(110deg)}
+  }
+}
+.ust .logo,.ust nav{flex-shrink:0}
+.ust #pu{max-width:135px;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:761px) and (max-width:1120px){
+  .ust{gap:8px;padding-inline:16px}
+  .ust nav a{padding-inline:8px;font-size:14px}
+  .ust .logo{font-size:21px;margin-right:7px}
+  .ust #giris{padding-inline:13px;max-width:125px}
+  .ust #pu{max-width:84px;font-size:14px}
+  #maskot-ac{width:48px;margin-right:0}
+}
+@media (min-width:761px) and (max-width:865px){
+  .ust{gap:6px;padding-inline:9px}
+  .ust .logo{font-size:18px}
+  .ust nav{gap:0}
+  .ust nav a{padding-inline:6px}
+  #maskot-ac{width:44px}
+}
+@media(max-width:760px){
+  .ust{gap:8px}
+  #maskot-ac{width:46px;margin-right:-1px}
+  #maskot-ac::after{bottom:0;width:12px;height:12px}
+  .ust #pu{max-width:24vw;font-size:14px;flex-shrink:0}
+  .ust #giris{max-width:31vw}
+}
+@media(max-width:420px){
+  .ust{gap:6px;padding-inline:12px}
+  .ust .logo{font-size:20px}
+  .ust #giris{font-size:14px;padding-inline:12px}
+  .ust #pu{max-width:25vw;padding-inline:1px}
+}
+@media(max-width:360px){
+  .ust .logo{font-size:17px}
+  .ust #giris{padding-inline:9px}
+  #ms-liste{grid-template-columns:repeat(3,1fr)}
+  #maskotlar #ms-oto{padding-inline:10px;font-size:13px}
+}

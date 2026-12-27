@@ -14,9 +14,13 @@
 (function () { var B = { vip: 'vip', kf: 'vip', magaza: 'magaza', istekler: 'istekler', yorumlar: 'yorumlar', yonetim: 'yonetim' }, K = document.documentElement, i = 1; function sec() { K.dataset.s = B[location.hash.slice(1)] || (!location.hash && /[?&]abyssal=/.test(location.search) ? 'magaza' : 'oyunlar'); if (!i) scrollTo(0, 0); i = 0; dispatchEvent(new Event('bolum')); } sec(); addEventListener('hashchange', sec); })();
 </script>
 <link rel="stylesheet" href="/site/stil.css">
+<link rel="stylesheet" href="/site/maskot.css?v=1">
+<script src="/site/maskot.js?v=1" defer></script>
 </head>
 <body>
-<header class="ust"><a class="logo" href="#oyunlar">KRYZE</a><nav aria-label="Bölümler"><a href="#oyunlar" data-b="oyunlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 4.9 6l-.4 2.2a2.5 2.5 0 0 1-4.3 1.2L15.5 15h-7l-1.7 2.4a2.5 2.5 0 0 1-4.3-1.2L2.1 14A5 5 0 0 1 7 8zM7.5 10.3v3M6 11.8h3M16.5 11.8h.01"/></svg><span>Oyunlar</span></a><a href="#vip" data-b="vip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M4 15 3 7l5 3.5L12 5l4 5.5L21 7l-1 8z"/></svg><span>VIP</span></a><a href="#magaza" data-b="magaza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg><span>Mağaza</span></a><a href="#istekler" data-b="istekler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3zM9.5 19.5h5"/></svg><span>İstekler</span></a><a href="#yorumlar" data-b="yorumlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-4.5 3.5V16H4z"/></svg><span>Yorumlar</span></a><a href="#yonetim" data-b="yonetim" id="yt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Yönetim</span></a></nav><a id="pu" href="#magaza" hidden></a><button id="giris" class="dg">Giriş yap</button></header>
+<header class="ust">
+<button id="maskot-ac" hidden aria-label="Maskot seç" aria-haspopup="dialog" aria-controls="maskotlar"><span class="ms-resim" aria-hidden="true"></span></button>
+<a class="logo" href="#oyunlar">KRYZE</a><nav aria-label="Bölümler"><a href="#oyunlar" data-b="oyunlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 4.9 6l-.4 2.2a2.5 2.5 0 0 1-4.3 1.2L15.5 15h-7l-1.7 2.4a2.5 2.5 0 0 1-4.3-1.2L2.1 14A5 5 0 0 1 7 8zM7.5 10.3v3M6 11.8h3M16.5 11.8h.01"/></svg><span>Oyunlar</span></a><a href="#vip" data-b="vip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M4 15 3 7l5 3.5L12 5l4 5.5L21 7l-1 8z"/></svg><span>VIP</span></a><a href="#magaza" data-b="magaza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg><span>Mağaza</span></a><a href="#istekler" data-b="istekler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3zM9.5 19.5h5"/></svg><span>İstekler</span></a><a href="#yorumlar" data-b="yorumlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-4.5 3.5V16H4z"/></svg><span>Yorumlar</span></a><a href="#yonetim" data-b="yonetim" id="yt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Yönetim</span></a></nav><a id="pu" href="#magaza" hidden></a><button id="giris" class="dg">Giriş yap</button></header>
 <main>
 <p id="duy" role="status" hidden></p>
 <div data-s="oyunlar"><section id="bas"></section>
@@ -31,9 +35,21 @@
 <div data-s="yorumlar"><section id="yorumlar" class="iki"><div><h1>Yorumlar</h1><p class="ac">Oyunlarda ne eksik, ne eklensin, ne bozuk? Yaz, gönder; herkes hemen görür. Yapılanların yanına işaret koyuyoruz.</p><form id="yf"><textarea maxlength="400" rows="4" aria-label="Yorumun"></textarea><div><span class="s" id="yh"></span><button class="dg an">Gönder</button></div></form></div><div><div class="sek" id="ys" role="tablist"></div><ul id="yo"></ul></div></section></div>
 <div data-s="yonetim"><section id="yonetim" hidden></section><p class="ac yk">Bu bölüm yalnız site yöneticisine açık. Yöneticiysen giriş yap, birkaç saniye içinde açılır.</p></div>
 </main>
-<footer><span>© 2026 Kryze</span><span>Yapan: Hasan Çiçek</span></footer>
+<footer><span>© 2026 Kryze</span><button id="maskot-geri" hidden aria-controls="maskotlar" aria-haspopup="dialog">Maskot seç</button><span>Yapan: Hasan Çiçek</span></footer>
+<dialog id="maskotlar" aria-labelledby="ms-baslik" aria-describedby="ms-aciklama">
+  <div class="ms-ust">
+    <h2 id="ms-baslik">Maskotunu seç</h2>
+    <button id="ms-kapat" aria-label="Kapat" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19L19 5"/></svg></button>
+  </div>
+  <p id="ms-aciklama">Birini seçersen her bölümde o görünür.</p>
+  <div id="ms-liste" role="group" aria-label="Karakterler"></div>
+  <div class="ms-alt">
+    <button id="ms-oto" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3c6 0 6 10 12 10h3m-4-4 4 4-4 4M3 17h3c2 0 3-1 4-2m4-6c1-1 2-2 4-2h3m-4-4 4 4-4 4"/></svg>Bölüme göre değişsin</button>
+    <button id="ms-gizle">Gizle</button>
+  </div>
+</dialog>
 <dialog id="pen"></dialog>
 <div id="mes" role="status"></div>
-<script src="/cihaz.js" data-site></script><script src="/ayar.js"></script><script type="module" src="/site/site.js"></script>
+<script src="/cihaz.js" data-site></script><script src="/ayar.js?v=1fd3dc0"></script><script type="module" src="/site/site.js"></script>
 </body>
 </html>
