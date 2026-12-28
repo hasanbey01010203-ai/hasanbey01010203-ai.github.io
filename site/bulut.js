@@ -1,8 +1,8 @@
 // Tek hesap: oyun kayıtları hesapla birlikte gezer. Ana sayfa oyuna girerken indirir, oyun oynanırken arada yükler.
 import * as F from './fb.js';
 await import('/ayar.js'); const K = window.KRYZE, ls = localStorage;
-const AN = { abyssal: /^abyssal-v1$/, 'blood-mirror': /^bloodmirror1$/, honey: /^honey-legends-save$/, ucak: /^yanik-lastik-v1$/, hirt: /^hirt-(?!ayar)/, satranc: /^cicek-satranc-1$/, moto: /^cicek-moto-1$/ };
-export const OYUN = { abyssal: 'abyssal', 'blood-mirror': 'blood-mirror', 'honey-legends-simulator': 'honey', 'ucak-atolyesi': 'ucak', 'hirt-simulator': 'hirt', 'hasan-cicek-satranc': 'satranc', 'cicek-moto': 'moto' };
+const AN = { magnet: {test:k=>k==='magnet-v1:'+(ls.getItem('kryze-uid')||'guest')}, abyssal: /^abyssal-v1$/, 'blood-mirror': /^bloodmirror1$/, honey: /^honey-legends-save$/, ucak: /^yanik-lastik-v1$/, hirt: /^hirt-(?!ayar)/, satranc: /^cicek-satranc-1$/, moto: /^cicek-moto-1$/ };
+export const OYUN = { magnet: 'magnet', abyssal: 'abyssal', 'blood-mirror': 'blood-mirror', 'honey-legends-simulator': 'honey', 'ucak-atolyesi': 'ucak', 'hirt-simulator': 'hirt', 'hasan-cicek-satranc': 'satranc', 'cicek-moto': 'moto' };
 let hz; const hazir = () => (hz ||= (async () => {
   if (!K.firebase) return null; const app = F.getApps()[0] || F.initializeApp(K.firebase), au = F.getAuth(app), db = F.getFirestore(app);
   if (/^(localhost|127\.)/.test(location.hostname) && !window.KRYZE_FB && new URLSearchParams(location.search).has('deneme')) { F.connectAuthEmulator(au, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8088); }

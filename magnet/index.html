@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover" />
+    <link rel="icon" href="/site/img/magnet.webp" />
+    <title>Magnet Madness · Kryze</title>
+    <script src="/cihaz.js?v=mag1"></script>
+    <script src="/online.js"></script>
+    <link rel="stylesheet" href="./game.css" />
+  </head>
+  <body>
+    <canvas id="world"></canvas>
+    <div id="hud">
+      <header>
+        <section><b class="coin"></b><strong id="cash">0</strong><i></i><strong id="gems">0</strong></section>
+        <section id="pack">
+          <div id="bar"></div>
+          <span id="load"></span>
+        </section>
+      </header>
+      <div id="place"></div>
+      <div id="task"></div>
+      <aside></aside>
+      <div id="notice" role="status"></div>
+      <div id="stick"><b></b></div>
+      <div id="actions"></div>
+    </div>
+    <dialog id="panel">
+      <div id="top">
+        <h2></h2>
+        <button id="close">×</button>
+      </div>
+      <main></main>
+    </dialog>
+    <script type="module">
+      if (window.KRYZE_C)
+        import('./game.js').catch((e) => {
+          console.error(e);
+          document.querySelector('#notice').textContent = 'WebGL 2 • ' + e.message;
+        });
+    </script>
+  </body>
+</html>

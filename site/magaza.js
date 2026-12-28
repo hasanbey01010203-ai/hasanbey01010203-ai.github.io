@@ -20,6 +20,10 @@ const KOVAN = 150; // honey: progress.js hatch() ile aynı depo sınırı
 export const adetli = (u, n) => (u.cok ? Math.max(1, Math.min(u.cok, Math.floor(+n) || 1)) : 1), fiyat = (u, n) => (n > 1 ? u.fiyat?.(n) ?? u.tl * n : u.tl);
 const KGIY = ['ust_deri_mont_deri_kryze', 'goz_gozluk2_metal_kryze', 'boyun_zincir_metal_kryze'], arabaAl = id => k => { (k.arb ||= []).push({ id, mod: id === 'kserce' ? { motor: 2, neon: '#36f2ff', jant: 'c', egzoz: 2, spoiler: 1 } : { motor: 1, neon: '#a04bff', jant: 'c', egzoz: 2, cam: 1 }, kir: 0, yakit: 1, hasar: 0, yeni: 1 }); };
 export const MAGAZA = {
+  magnet: { ad: 'altın', anahtar: () => 'magnet-v1:'+(ls.getItem('kryze-uid')||'guest'), gecer: k => k.version === 1,
+    oran(k) { return { n: 12 * 4 ** Math.min(19, Math.max(0, Math.floor(say(k.open)))), neden: 'Açtığın en ileri bölgeye göre altın. Oyun kaydı bu tarayıcıda saklanır.' }; },
+    ver(k, n) { k.coins = Math.min(1e100, say(k.coins) + n); }
+  },
   abyssal,
   honey: {
     ad: 'bal', anahtar: () => 'honey-legends-save', gecer: k => Array.isArray(k.bees),
@@ -68,20 +72,20 @@ export const MAGAZA = {
 export const durum = o => { const M = MAGAZA[o]; if (!M) return null; const k = oku(M.anahtar()); if (!k || typeof k !== 'object' || !M.gecer(k)) return { M, k: null }; return { M, k, oran: M.oran?.(k), liste: M.liste?.(k) || [] }; };
 /** Satın alma: önce hesaptaki puan düşer (sunucu eksiye izin vermez), sonra kayda eklenir. */
 export async function al(istek) {
-  if (istek.canli && istek.oyun === 'abyssal') {
+  if (istek.canli && ['abyssal','magnet'].includes(istek.oyun)) {
     const buy = () => canliAl(istek);
-    return navigator.locks ? navigator.locks.request('kryze-abyssal-satis', buy) : buy();
+    return navigator.locks ? navigator.locks.request('kryze-'+istek.oyun+'-satis', buy) : buy();
   }
   if (istek.canli) return canliAl(istek);
-  if (istek.oyun === 'abyssal' && navigator.locks) {
-    return navigator.locks.request('kryze-abyssal-satis', () => satinAl(istek));
+  if (['abyssal','magnet'].includes(istek.oyun) && navigator.locks) {
+    return navigator.locks.request('kryze-'+istek.oyun+'-satis', () => satinAl(istek));
   }
   return satinAl(istek);
 }
 async function satinAl({ F, db, uid, oyun, tl, urun, adet }) {
   const B = await import('./bulut.js'); const c = await B.indir(oyun); if (c) throw { tr: 'Hesabındaki kayıt ile bu cihazdaki farklı. Önce oyuna bir kez gir, hangisiyle devam edeceğini seç.' };
   const d = durum(oyun); if (!d?.k) throw { tr: 'Önce oyuna bir kez gir.' }; const u = urun && d.liste.find(q => q.id === urun); if (urun && (!u || u.yok)) throw { tr: 'Bunu artık alamazsın.' }; const kac = u ? adetli(u, adet) : 1; if (u) tl = fiyat(u, kac); if (!Number.isInteger(tl) || tl < 1) throw { tr: 'Tam sayı yaz.' };
-  if (oyun === 'abyssal') {
+  if (oyun === 'abyssal' || oyun === 'magnet') {
     // Depolama engelliyse veya doluysa puan düşmeden dur.
     const probe = 'kryze-satis-kontrol:' + oyun;
     try { ls.setItem(probe, JSON.stringify(d.k) + ' '.repeat(256)); ls.removeItem(probe); }
@@ -89,7 +93,7 @@ async function satinAl({ F, db, uid, oyun, tl, urun, adet }) {
   }
   await ode(F, db, uid, tl);
   // Sunucunun yanıtını beklerken başka sekmede kaydedilen ilerlemeyi koru.
-  if (oyun === 'abyssal') { const son = oku(d.M.anahtar()); if (son && d.M.gecer(son)) d.k = son; }
+  if (oyun === 'abyssal' || oyun === 'magnet') { const son = oku(d.M.anahtar()); if (son && d.M.gecer(son)) d.k = son; }
   let n = 0; if (u) u.al(d.k, kac); else { n = d.oran.n * tl; d.M.ver(d.k, n); }
   try { ls.setItem(d.M.anahtar(), JSON.stringify(d.k)); } catch (e) { console.warn(e); throw { tr: 'Tarayıcı kaydetmeye izin vermedi. Yönetime yaz, puanın geri verilsin.' }; }
   await B.yukle(oyun).catch(e => console.warn('kayıt sonra yüklenecek', e)); return u ? (kac > 1 ? `${kac} × ${u.ad}` : u.ad) : `${yaz(n)} ${d.M.ad}`;
@@ -99,13 +103,14 @@ async function ode(F, db, uid, tl) { const r = F.doc(db, 'kullanici', uid); awai
 export const canliDurum = (oyun, k) => { const M = MAGAZA[oyun]; return { M, k, oran: M.oran?.(k), liste: M.liste?.(k) || [] }; };
 async function canliAl({ F, db, uid, oyun, tl, urun, adet, canli }) {
   const M = MAGAZA[oyun], bul = () => M.liste?.(canli.kayit()).find(q => q.id === urun), u = urun && bul(); if (urun && (!u || u.yok)) throw { tr: u?.yokAd ? 'Kovan deposunda yer kalmadı.' : 'Bu zaten sende.' }; const kac = u ? adetli(u, adet) : 1; if (u) tl = fiyat(u, kac); if (!Number.isInteger(tl) || tl < 1) throw { tr: 'Tam sayı yaz.' };
-  if (oyun === 'abyssal') {
-    const live = canli.kayit(), meta = oku('kryze-ks:abyssal');
+  if (oyun === 'abyssal' || oyun === 'magnet') {
+    const live = canli.kayit(), meta = oku('kryze-ks:'+oyun);
     if (!uid || (meta?.u && meta.u !== uid) || (ls.getItem('kryze-uid') && ls.getItem('kryze-uid') !== uid))
       throw { tr: 'Hesap değişti. Oyunu ana sayfadan tekrar aç.' };
+    if (oyun === 'magnet') canli.once?.();
     if (!M.gecer(live) || ls.getItem(M.anahtar()) !== JSON.stringify(live))
       throw { tr: 'Oyun kaydı değişti. Oyunu yeniden aç. Puan harcanmadı.' };
-    const probe = 'kryze-satis-kontrol:abyssal';
+    const probe = 'kryze-satis-kontrol:'+oyun;
     try { ls.setItem(probe, JSON.stringify(live) + ' '.repeat(256)); ls.removeItem(probe); }
     catch { throw { tr: 'Cihazda kayıt alanı yok. Puan harcanmadı.' }; }
   }
