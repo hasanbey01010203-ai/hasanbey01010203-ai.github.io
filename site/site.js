@@ -11,32 +11,62 @@ const mes = t => {
 
 let F, db, au, ben = null, yonetici = false, sec = '', kapat = [];
 // ---------- oyunlar
-// İlk kare sabit kalır. Yalnızca seçilen kart oynatılır.
 const HR=matchMedia('(prefers-reduced-motion:reduce)');
-let playing;
-function stop(){
-  if(!playing)return;
-  playing.pause();playing.removeAttribute('src');playing.load();playing.remove();playing=null;document.dispatchEvent(new Event('kryze-preview'));
+const cardToggle=el('button','klip-dugme');
+$('#oyun-bas').after(cardToggle);
+let cardsPaused=HR.matches;
+const onScreen=new Set();
+function updateCard(v){
+  if(cardsPaused||document.hidden||document.querySelector('dialog[open]')||!onScreen.has(v)){
+    v.pause();
+    return;
+  }
+  if(!v.hasAttribute('src'))v.src=v.dataset.clip;
+  v.play().catch(e=>{
+    if(e.name==='NotAllowedError'&&onScreen.has(v)&&!cardsPaused){
+      cardsPaused=true;
+      syncCards();
+    }
+  });
 }
-function preview(link,frame,o){
-  const play=()=>{
-    if(HR.matches||navigator.connection?.saveData||document.hidden)return;
-    stop();
-    const v=playing=el('video');document.dispatchEvent(new Event('kryze-preview'));
-    v.muted=v.loop=v.playsInline=true;
-    v.setAttribute('aria-hidden','true');
-    v.src='/site/film/'+o.img+'.mp4';v.hidden=true;
-    v.onplaying=()=>v.hidden=false;
-    frame.append(v);
-    v.play().catch(()=>{if(playing===v)stop()});
+function syncCards(){
+  cardToggle.textContent=cardsPaused?'▶ Kesitleri oynat':'Ⅱ Kesitleri duraklat';
+  onScreen.forEach(updateCard);
+}
+cardToggle.onclick=()=>{cardsPaused=!cardsPaused;syncCards()};
+document.addEventListener('visibilitychange',syncCards);
+new MutationObserver(syncCards).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+const cardObserver=new IntersectionObserver(entries=>{
+  for(const {target:v,isIntersecting} of entries){
+    if(!v.isConnected)continue;
+    if(isIntersecting)onScreen.add(v);else onScreen.delete(v);
+    updateCard(v);
+  }
+});
+function clearCards(){
+  cardObserver.disconnect();
+  onScreen.clear();
+  for(const v of document.querySelectorAll('#liste video')){
+    v.pause();v.removeAttribute('src');v.load();
+  }
+}
+function preview(frame,o){
+  const v=el('video');
+  v.muted=v.defaultMuted=v.loop=v.playsInline=true;
+  v.setAttribute('aria-hidden','true');
+  v.dataset.clip='/site/kesit/'+o.img+'.mp4';
+  v.poster='/site/img/'+o.img+'.webp';
+  v.preload='none';
+  v.onerror=()=>{
+    if(!v.isConnected||v.src.endsWith('/site/film/'+o.img+'.mp4'))return;
+    v.dataset.clip='/site/film/'+o.img+'.mp4';
+    v.removeAttribute('src');
+    updateCard(v);
   };
-  let timer;
-  link.onpointerenter=e=>{if(e.pointerType==='mouse')timer=setTimeout(play,350)};
-  link.onfocus=()=>{if(link.matches(':focus-visible'))play()};
-  link.onblur=link.onpointerleave=()=>{clearTimeout(timer);if(frame.contains(playing))stop()};
+  frame.append(v);
+  cardObserver.observe(v);
 }
-document.addEventListener('visibilitychange',stop);
-addEventListener('hashchange',stop);
+syncCards();
 const cik=o=>o.cikis||o.tarih,OY=[...K.oyunlar].sort((a,b)=>cik(b).localeCompare(cik(a)));
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
 const who=()=>window.KryzeSave.uid(),book=()=>read('kryze-kitap:'+who(),{}),favorites=()=>{
@@ -95,6 +125,7 @@ function controls(o){
  tools.append(star,details);return tools;
 }
 function list(){
+ clearCards();
  const history=book(),f=favorites(),mode=order.value,term=clean(find.value.trim());
  const selected=term||filter.value||mode;
  const games=OY.filter(o=>visible(o)&&(mode!=='discuss'||trends.has(o.id))&&(!filter.value||filter.value===category(o))&&clean([o.ad,o.tur,o.yapimci,o.yazi].join(' ')).includes(term)&&(mode!=='fav'||f.has(o.id))&&(!['recent','popular'].includes(mode)||history[o.id]));
@@ -106,7 +137,7 @@ function list(){
    const card=el('article','oy'),a=bag(o),frame=el('span','r');
    const n=games.length,u=[0,9,6,3][n%4];
    if(n===1)card.classList.add('b1');else if(n===2||(n===5&&i<2))card.classList.add('b2');else if(i<u)card.classList.add('b3');
-   frame.append(cover(o));preview(a,frame,o);
+   preview(frame,o);
    a.append(frame,el('h3','',o.ad),el('span','s',o.tur),el('span','ye',mode==='discuss'?rank(o)+' yorum':mode==='popular'?rank(o)+' açılış':mode==='recent'?new Date(rank(o)).toLocaleDateString('tr-TR'):o.yeni));
    if(!o.yeni.startsWith('Yapımcı'))a.append(el('span','oy-yazar','Yapımcı · '+o.yapimci));
    card.append(a,controls(o));return card;
@@ -132,14 +163,13 @@ function reel(box,games){
    captions.append(m);return m;
  });
  link.append(captions,frame);box.append(link,bar);
- let queue=[],current,video,tools,timer,seen=false,ready=false,held=false;
+ let queue=[],current,video,tools,timer,seen=false,held=false;
  let paused=HR.matches||navigator.connection?.saveData||read('kryze-kesit-dur',false);
- const allowed=()=>seen&&!paused&&!document.hidden&&!document.querySelector('dialog[open]')&&!playing;
+ const allowed=()=>seen&&!paused&&!document.hidden&&!document.querySelector('dialog[open]');
  function sync(){
    clearTimeout(timer);
    icon(toggle,paused?'Kesitleri oynat':'Kesitleri duraklat',paused?'M6 3v18l15-9z':'M5 4h5v16H5zM14 4h5v16h-5z');
    if(!allowed()){video?.pause();return}
-   if(!ready){timer=setTimeout(()=>{ready=true;sync()},2400);return}
    if(!video){
      const v=video=el('video');
      v.muted=v.playsInline=true;v.setAttribute('aria-hidden','true');
@@ -183,17 +213,17 @@ function reel(box,games){
    show(current?queue.pop():games[0]);
  }
  toggle.onclick=()=>{
-   paused=!paused;ready=true;
+   paused=!paused;
    try{localStorage.setItem('kryze-kesit-dur',JSON.stringify(paused))}catch{}
    sync();
  };
- next.onclick=()=>{ready=true;advance()};
+ next.onclick=()=>{advance()};
  const hold=()=>{held=true;sync()},free=()=>{held=false;sync()};
  const observer=new IntersectionObserver(([entry])=>{seen=entry.isIntersecting;sync()});
  observer.observe(frame);
  const dialogs=new MutationObserver(sync);
  dialogs.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
- const events=[[document,'visibilitychange',sync],[box,'pointerdown',hold],[window,'pointerup',free],[window,'pointercancel',free],[box,'focusin',sync],[box,'focusout',sync],[document,'kryze-preview',sync]];
+ const events=[[document,'visibilitychange',sync],[box,'pointerdown',hold],[window,'pointerup',free],[window,'pointercancel',free],[box,'focusin',sync],[box,'focusout',sync]];
  for(const [node,event,fn] of events)node.addEventListener(event,fn);
  disposeReel=()=>{
    observer.disconnect();dialogs.disconnect();
@@ -204,7 +234,7 @@ function reel(box,games){
 }
 function oyCiz(){
  disposeReel();
- stop();
+ clearCards();
  const o=OY.find(visible),box=$('#bas');
  box.replaceChildren();box.hidden=!o;$('#liste-b').hidden=!o;
  $('#duy').textContent=(SA.bakim?'Bakım sürüyor. Oyun girişleri durduruldu. ':'')+SA.duyuru;$('#duy').hidden=!SA.duyuru&&!SA.bakim;
