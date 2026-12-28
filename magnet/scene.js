@@ -71,14 +71,14 @@ export function create(canvas, low) {
     gem: new T.IcosahedronGeometry(0.55, 0),
     cyl: new T.CylinderGeometry(0.5, 0.5, 1, low ? 10 : 16),
     cone: new T.CylinderGeometry(0.03, 0.5, 1, 9),
-    ring: new T.TorusGeometry(0.41, 0.086, 5, 18),
+    ring: new T.TorusGeometry(0.41, 0.086, low ? 4 : 5, low ? 12 : 18),
     arc: new T.TorusGeometry(0.38, 0.12, 10, 24, Math.PI),
     coin: new T.CylinderGeometry(0.5, 0.5, 1, 10),
     wave: new T.RingGeometry(0.491, 0.5, 56),
-    shade: new T.CircleGeometry(0.5, 10),
+    shade: new T.CircleGeometry(0.5, low ? 6 : 10),
   };
   const mat = new T.MeshLambertMaterial(),
-    metal = new T.MeshStandardMaterial({ roughness: 0.24, metalness: 0.35 }),
+    metal = low ? mat : new T.MeshStandardMaterial({ roughness: 0.24, metalness: 0.35 }),
     wave = new T.MeshBasicMaterial({ transparent: true, opacity: 0.7, depthWrite: false, side: T.DoubleSide }),
     shadow = new T.MeshBasicMaterial({ transparent: true, opacity: 0.19, depthWrite: false, color: 0x172337 });
   const obj = new T.Object3D(),
@@ -125,6 +125,13 @@ export function create(canvas, low) {
     shade = (x, z, w) => part('shade', white, x, 0.021, z, w, w * 0.76, 1, -Math.PI / 2);
   function finish() {
     for (const m of Object.values(group)) {
+      if (!m.count) continue;
+      m.instanceMatrix.clearUpdateRanges();
+      m.instanceMatrix.addUpdateRange(0, m.count * 16);
+      if (m.instanceColor) {
+        m.instanceColor.clearUpdateRanges();
+        m.instanceColor.addUpdateRange(0, m.count * 3);
+      }
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
@@ -404,6 +411,14 @@ export function create(canvas, low) {
       y = o.y ?? 0.49 + 0.105 * sin(t * 2 + o.x),
       sc = (1 - fly * 0.86) * (rare ? 1.27 : 1);
     at(x, y, z, t * (fly ? 10 : 1.15) + o.z, sc);
+    if (!fly && !rare && quality < 2 && (x - cameraX) ** 2 + (z - cameraZ) ** 2 > 100) {
+      if (k === 0) part('coin', gold, 0, 0, 0, 0.69, 0.14, 0.69, 1.57);
+      else if (k === 1 || k === 7) part('gem', k === 1 ? '#52e7ff' : ink, 0, 0, 0, 0.81, 0.86, 0.8);
+      if (k === 0 || k === 1 || k === 7) {
+        local = false;
+        return;
+      }
+    }
     let cl = rare ? '#f765ec' : palette[zone % 15];
     if (k === 0) {
       part('coin', gold, 0, 0, 0, 0.69, 0.14, 0.69, 1.57);
@@ -452,6 +467,8 @@ export function create(canvas, low) {
     local = false;
     if (!fly) shade(x, z, 0.73);
   }
+  let cameraX = 0,
+    cameraZ = 0;
   let quality = 0,
     ratio = 1;
   function resize(q) {
@@ -466,6 +483,8 @@ export function create(canvas, low) {
   addEventListener('resize', () => resize(quality));
   function draw(g) {
     const { x, z, y, a, t, walk, yaw, zoom, pitch, state: p, items, peers, particles } = g;
+    cameraX = x;
+    cameraZ = z;
     if (lastQuality !== g.q) {
       resize(g.q);
       lastQuality = g.q;
@@ -503,7 +522,10 @@ export function create(canvas, low) {
         )
           loot(o, t);
       }
-    for (const o of particles) part('gem', o.cl, o.x, o.y, o.z, o.life * 0.28);
+    for (let j = 0; j < Math.min(particles.length, quality < 2 ? 32 : 120); j++) {
+      const o = particles[j];
+      part('gem', o.cl, o.x, o.y, o.z, o.life * 0.28);
+    }
     for (let j = 0; j < 2 + Math.floor(p.m / 20); j++) {
       let size = g.range * 2 * (0.68 + 0.32 * ((t * (0.55 + p.m * 0.006) + j * 0.5) % 1));
       part('wave', j ? '#fffacc' : palette[p.m % 15], x, 0.06, z, size, size, 1, -Math.PI / 2);
@@ -523,6 +545,11 @@ export function create(canvas, low) {
       shade(x0, z0, 1);
     }
     box('#a0bbdb', -7, 2.45 - g.crush * 1.4, -5.61, 3, 0.58, 0.39);
+    for (const b of g.beacons || []) {
+      ring('#00dfff', b.x, 1.7, b.z, 3.8, 3.8, 3.8, 0, Math.atan2(b.x, b.z));
+      part('gem', '#fff990', b.x, 1.65 + 0.28 * sin(t * 3), b.z, 0.82, 1.25, 0.82, 0, t);
+      shade(b.x, b.z, 2.8);
+    }
     if (g.vault) {
       at(-13, 0, 13, t * 0.15);
       box(ink, 0, 1, 0, 2, 2, 2);

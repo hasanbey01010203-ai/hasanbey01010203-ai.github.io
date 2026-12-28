@@ -7,7 +7,7 @@
     <title>Magnet Madness · Kryze</title>
     <script src="/cihaz.js?v=mag1"></script>
     <script src="/online.js"></script>
-    <link rel="stylesheet" href="./game.css" />
+    <link rel="stylesheet" href="./game.css?v=2" />
   </head>
   <body>
     <canvas id="world"></canvas>
@@ -35,7 +35,7 @@
     </dialog>
     <script type="module">
       if (window.KRYZE_C)
-        import('./game.js').catch((e) => {
+        import('./game.js?v=2').catch((e) => {
           console.error(e);
           document.querySelector('#notice').textContent = 'WebGL 2 • ' + e.message;
         });

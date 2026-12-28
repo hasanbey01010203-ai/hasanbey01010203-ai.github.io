@@ -70,6 +70,34 @@ service cloud.firestore {
       }
     }
 
+    // Magnet Madness: only the server clock and legal moves determine the 30s record.
+    match /magnetCup/{uid} {
+      allow get: if giris();
+      allow list: if giris() && request.query.limit <= 20;
+      function owner() {
+        let v=request.resource.data;
+        return giris() && request.auth.uid == uid && !k().get('yasak',false)
+          && v.keys().hasOnly(['name','start','last','points','best','hit'])
+          && v.name == k().ad && v.last == request.time
+          && v.points is int && v.best is int && v.hit is int;
+      }
+      function start(best) {
+        let v=request.resource.data;
+        return v.start == request.time && v.hit == -1 && v.points == 0 && v.best == best;
+      }
+      function hit() {
+        let a=resource.data;
+        let v=request.resource.data;
+        return v.start == a.start && request.time < a.start+duration.value(30,'s')
+          && request.time >= a.last+duration.value(600,'ms')
+          && v.hit == (a.last.toMillis()+a.points*7)%9 && v.points == a.points+1
+          && v.best == (v.points > a.best ? v.points : a.best);
+      }
+      allow create: if owner() && start(0);
+      allow update: if owner() && (hit() || (request.time >= resource.data.start+duration.value(30,'s') && start(resource.data.best)));
+      allow delete: if giris() && request.auth.uid == uid;
+    }
+
     match /kod/{c} {
       allow get: if giris();
       allow list, delete: if yon();

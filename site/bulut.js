@@ -22,6 +22,7 @@ export async function indir(o) {
   return { hesap: al, cihaz: () => ls.setItem('kryze-ks:' + o, JSON.stringify({ u: h.u, n, h: '' })) };
 }
 export async function yukle(o) {
-  const h = await hazir(); if (!h) return false; const s = topla(o), d = durum(o); if (!s || s.length > 880000 || (d.u === h.u && d.h === ozet(s)) || (d.u && d.u !== h.u)) return true;
+  const h = await hazir(); if (!h) return false; const s = topla(o), d = durum(o); if(o==='magnet' && (!s || s.length>880000 || h.u!==ls.getItem('kryze-uid') || (d.u && d.u!==h.u)))return false;
+  if (!s || s.length > 880000 || (d.u === h.u && d.h === ozet(s)) || (d.u && d.u !== h.u)) return true;
   const n = (d.n || 0) + 1; try { await F.setDoc(yer(h, o), { v: s, n, t: F.serverTimestamp() }); yazD(o, h.u, n, s); return true; } catch (e) { if (e.code === 'permission-denied') return false; throw e; }
 }

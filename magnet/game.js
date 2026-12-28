@@ -1,4 +1,4 @@
-import { create, palette } from './scene.js';
+import { create, palette } from './scene.js?v=2';
 import {
   areas,
   families,
@@ -21,7 +21,7 @@ import {
   restore,
   persist,
   key,
-} from './data.js';
+} from './data.js?v=2';
 const $ = (s) => document.querySelector(s),
   cfg = window.KRYZE_C,
   mobile = cfg.cihaz === 'mobil',
@@ -79,6 +79,57 @@ p.relics ??= areas.map(() => 0);
 p.masters ??= areas.map(() => 0);
 p.rooms ??= {};
 p.scrap ??= 0;
+p.charge ??= 0;
+p.beacons ??= 0;
+const required = () =>
+  Math.round(
+    (40 + p.open * 28 + p.open ** 2 * 5) / (1 + Math.min(2, p.rb * 0.12 + p.super * 0.25 + p.prestige * 0.45)),
+  );
+function charge(n) {
+  if (p.zone !== p.open || p.charge >= required()) return;
+  p.charge = min(required(), p.charge + n);
+  if (p.charge === required()) {
+    beep(1210, 0.35);
+    toast(guide());
+  }
+}
+function beacons() {
+  g.beacons = [];
+  if (p.zone !== p.open) return;
+  for (let k = 0; k < 3; k++) {
+    if (p.beacons & (1 << k)) continue;
+    const a = k * 2.094 + p.zone * 1.61,
+      x = 19 * Math.cos(a),
+      z = 19 * Math.sin(a);
+    if (dist(x, z) < 2.1) {
+      p.beacons |= 1 << k;
+      charge(Math.ceil(required() * 0.15));
+      p.gems += 3;
+      burst(x, z, '#57ffff');
+      beep(860, 0.32);
+      toast(tr('Enerji halkası|Power ring') + '  +15%  +3 ◆');
+      save();
+    } else g.beacons.push({ x, z });
+  }
+}
+function guide() {
+  if (p.zone !== p.open) return tr('Harita → |Map → ') + tr(areas[p.open]);
+  const next = p.open + 1;
+  if (p.charge < required())
+    return (
+      tr('Enerji|Energy') +
+      ' ' +
+      p.charge +
+      '/' +
+      required() +
+      ' · ' +
+      (g.beacons?.length ? tr('Mavi halkalar +15%|Blue rings +15%') : tr('Metal topla|Collect metal'))
+    );
+  if (next === 20) return 'Prestige →';
+  if (p.m < 3 * next - 1) return tr('Mağaza → |Shop → ') + mag(p.m + 1) + ' · ' + fmt(cost(p.m)) + ' ●';
+  return tr('Harita → |Map → ') + tr(areas[next]) + ' · ' + fmt(unlock(next)) + ' ●';
+}
+
 p.hotel ??= 0;
 const season = Math.floor(dayNumber() / 28);
 function dayNumber() {
@@ -108,6 +159,10 @@ const g = {
   crush: 0,
 };
 const game = create(canvas, mobile || !cfg.guc);
+const live = document.createElement('button');
+live.id = 'live';
+live.onclick = () => show('event');
+$('#hud').append(live);
 function toast(s, d = 2350) {
   (dlg.open ? dlg : $('#hud')).append(notice);
   notice.textContent = s;
@@ -239,6 +294,7 @@ function vault() {
         puzzle.push(i);
         if (puzzle.length === 4) {
           p.rooms[z] = 1;
+          charge(Math.ceil(required() * 0.25));
           puzzle = [];
           close();
           burst(g.x, g.z);
@@ -313,7 +369,7 @@ function spawn(o, j = -1) {
     k,
     rare: rand() < 0.03 + 0.001 * p.m + 0.009 * p.skills[2] + p.team.filter((i) => i % 9 === 4).length * 0.03,
   });
-  if (j >= 0 && j < 10)
+  if (j >= 0 && j < 10 && !p.sales)
     Object.assign(o, {
       x: Math.sin(j * 2.4) * (1.7 + j * 0.17),
       z: 6 + Math.cos(j * 2.4) * (1.7 + j * 0.17),
@@ -332,12 +388,17 @@ function rebuild() {
   soundtrack();
 }
 function travel(i) {
-  if (i > p.open) return;
+  if (!Number.isInteger(i) || i < 0 || i > p.open) return;
+  if (i === p.zone && g.items.length && page === 'map') {
+    close();
+    return;
+  }
   p.zone = i;
+  g.locked = false;
   g.x = 0;
   g.z = 6;
   g.y = g.yaw = g.a = high = 0;
-  g.zoom = 10;
+  g.zoom = p.zoom || 10;
   g.pitch = 0.42;
   g.boss = null;
   g.particles.length = 0;
@@ -702,19 +763,37 @@ function show(k, retain = false) {
         'gems',
       );
   }
-  if (k === 'map')
+  if (k === 'map') {
+    card(
+      tr('Geçit enerjisi|Portal power') + ' · ' + p.charge + '/' + required(),
+      tr(
+        'En son bölgede metal topla. Mavi halkalardan geç (+%15), kasayı çöz veya sandığı bul (+%25).|Collect metal in the latest area. Walk through blue rings (+15%), crack the vault or find a chest (+25%).',
+      ),
+    );
     areas.forEach((name, i) => {
       let row = card(
         i + 1 + '. ' + tr(name),
-        p.progress[i] + ' / ' + (40 + 18 * i) + ' · ' + (p.treasure[i] ? '✓' : '?'),
+        tr('Metal|Metal') +
+          ' ' +
+          fmt(p.progress[i]) +
+          ' · ' +
+          tr('Kasa|Vault') +
+          ' ' +
+          (p.rooms[i] ? '✓' : '?') +
+          ' · ' +
+          tr('Sandık|Chest') +
+          ' ' +
+          (p.treasure[i] ? '✓' : '?'),
       );
       if (i <= p.open) button(i === p.zone ? '✓' : '→', () => travel(i), row);
       else if (i === p.open + 1) {
         let b = button(
           fmt(unlock(i)) + ' ●',
           () => {
-            if (p.m < 3 * i - 1) return toast(tr('Mıknatıs gerekli|Magnet required') + ' ' + 3 * i);
+            if (p.charge < required()) return toast(guide());
+            if (p.m < 3 * i - 1) return toast(tr('Gerekli|Required') + ' · ' + mag(3 * i - 1));
             if (pay('coins', unlock(i))) {
+              p.charge = p.beacons = 0;
               p.open = i;
               travel(i);
             }
@@ -722,9 +801,14 @@ function show(k, retain = false) {
           row,
           true,
         );
-        el('small', mag(i * 3 - 1), row);
+        el(
+          'small',
+          mag(i * 3 - 1) + (p.m >= 3 * i - 1 ? ' ✓' : '') + ' · ' + Math.floor((100 * p.charge) / required()) + '%',
+          row,
+        );
       }
     });
+  }
   if (k === 'book') {
     card(
       Object.keys(p.seen).length + '/180',
@@ -813,6 +897,7 @@ function show(k, retain = false) {
       else button('+' + reward + ' ◆', () => claim(q), row, true).disabled = val < target;
     }
   if (k === 'rb') {
+    if (p.open === 19 && p.charge < required()) card('Prestige', guide());
     card(
       'Rebirth ' + p.rb + ' · ' + p.tokens + ' ⬡',
       tr(
@@ -829,11 +914,12 @@ function show(k, retain = false) {
           p[field]++;
           p.tokens += bonus;
           p.coins = p.count = p.value = p.m = p.b = p.open = 0;
+          p.charge = p.beacons = 0;
           p.factory.fill(0);
           p.hotel = 0;
           travel(0);
         }
-      }).disabled = p.open < l;
+      }).disabled = p.open < l || (l === 19 && p.charge < required());
     skillNames.forEach((s, i) => buy(tr(s), String(p.skills[i]), p.skills[i] + 1, () => p.skills[i]++, 'tokens'));
   }
   if (k === 'event') {
@@ -881,6 +967,12 @@ function show(k, retain = false) {
     });
   }
   if (k === 'board') {
+    const root = el('div', '');
+    el('b', tr('Dünya kupası · 30 sn|World Cup · 30s'), root);
+    import('./league.js?v=2')
+      .then((m) => m.league(root, tr, beep))
+      .catch(() => el('small', tr('Bağlantı yok|Offline'), root));
+
     card(tr('Metal · Satış · Seri|Metal · Sales · Combo'), p.total + ' · ' + p.sales + ' · ' + p.best);
     card(tr('Oda sıralaması|Room ranking'), tr('Toplanan metal · doğrulanmamış|Metal collected · unverified'));
     let rows = [[cfg.ad || tr('Sen|You'), p.total]];
@@ -888,12 +980,30 @@ function show(k, retain = false) {
     rows.sort((a, b) => b[1] - a[1]).forEach(([n, s], i) => card(i + 1 + '. ' + n, fmt(s)));
   }
   if (k === 'settings') {
+    card('FPS', canvas.dataset.fps || '…');
+    const backup = card(tr('Cihaz kaydı|Device save'), new Date(p.time).toLocaleString());
+    if (localStorage.getItem('kryze-uid')) {
+      const sync = el('button', tr('Buluta kaydet|Cloud save'), backup);
+      sync.onclick = async () => {
+        sync.disabled = true;
+        try {
+          save();
+          const api = await import('/site/bulut.js');
+          if (!(await api.yukle('magnet'))) throw Error();
+          toast(tr('Buluta kaydedildi|Cloud saved'));
+        } catch {
+          toast(tr('Yalnız cihazda kayıtlı. Bulut bağlantısını kontrol et.|Saved locally. Check cloud access.'));
+        } finally {
+          sync.disabled = false;
+        }
+      };
+    } else el('small', tr('Misafir kaydı bu tarayıcıda kalır.|Guest progress stays in this browser.'), backup);
     let zoom = el('input', '', card(tr('Kamera mesafesi|Camera distance')));
     zoom.type = 'range';
     zoom.min = 5;
     zoom.max = 22;
     zoom.value = g.zoom;
-    zoom.oninput = () => (g.zoom = +zoom.value);
+    zoom.oninput = () => (p.zoom = g.zoom = +zoom.value);
 
     button(p.lang ? 'Türkçe' : 'English', () => {
       p.lang = 1 - p.lang;
@@ -936,6 +1046,10 @@ function show(k, retain = false) {
   }
   if (k !== 'menu') button(tr(labels[3]), () => show('menu'));
   main.scrollTop = scroll;
+  if (k === 'map' && !retain && p.open > 2) {
+    const target = main.querySelector('article:has(.gold)') || main.querySelector('article:last-of-type');
+    if (target) main.scrollTop = target.offsetTop - main.offsetTop - 110;
+  }
 }
 
 let joy = [0, 0],
@@ -1006,6 +1120,7 @@ function collect(o) {
   );
   p.count++;
   p.total++;
+  charge(1 + (o.rare ? 4 : 0) + (o.k === typical[p.zone] ? 1 : 0));
   p.score++;
   if (o.k === typical[p.zone]) p.relics[p.zone]++;
   p.progress[p.zone]++;
@@ -1018,7 +1133,10 @@ function collect(o) {
   for (let i of p.team) p.pets[i].xp++;
   if (o.rare || critical) {
     burst(g.x, g.z, o.rare ? '#ff7de4' : '#fedd40');
-    pop('+' + fmt(v));
+    if (!g.lastPop || g.t - g.lastPop > 0.2) {
+      pop('+' + fmt(v));
+      g.lastPop = g.t;
+    }
     if (o.rare) {
       p.gems++;
       p.stars++;
@@ -1059,6 +1177,7 @@ function tick(dt) {
   if (g.y === ground) high = 0;
   if (g.treasure && dist(18.8, 16.4) < 1.75 && g.y > 1.4) {
     p.treasure[p.zone] = 1;
+    charge(Math.ceil(required() * 0.25));
     p.gems += 20;
     p.stars += 12;
     toast('+20 ◆  +12 ★');
@@ -1109,8 +1228,10 @@ function update(dt) {
     if (p.play > 1) toast(tr(events[ev]));
   }
   g.treasure = !p.treasure[p.zone];
-  if (active) tick(dt);
-  else g.walk = 0;
+  if (active) {
+    tick(dt);
+    beacons();
+  } else g.walk = 0;
   g.range = min(
     27,
     3.8 +
@@ -1131,6 +1252,7 @@ function update(dt) {
     if (dist(b.x, b.z) < g.range) b.hp -= dt * (boost ? 8 : 2);
     if (b.hp <= 0) {
       p.stars += 8;
+      charge(Math.ceil(required() * 0.1));
       add(65 * scale(p.zone));
       burst(b.x, b.z);
       g.boss = null;
@@ -1138,6 +1260,7 @@ function update(dt) {
     }
   }
   const limit = cap();
+  const helper = p.team.some((i) => i % 9 === 5);
   for (const o of g.items) {
     if (!o.active) {
       if (g.t >= o.next) {
@@ -1157,8 +1280,8 @@ function update(dt) {
     }
     if (!o.fly) {
       if (p.count + flying >= limit) continue;
-      let near = dist(o.x, o.z) < g.range;
-      if (!near && p.team.some((i) => i % 9 === 5) && g.t > carry) {
+      let near = (g.x - o.x) ** 2 + (g.z - o.z) ** 2 < g.range * g.range;
+      if (!near && helper && g.t > carry) {
         near = true;
         carry = g.t + 1.5;
       }
@@ -1202,13 +1325,16 @@ function update(dt) {
     add(income() * autoTime);
     autoTime = 0;
     if (p.auto[7]) quests().forEach(claim);
-    if (active && p.auto[3] && p.m < 59 && p.coins >= cost(p.m)) {
+    if (active && p.auto[3] && p.m < min(59, 3 * p.open + 2) && p.coins >= cost(p.m)) {
       p.coins -= cost(p.m);
       p.m++;
     }
-    if (active && p.auto[2] && p.coins >= eggCost(p.zone)) hatch(1, true);
+    if (active && p.auto[2] && p.coins >= eggCost(p.zone) + (p.open === 19 ? 0 : unlock(p.open + 1))) hatch(1, true);
   }
-  shown += (p.coins - shown) * min(1, dt * 10);
+  online?.kare(dt);
+  if (g.nextHUD > g.t) return;
+  g.nextHUD = g.t + 0.065;
+  shown += (p.coins - shown) * 0.55;
   if (Math.abs(shown - p.coins) < 1) shown = p.coins;
   $('#cash').textContent = fmt(shown);
   $('#gems').textContent = fmt(p.gems);
@@ -1225,15 +1351,25 @@ function update(dt) {
         : !p.m
           ? tr('Mağaza → Iron I • 28|Shop → Iron I • 28')
           : !p.hatches
-            ? tr('Petler → İlk yumurta • 55|Pets → First egg • 55')
-            : g.boss
-              ? tr(events[ev]) + ' ' + Math.ceil(g.boss.hp)
-              : tr(events[ev]) +
-                ' · ' +
-                Math.ceil(120 - (p.play % 120)) +
-                's  /  ' +
-                (p.open < 19 ? tr(areas[p.open + 1]) + ' ' + fmt(unlock(p.open + 1)) : 'Prestige');
-  online?.kare(dt);
+            ? (p.coins >= eggCost(p.zone)
+                ? tr('Petler → Yumurta|Pets → Egg')
+                : tr('Darbe → Topla → Sat|Pulse → Collect → Sell')) +
+              ' · ' +
+              fmt(eggCost(p.zone))
+            : guide();
+  const task = $('#task');
+  task.onclick = () => {
+    if (g.trial) return show('event');
+    if (p.count === cap()) sell();
+    else if (!p.sales || (!p.hatches && p.m && p.coins < eggCost(p.zone))) {
+      if (p.count) sell();
+      else action('pulse');
+    } else if (!p.hatches && p.m) show('pets');
+    else if (!p.m || (p.charge >= required() && p.m < 3 * (p.open + 1) - 1 && p.open < 19)) show('shop');
+    else show(p.open === 19 && p.charge >= required() ? 'rb' : 'map');
+  };
+  $('#live').textContent =
+    tr(events[ev]) + ' · ' + (g.boss ? Math.ceil(g.boss.hp) + ' HP' : Math.ceil(120 - (p.play % 120)) + 's');
 }
 function connect() {
   online = window.KryzeOnline?.kur({
