@@ -1,4 +1,4 @@
-import * as MG from './magaza.js?v=mag1';
+import * as MG from './magaza.js';
 const K = window.KRYZE, $ = q => document.querySelector(q), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const YEREL = /^(localhost|127\.)/.test(location.hostname) && new URLSearchParams(location.search).has('deneme');
 const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], gun = d => { d = d instanceof Date ? d : new Date(d + 'T12:00'); return `${d.getDate()} ${AY[d.getMonth()]}`; };

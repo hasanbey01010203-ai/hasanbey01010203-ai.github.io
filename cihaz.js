@@ -46,5 +46,5 @@
   if (CAN(location.href) || location.pathname === '/ulke.html') return;
   if (oku('kryze-uid')) { let dur = 0; const gonder = async () => { if (dur) return; try { const b = await import('/site/bulut.js'); if (!await b.yukle(b.OYUN[location.pathname.split('/')[1]])) dur = 1; } catch (e) { console.warn('kayıt yüklenemedi', e); } }; setTimeout(gonder, 20000); setInterval(gonder, 180000); document.addEventListener('visibilitychange', () => { if (document.hidden) gonder(); }); }
   // oyun içi TL puan mağazası
-  if (/^https?:/.test(location.protocol)) addEventListener('load', () => setTimeout(() => import('/site/oyun-magaza.js?v=mag1').catch(e => console.warn('mağaza açılamadı', e)), 1200));
+  if (/^https?:/.test(location.protocol)) addEventListener('load', () => setTimeout(() => import('/site/oyun-magaza.js').catch(e => console.warn('mağaza açılamadı', e)), 1200));
 })();

@@ -1,7 +1,7 @@
 // Oyun içi TL puan mağazası. Oyun hazır olunca window.KRYZE_DUKKAN tanımlar:
 // { kayit(): canlı kayıt, bitti(id): satın alınanı uygula ve kaydet, acik(): düğme görünsün mü, yer: css, once()/sonra(): açılınca/kapanınca, resim(id): resim adresi ya da '' }
 const bekle = () => new Promise(r => { const t = setInterval(() => { if (window.KRYZE_DUKKAN) { clearInterval(t); r(window.KRYZE_DUKKAN); } }, 500); });
-const [D, MG, { OYUN }] = await Promise.all([bekle(), import('./magaza.js?v=mag1'), import('./bulut.js')]), oyun = OYUN[location.pathname.split('/')[1]];
+const [D, MG, { OYUN }] = await Promise.all([bekle(), import('./magaza.js?v=3'), import('./bulut.js')]), oyun = OYUN[location.pathname.split('/')[1]];
 const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const S = { // kart resimleri: tek renk çizimler
   pet: 'M32 20c9 0 15 6 15 14s-6 14-15 14-15-6-15-14 6-14 15-14zM24 14c-3-6-8-7-10-4M40 14c3-6 8-7 10-4M18 30C8 22 4 28 8 34s9 4 10 3M46 30c10-8 14-2 10 4s-9 4-10 3',
