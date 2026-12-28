@@ -59,6 +59,27 @@ body[data-tur]:not(.touch) #bildirim{top:auto;bottom:10%;max-width:47vw;font-siz
 html body #aksesuarlar #turBoya button[data-paint]{color:#f4f7ff!important;background:#101b2b!important;border:1px solid #475c73!important;box-shadow:none!important;text-shadow:none!important}
 html body #aksesuarlar #turBoya button[data-paint][aria-pressed=true]{border-color:var(--paint)!important}
 html body #aksesuarlar #turBoya button small{color:#c6d5e2!important}
+</style><style>html body #gosterge{display:none!important}
+#tft{pointer-events:none;display:none;position:fixed;bottom:calc(var(--a) + 18px);right:calc(var(--s) + 21px);width:clamp(225px,22vw,330px);height:auto;filter:drop-shadow(0 5px 10px #0007)}
+body[data-durum=sur] #tft{display:block}
+#ayarYazi{color:#bbcede;font-size:13px;line-height:1.4;margin:8px 0 5px}
+html body #ayarlar{background:#111b26;color:#fff;border:1px solid #47576b;box-shadow:0 15px 40px #0007}
+html body #ayarlar select{background:#243346;color:white;border:1px solid #445569}
+html body #ayarlar label{border-color:#ffffff1f}
+body.touch #tft{left:50%;right:auto;bottom:calc(var(--a) + 10px);transform:translateX(-50%);width:clamp(150px,25vw,232px)}
+@media(orientation:portrait){body.touch #tft{left:auto;right:calc(var(--s) + 12px);top:calc(var(--u) + 65px);bottom:auto;transform:none;width:min(45vw,210px)}}
+@media(orientation:landscape) and (max-width:830px){body.touch #tft{left:44%;width:24vw}}
+@media(max-width:660px){body.touch #vitesler{right:calc(var(--s) + 14px);bottom:calc(var(--a) + 187px);display:grid;grid-template-columns:repeat(2,1fr)}}
+body.touch #vitesler[hidden]{display:none!important}
+html body[data-visor] #bildirim{bottom:auto;top:calc(var(--u) + 3.8rem);font-size:12px;max-width:42vw}
+@media(orientation:portrait){html body.touch[data-visor] #bildirim{top:calc(var(--u) + 186px);max-width:85vw}}
+#ust #kamBtn[aria-pressed=true]{box-shadow:0 0 0 2px #ff7939 inset}
+html body[data-visor] #tft{display:none!important}
+html body.touch #dokunmatik .tus{box-shadow:inset 0 1px 2px #ffffff40,0 3px 9px #0003!important;background:linear-gradient(155deg,#202935b3,#05080fa6)!important;border:1px solid #f8fcff96!important;color:white!important;letter-spacing:.04em}
+html body.touch #dokunmatik .tus.bas{background:linear-gradient(to top,var(--r) calc(var(--d,1)*100%),#131920b0 0)!important}
+html body.touch #gaz:before,html body.touch #fren:before{content:"";position:absolute;inset:8px 8px auto;height:6px;border-block:1px solid #ffffff49}
+html body.touch #gaz:after,html body.touch #fren:after{content:"";position:absolute;inset:auto 8px 8px;height:6px;border-block:1px solid #ffffff49}
+@media(orientation:portrait){html body.touch #bildirim{top:calc(var(--u) + 188px);bottom:auto}html body.touch[data-visor] #bildirim{top:calc(var(--u) + 172px)}}
 </style></head>
 <body data-durum="yukle">
 <canvas id="sahne" aria-label="Oyun ekranı"></canvas>
@@ -98,7 +119,7 @@ html body #aksesuarlar #turBoya button small{color:#c6d5e2!important}
 
 
 <canvas id="map" width="240" height="240" aria-label="Pist haritası"></canvas>
-<div id="gosterge" aria-hidden="true">
+<canvas id="tft" width="640" height="302" aria-label="Sürüş göstergeleri"></canvas><div id="gosterge" aria-hidden="true">
   <svg viewBox="0 0 200 120"><path d="M20 108 A 82 82 0 0 1 180 108" class="iz"/><path id="ibre" d="M20 108 A 82 82 0 0 1 180 108"/></svg>
   <div class="hizk"><span id="hiz">0</span><small>km/sa</small></div><div id="devir"></div><div id="vites">1</div>
 </div>
@@ -139,6 +160,12 @@ html body #aksesuarlar #turBoya button small{color:#c6d5e2!important}
 </dialog>
 <div id="rotaHud" hidden><div><span id="rotaTitle"></span><b id="rotaCount"></b></div><strong id="rotaGoal"></strong><progress id="rotaBar"></progress><span id="rotaHint"></span></div>
 <dialog id="ayarlar"><h2>Ayarlar</h2>
+<label>Kamera<select id="bakisTur"><option value="0">Takip</option><option value="1">Yakın</option><option value="2">Kokpit</option><option value="3">Yan</option><option value="4">Ön maşa</option></select></label>
+<label>Süspansiyon<select id="yayAyar"><option value="tour">Yol</option><option value="race">Pist · sert</option><option value="trail">Arazi · yumuşak</option></select></label>
+<p id="ayarYazi"></p>
+<label>Ayna görüntüsü<select id="aynaMod"><option value="auto">Otomatik</option><option value="on">Açık</option><option value="off">Kapalı</option></select></label>
+<label>Kamera hareketi<input type="checkbox" id="basTakip"></label>
+
 <label>Hava<select id="hava"><option value="sun">Gün batımı</option><option value="rain">Yağmurlu</option><option value="night">Neon gece</option></select></label>
 <label>Sinema efektleri<select id="sinema"><option value="auto">Otomatik</option><option value="full">Tam efekt</option><option value="off">Kapalı</option></select></label>
 <label>Hareket bulanıklığı<input id="blurOn" type="checkbox"></label>
@@ -148,12 +175,12 @@ html body #aksesuarlar #turBoya button small{color:#c6d5e2!important}
   <label>Sürüş yardımı<select data-ayar="yardim"><option value="1">Tam</option><option value="0.5">Az</option><option value="0">Kapalı (düşersin)</option></select></label>
   <label>Ses<input type="range" min="0" max="1" step="0.05" data-ayar="ses"></label>
   <label>Kare sayacı<input type="checkbox" data-ayar="sayac"></label>
-  <div class="tuslar"><h3>Klavye</h3><dl><dt>W S / ↑ ↓</dt><dd>gaz, fren</dd><dt>A D / ← →</dt><dd>yatış</dd><dt>Boşluk</dt><dd>arka fren</dd><dt>Q E</dt><dd>gövde geri (ön kaldırma), öne</dd><dt>Z X</dt><dd>vites</dd><dt>C R H Esc</dt><dd>kamera, kaldır, korna, duraklat</dd></dl><h3>Dokunmatik</h3><p>Sol başparmak: yana it, motor yatar. Aşağı çek, gövde geriye gider ve ön kalkar. GAZ ve FREN düğmesinin üstüne doğru bastıkça güç artar.</p></div>
+  <div class="tuslar"><h3>Klavye</h3><dl><dt>V</dt><dd>Kokpite geç / çık</dd><dt>W S / ↑ ↓</dt><dd>gaz, fren</dd><dt>A D / ← →</dt><dd>yatış</dd><dt>Boşluk</dt><dd>arka fren</dd><dt>Q E</dt><dd>gövde geri (ön kaldırma), öne</dd><dt>Z X</dt><dd>vites</dd><dt>C R H Esc</dt><dd>kamera, kaldır, korna, duraklat</dd></dl><h3>Dokunmatik</h3><p>Sol başparmak: yana it, motor yatar. Aşağı çek, gövde geriye gider ve ön kalkar. GAZ ve FREN düğmesinin üstüne doğru bastıkça güç artar.</p></div>
   <button id="ayarKapat" class="ana">Tamam</button>
 </dialog>
 <dialog id="aksesuarlar"><h2>Garaj</h2><p><span id="aksMotor"></span> · cebinde <b class="para"></b></p><p id="garajNot" class="ipucu" role="status"></p><h3>Güçlendir</h3><ul id="gelListe"></ul><h3>Boya (400 ₺)</h3><div id="boyaListe"></div><h3>Görev boyaları</h3><div id="turBoya"></div><h3>Aksesuar</h3><ul id="aksListe"></ul><button id="aksKapat" class="ana">Tamam</button></dialog>
 <dialog id="yarisSec"><h2>Yarış başlat</h2><p class="ipucu" id="yarisAciklama">Odada sürüşte olan herkes başlangıç çizgisine gelir.</p><div class="secim"><button class="ana" data-yaris="pist">Motokros pisti</button><button class="ana" data-yaris="yol">Asfalt yol</button><button id="yarisVazgec" class="ikincil">Vazgeç</button></div></dialog>
 <script src="/online.js"></script>
-<script src="oyun.js?v=rota28"></script>
+<script src="oyun.js?v=apex29"></script>
 </body>
 </html>
