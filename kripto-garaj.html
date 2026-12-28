@@ -6527,6 +6527,7 @@ void main() {
     for (let i = 0; i < 3; i++) state["lap" + i] = n(state["lap" + i], 500);
     state.lab = n(state.lab, labs.length);
     state.claim = n(state.claim, 13);
+    if (state.claim === 1 && !state.bag.some(c=>c>=0) && !state.racks.some(r=>r.slots.some(Boolean))) state.claim=0;
     for (const prop of ["drops", "wins", "totalSales", "tuned", "turn"])
       state[prop] = n(state[prop], 1e14);
     state.bot = n(state.bot, 3);
@@ -6769,7 +6770,7 @@ void main() {
       r = q.racks.length,
       gotCard = q.bag.some((c) => c >= 0) || q.racks.some((r) => r.slots.some(Boolean));
     return [
-      ["İlk ekran kartın", "Altınları topla veya BTC sat.", gotCard ? 12 : q.money + Ku(), 12, "shop", 0],
+      ["İlk ekran kartın", "12 $ biriktir ve ilk kartını satın al.", gotCard ? 1 : 0, 1, "shop", 0],
       ["Fişi tak, fanlar dönsün", "Bir kartı çalışan rafa tak.", n, 1, "shop", 25],
       ["İlk satış", "Kazdığın Bitcoin’i sat.", q.totalSales, 1, "sell", 16],
       ["İşlemciyi yenile", "Atölyeden ilk işlemcini al.", q.lab, 1, "lab", 28],
@@ -7014,6 +7015,10 @@ void main() {
           : "Altınlara tıkla veya üstünden geç.";
       if (!outside) info = "Meydanda altın topla veya BTC sat.";
     }
+    if (!q.claim) {
+      num = q.money + Ku(); max = 12;
+      if (num >= max) {task = "İlk kartını satın al"; info = "İlk kart düğmesine dokun."; num=0; max=1;}
+    }
     if (q.claim === 1 && !q.bag.length && !q.racks.some((r) => r.slots.some(Boolean)))
       info =
         q.money < 12
@@ -7034,7 +7039,7 @@ void main() {
     Ve("task", task);
     Ve(
       "progress",
-      Math.min(max, Math.floor(num)) + " / " + max + (q.off ? "" : !q.claim && !sprint ? " $" : ""),
+      Math.min(max, Math.floor(num)) + " / " + max + (q.off ? "" : !q.claim && !sprint && max===12 ? " $" : ""),
     );
     zt("fill").style.width = Math.min(100, (num * 100) / max) + "%";
     Ve("tip", q.skip && !sprint ? "" : info);
@@ -7843,7 +7848,11 @@ void main() {
         if (q.bag.length >= 50) return ve("Çanta dolu.");
         if (n < 0 && q.racks.length + q.bag.filter((a) => a < 0).length >= 12)
           return ve("12 raf sınırına ulaştın.");
-        ((q.money -= s), q.bag.push(n), on(), Wc(q.bag.length - 1));
+        q.money -= s;
+        q.bag.push(n);
+        if(n >= 0 && q.claim === 0) q.claim = 1;
+        on();
+        Wc(q.bag.length - 1);
         break;
       }
       case "return":

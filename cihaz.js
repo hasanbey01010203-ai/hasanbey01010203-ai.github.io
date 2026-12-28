@@ -19,9 +19,21 @@
     d.innerHTML = `<style>#kc{margin:auto;width:min(620px,calc(100vw - 28px));padding:clamp(20px,5vw,34px);background:#171a20;color:#eceef1;border:1px solid #2a2e37;border-radius:14px;font:16px/1.45 Archivo,system-ui,sans-serif;color-scheme:dark}#kc::backdrop{background:#07080bdd}#kc *{box-sizing:border-box}#kc h2{margin:0 0 18px;font:800 clamp(22px,5vw,29px)/1.1 Archivo,system-ui,sans-serif;font-stretch:125%;color:#eceef1}#kc .k{display:grid;grid-template-columns:1fr 1fr;gap:14px}#kc button{all:unset;box-sizing:border-box;cursor:pointer;padding:20px;border:1px solid #3a3f4a;border-radius:10px;background:#0f1115;color:#eceef1}#kc button:hover{border-color:#a0a6b1}#kc button:focus-visible{outline:3px solid #f0c33c;outline-offset:3px}#kc svg{display:block;height:52px;margin-bottom:14px;color:#f0c33c}#kc b{display:block;font-size:19px;margin-bottom:3px}#kc span,#kc p{color:#a0a6b1;font-size:14px}#kc p{margin:16px 0 0}#kc .tl{margin:0 0 20px;color:#eceef1;font-size:16.5px}#kc [data-o]{text-align:center;padding:14px}#kc [data-o] b{margin:0}#kc [data-o='1']{background:#f0c33c;border-color:#f0c33c;color:#17130a}#kc .tl b{margin:10px 0 0;font-size:18px}@media(max-width:430px){#kc .k{gap:10px}#kc button{padding:15px 13px}#kc b{font-size:16px}}</style>
 <h2 id="kc-b">Nereden oynuyorsun?</h2><div class="k"><button type="button" data-c="mobil"><svg viewBox="0 0 34 52" fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="30" height="48" rx="6"/><path d="M14 43h6" stroke-linecap="round"/></svg><b>Telefon ya da tablet</b><span>Dokunmatik kontroller</span></button><button type="button" data-c="pc"><svg viewBox="0 0 66 52" fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="62" height="37" rx="5"/><path d="M33 39v10M20 50h26" stroke-linecap="round"/></svg><b>Bilgisayar</b><span>Klavye ve fare</span></button></div><p>Kontrol düzenini seç.</p>`;
     const h2 = d.querySelector('h2'), kk = d.querySelector('.k'), pp = d.querySelector('p'), ilk = [h2.textContent, kk.innerHTML, pp.textContent], odak = () => d.querySelector(`[data-c=${oku('kryze-cihaz') || (tel ? 'mobil' : 'pc')}]`)?.focus();
-    if (!KENDI(yol)) { h2.textContent = CAN(yol) ? 'Yapımcı: Can Karabıyık' : 'Bu oyun Hasan Çiçek\'indir'; pp.innerHTML = 'Oyunu, kodunu, resimlerini ya da seslerini kopyalamak, çoğaltmak ve başka yerde yayınlamak yasaktır.<br><b>Her türlü kopyalama işlemi yasaktır.</b>'; pp.className = 'tl'; pp.id = 'kc-t'; d.setAttribute('aria-describedby', 'kc-t'); kk.before(pp); kk.innerHTML = '<button type="button" data-o="1"><b>Okudum, onaylıyorum</b></button><button type="button" data-o="0"><b>Vazgeç</b></button>'; }
+    if (!KENDI(yol)) { h2.textContent = CAN(yol) ? 'Yapımcı: Can Karabıyık' : 'Bu oyun Hasan Çiçek\'indir'; pp.innerHTML = 'Oyunu, kodunu, resimlerini ya da seslerini kopyalamak, çoğaltmak ve başka yerde yayınlamak yasaktır.<br><b>Her türlü kopyalama işlemi yasaktır.</b>'; pp.className = 'tl'; pp.id = 'kc-t'; d.setAttribute('aria-describedby', 'kc-t'); kk.before(pp); kk.innerHTML = '<button type="button" data-o="1"><b>Onayla ve mod seç</b></button><button type="button" data-o="0"><b>Vazgeç</b></button>'; }
+    if(yalniz && kk.querySelector('[data-o="1"] b'))kk.querySelector('[data-o="1"] b').textContent='Okudum, onaylıyorum';
     let cih = ''; const ikinci = () => { d.querySelector('h2').textContent = 'Nasıl oynayacaksın?'; d.querySelector('p').textContent = new URL(yol,location.href).pathname === '/ulke.html' ? 'Özel oda kur, kodla katıl veya dünya savaşına gir. Tek kişilik seferin ayrı kaydedilir.' : new URL(yol,location.href).pathname === '/anime-dle.html' ? 'İki kişi aynı cihazda sırayla tahmin eder. Karakteri bilen kazanır.' : CAN(yol) ? 'İki kişi aynı cihazda sırayla oynar. En yüksek puan kazanır.' : 'Kayıt ortak: tek kişilikte kazandıkların çok oyunculuda da durur.'; d.querySelector('.k').innerHTML = `<button type="button" data-m="tek"><svg viewBox="0 0 34 52" fill="none" stroke="currentColor" stroke-width="3"><circle cx="17" cy="15" r="9"/><path d="M3 48c0-11 6-17 14-17s14 6 14 17" stroke-linecap="round"/></svg><b>Tek kişilik</b><span>Kendi başına oyna</span></button><button type="button" data-m="cok"><svg viewBox="0 0 70 52" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="15" r="9"/><path d="M8 48c0-11 7-17 16-17s16 6 16 17M45 7a9 9 0 0 1 0 17M50 32c8 2 12 8 12 16"/></svg><b>Çok oyunculu</b><span>${CAN(yol) ? 'Aynı cihazda sırayla' : 'Arkadaşlarınla aynı oyunda'}</span></button>`; d.querySelector(`[data-m=${oku('kryze-mod') === 'cok' ? 'cok' : 'tek'}]`).focus(); };
-    d.id = 'kc'; d.addEventListener('click', e => { const b = e.target.closest?.('button'); if (b?.dataset.o) { if (b.dataset.o === '0') { if (kapanir) d.close(); else location.href = '/'; return; } onayda(); if (yalniz) return; h2.textContent = ilk[0]; kk.innerHTML = ilk[1]; pp.textContent = ilk[2]; pp.className = ''; d.removeAttribute('aria-describedby'); kk.after(pp); odak(); } else if (b?.dataset.c) { cih = b.dataset.c; yaz('kryze-cihaz', cih); if (davet && !site) bitti(cih, 'cok'); else ikinci(); } else if (b?.dataset.m) { yaz('kryze-mod', b.dataset.m); bitti(cih, b.dataset.m); } else if (e.target === d && kapanir) d.close(); }); d.addEventListener('cancel', e => { if (!kapanir) e.preventDefault(); }); d.addEventListener('close', () => { if (kapanir) d.remove(); else d.showModal(); });
+    // Hızlı giriş de aynı onay ve kayıt yolunu izler.
+    if(!yalniz && !(davet && !site)) {
+      const device=tel?'mobil':'pc', quick=document.createElement('button');
+      quick.type='button';quick.dataset.quick=device;
+      quick.style.cssText='grid-column:1/-1;text-align:center;padding:12px;background:#254844;font-weight:700';
+      quick.textContent=(KENDI(yol)?'Hızlı başla':'Onayla ve başla')+' · '+(tel?'Mobil':'PC')+' · Tek kişilik';
+      kk.prepend(quick);
+    }
+    d.id = 'kc'; d.addEventListener('click', e => { const b = e.target.closest?.('button'); if(b?.dataset.quick){
+      if(!KENDI(yol))onayda();
+      yaz('kryze-cihaz',b.dataset.quick);yaz('kryze-mod','tek');bitti(b.dataset.quick,'tek');return;
+    } else if (b?.dataset.o) { if (b.dataset.o === '0') { if (kapanir) d.close(); else location.href = '/'; return; } onayda(); if (yalniz) return; h2.textContent = ilk[0]; kk.innerHTML = ilk[1]; pp.textContent = ilk[2]; pp.className = ''; d.removeAttribute('aria-describedby'); kk.after(pp); odak(); } else if (b?.dataset.c) { cih = b.dataset.c; yaz('kryze-cihaz', cih); if (davet && !site) bitti(cih, 'cok'); else ikinci(); } else if (b?.dataset.m) { yaz('kryze-mod', b.dataset.m); bitti(cih, b.dataset.m); } else if (e.target === d && kapanir) d.close(); }); d.addEventListener('cancel', e => { if (!kapanir) e.preventDefault(); }); d.addEventListener('close', () => { if (kapanir) d.remove(); else d.showModal(); });
     if(!yalniz&&!CAN(yol)&&!yol.includes('ulke.html')){
       const label=document.createElement('label'),select=document.createElement('select');
       label.style.cssText='display:flex;gap:14px;align-items:center;margin-top:14px;font:14px system-ui';
@@ -161,6 +173,32 @@
   },true);
   const game=OYUN[YOL(location.href)],user=uid();
   if(!game)return;
+  // İlk açılışta menüye yönlendir. Açılış filmi menüden izlenebilir.
+  if(game==='hirt' && oku('hirt-ayar')===null)yaz('hirt-ayar',JSON.stringify({acilis:1}));
+  if(game==='honey'||game==='blood-mirror')addEventListener('DOMContentLoaded',()=>{
+    const style=document.createElement('style');
+    document.head.append(style);
+    if(game==='honey'){
+      style.textContent=`@media(pointer:coarse),(max-width:900px){
+        html body #hud #tut{top:auto!important;bottom:calc(9px + env(safe-area-inset-bottom))!important;left:48%!important;transform:translateX(-50%)!important;width:36vw;max-width:360px!important;box-sizing:border-box;font-size:clamp(12px,1.6vw,15px)!important;line-height:1.25;padding:6px 9px!important;pointer-events:none;border-width:2px}
+        @media(orientation:portrait){html body #hud #tut{bottom:calc(204px + env(safe-area-inset-bottom))!important;left:50%!important;width:76vw;max-width:76vw!important}}
+      }`;
+      return;
+    }
+    const list=document.querySelector('#gorev');if(!list)return;
+    const toggle=document.createElement('button');
+    toggle.type='button';toggle.id='hedefSec';toggle.textContent='Tüm hedefler';
+    toggle.setAttribute('aria-controls','gorev');toggle.setAttribute('aria-expanded','false');
+    list.after(toggle);
+    style.textContent=`
+      #gorev:not(.hepsi) li.b,#gorev:not(.hepsi) li:not(.b)~li:not(.b){display:none}
+      #gorev{top:99px;max-height:43vh;overflow:auto;pointer-events:auto}
+      #hedefSec{pointer-events:auto;position:absolute;top:58px;left:22px;background:#171313e8;color:#ffe5bc;border:1px solid #a48662;border-radius:6px;padding:8px 13px;font:600 14px system-ui;cursor:pointer}
+      #gorev.gz+#hedefSec,#gorev:empty+#hedefSec{display:none}
+      #gorev.hepsi{background:#120f0eef;z-index:4;padding:8px}
+    `;
+    toggle.onclick=e=>{e.stopPropagation();const open=list.classList.toggle('hepsi');toggle.textContent=open?'Tek hedef':'Tüm hedefler';toggle.setAttribute('aria-expanded',String(open));list.scrollTop=0};
+  });
   try{activate(game)}catch{
     bosalt();document.body.textContent='Kayıt alanı açılamadı. Tarayıcı depolamasını kontrol et.';
     const back=document.createElement('a');back.href='/';back.textContent=' Ana sayfa';document.body.append(back);return;
