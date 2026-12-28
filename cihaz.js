@@ -26,9 +26,15 @@
       const label=document.createElement('label'),select=document.createElement('select');
       label.style.cssText='display:flex;gap:14px;align-items:center;margin-top:14px;font:14px system-ui';
       select.style.cssText='background:#183536;color:#fff;padding:10px;border-radius:10px;flex:1';
-      for(const [key,name] of [['auto','Otomatik'],['0','Akıcı'],['1','Dengeli'],['2','Yüksek']])select.add(new Option(name,key));
-      select.value=oku('kryze-perf')||'auto';
-      select.onchange=()=>yaz('kryze-perf',select.value);
+      const moto=new URL(yol,location.href).pathname.split('/')[1]==='cicek-moto';
+      const anahtar=moto?'kryze-moto-grafik-v1':'kryze-perf';
+      const ayarlar=moto
+        ? [['4','En iyi'],['3','Yüksek'],['2','Orta'],['1','Düşük'],['0','En düşük'],['oto','Otomatik']]
+        : [['auto','Otomatik'],['0','Akıcı'],['1','Dengeli'],['2','Yüksek']];
+      for(const [key,name] of ayarlar)select.add(new Option(name,key));
+      const kayit=oku(anahtar);
+      select.value=ayarlar.some(([k])=>k===kayit)?kayit:ayarlar[0][0];
+      select.onchange=()=>yaz(anahtar,select.value);
       label.append('Grafik tercihi',select);d.append(label);
     }
     document.body.append(d); d.showModal(); if (KENDI(yol)) odak(); else kk.firstChild.focus();
