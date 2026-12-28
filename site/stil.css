@@ -168,3 +168,14 @@ main>div>#bas{padding-top:4px}#bas a{grid-template-columns:1fr;border-radius:18p
 .avatarlar button[aria-pressed=true]{background:var(--c);border-color:var(--v)}
 #bas:has(.iskelet)~section{visibility:hidden}
 #mes{pointer-events:none}
+#bas .kesit-metin{display:grid;min-width:0}
+#bas .kesit-metin .m{grid-area:1/1;min-width:0;overflow-wrap:anywhere}
+#bas .kesit{position:absolute;right:12px;bottom:12px;background:#061b20e8;color:white;border-radius:24px;display:flex;align-items:center;gap:2px}
+.kesit button{display:grid;place-items:center;width:44px;height:44px;border:none;background:none;color:inherit;border-radius:50%;cursor:pointer}
+.kesit button:hover{background:#ffffff22;color:var(--v)}
+.kesit button[hidden]{display:none}
+.kesit svg{width:20px;fill:currentColor}
+.kesit progress{width:68px;height:4px;border:none;accent-color:var(--v);background:#ffffff40;border-radius:5px;overflow:hidden}
+.kesit progress::-webkit-progress-bar{background:transparent}
+.kesit progress::-webkit-progress-value{background:var(--v)}
+@media(max-width:760px){#bas .kesit{bottom:auto;top:14px;left:10px;right:auto}.kesit progress{width:48px}}
