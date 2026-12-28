@@ -71,7 +71,7 @@ function grow(n,num,to=0){
  let f=front[n.id],got=0
  for(let k=0;k<num&&f.size;k++){
  let best=Infinity,i=-1
- for(let j of f){let score=dist(j,to||n.cap)+random()*(to?3:6);if(score<best){best=score;i=j}}
+ for(let j of f){let score=dist(j,to||n.cap)+random()*(to?1.25:6);if(score<best){best=score;i=j}}
  let next=dirs.map(d=>i+d).filter(j=>land[j]&&!owner[j]).sort((a,b)=>dist(a,to||n.cap)-dist(b,to||n.cap))
  if(!next.length){f.delete(i);continue}
  take(next[0],n.id);got++
@@ -94,19 +94,65 @@ function economy(n){
 }
 function pay(n,g,i=0,o=0){if(n.g<g||n.i<i||n.o<o)return false;n.g-=g;n.i-=i;n.o-=o;return true}
 function points(n){return floor(owned[n.id].size*.35+n.g*.2+n.a+n.tech.length*100+n.b.length*38+n.p*.25+economy(n).ally*150)}
-function sendArmy(n,j,k){
+// Follow a short connected approach, without crossing water or a third country.
+function approach(a,j){
+ const queue=[[j,[]]],visited=new Set([j])
+ for(let pos=0;pos<queue.length;pos++){
+ let [at,path]=queue[pos]
+ for(let d of dirs){
+ let i=at+d
+ if(!land[i]||visited.has(i)||abs(X(at)-X(i))>1)continue
+ if(owner[i]===a)return path
+ if(!owner[i]&&path.length<3){visited.add(i);queue.push([i,[i,...path]])}
+ }
+ }
+ return null
+}
+// A tap anywhere inside a rival's country targets its closest reachable front.
+function quickStrike(n,j,b,k=-1){
+ const a=n.id
+ if(!b||b===a||owner[j]!==b)return 'Hedef değişti'
+ if(['ally','trade'].includes(rel(a,b)))return 'Dost ülke · Anlaşmayı Diplomasi’den yönet'
+ if(k>=0)return sendArmy(n,j,k,true)
+ if(n.cd>s.t)return 'Ordu hazırlanıyor · '+(n.cd-s.t)+' sn'
+ if(n.a<23)return 'En az 23 asker gerekiyor'
+ let best=-1,score=Infinity,contact=false,range=19+(has(n,7)?16:0)
+ for(const i of owned[b]){
+   let d=dist(i,j)
+   if(d>=score)continue
+   const path=approach(a,i);if(!path)continue
+   d+=path.length*2;if(d>=score)continue
+   contact=true
+   if(n.b.some(([base])=>dist(base,i)<=range)){best=i;score=d;if(!d)break}
+ }
+ if(best>=0)return sendArmy(n,best,0,true)
+ if(contact)return 'İkmal için sınıra bir yapı kur'
+ // Advance across open land toward a distant country. Never teleport across water.
+ if(front[a].size&&[...front[a]].some(i=>dist(i,j)<60))return advance(n,j)
+ return 'Uzak hedef · Ordu’dan donanma veya uçak seç'
+}
+function advance(n,j){
+ if(n.border>s.t)return 'Sınır birliği yolda'
+ if(n.a<8)return '8 asker gerekiyor'
+ if(!front[n.id].size)return 'Kara sınırı kalmadı'
+ if(!grow(n,26,j))return 'Kara sınırı kalmadı'
+ n.a-=8;n.border=s.t+1;return ''
+}
+function sendArmy(n,j,k,autoWar=false){
  let a=n.id,b=owner[j],u=arms[k];if(!u||!land[j]||b===a)return 'Başka bir kara hedefi seç'
  if(n.cd>s.t)return 'Ordu hazırlanıyor · '+(n.cd-s.t)+' sn'
  if(!has(n,u[4])||u[5]>=0&&!count(n,u[5]))return 'Teknoloji veya üs eksik'
  if(!b&&k!==2&&k!==3)return 'Boş araziye denizden veya havadan çık'
- if(b&&rel(a,b)!=='war')return 'Önce savaş ilan et'
+ if(b&&!autoWar&&rel(a,b)!=='war')return 'Önce savaş ilan et'
  if(k===2&&!sea(j))return 'Donanma için kıyı seç'
  let from=nearest(n,j,k===2?2:k===3?3:-1)
  if(from==null||dist(from,j)>u[7]+(k<2&&has(n,7)?16:0))return 'Menzil dışında · Sınıra bir üs kur'
- if(k<2&&near(j,3,i=>owner[i]===a)<0)return 'Ortak sınırdaki toprağı seç'
+ let bridge=k<2?approach(a,j):[]
+ if(!bridge)return 'Ortak sınırdaki toprağı seç'
  let troops=k>=4?0:min(floor(n.a*.45),180)
  if(k<4&&troops<10)return 'En az 23 asker gerekiyor'
  if(!pay(n,u[1],u[2],u[3]))return 'Kaynaklar yetersiz'
+ if(b&&autoWar&&rel(a,b)!=='war')cmd(a,'war',b)
  n.a-=troops;n.cd=s.t+(k===5?90:k>=4?25:4)
  s.trips.push({a,b,j,k,from,t:s.t,end:s.t+clamp(Math.ceil(dist(j,from)/18),3,13),troops});return ''
 }
@@ -115,10 +161,14 @@ function impact(z){
  if(!owned[a].size)return
  if(owner[j]!==b||b&&rel(a,b)!=='war'){n.a+=troops;return}
  if(k>=4){m.a*=k===5?.5:.8;m.h-=k===5?26:7;m.b=m.b.filter(t=>t[0]===m.cap||dist(t[0],j)>(k===5?9:4));if(k===5){n.h-=20;for(let u of alive())if(rel(a,u.id)==='ally')s.rel[key(a,u.id)]=''}news(n.name+' · '+arms[k][0]+' saldırısı');return}
+ let path=k<2?approach(a,j):[]
+ if(!path){n.a+=troops;news(n.name+' · Kara bağlantısı kesildi');return}
  let def=b?(8+min(m.a*.26,130))*(m.b.some(t=>t[1]===5&&dist(t[0],j)<=8)?1.5:1)*(land[j]===4?1.28:1)*(owned[b].size<85?1.25:1):0
  let force=troops*arms[k][6]*(owner[z.from]===a?1:.5)*(n.h<40?.68:1)
  if(b)m.a=max(0,m.a-min(force*.55,def*.68))
- if(force>=def){let q=[j],seen=new Set(q),num=0
+ if(force>=def){
+ for(let i of path)take(i,a)
+ let q=[j],seen=new Set(q),num=0
  while(q.length&&num<min(58,12+floor(force*.34))){let i=q.shift();if(owner[i]!==b||!land[i])continue;take(i,a);num++;for(let d of dirs)if(!seen.has(i+d)){q.push(i+d);seen.add(i+d)}}
  if(!b)n.b.push([j,0]);n.a+=troops*.56;news(n.name+' · '+num+' kare kazandı')
  }else{n.a+=troops*.18;news(m.name+' saldırıyı durdurdu')}
@@ -126,16 +176,15 @@ function impact(z){
 const acts={ally:'İttifak',trade:'Ticaret',war:'Savaş',peace:'Barış',ban:'Ambargo',spy:'Casusluk',end:'Anlaşmayı bitir'}
 function cmd(a,op,j=0,k=0){
  let n=s.ns[a];if(!n||!owned[a].size||s.win||!Number.isInteger(j)||!Number.isInteger(k))return 'Geçersiz emir'
- if(op==='grow'){if(!land[j]||owner[j])return 'Boş toprak seç';if(n.border>s.t)return 'Sınır birliği yolda';if(n.a<8)return '8 asker gerekiyor'
- if(near(j,12,i=>owner[i]===a)<0)return 'Sınırına yakın bir bölge seç'
- if(!grow(n,26,j))return 'Kara sınırı kalmadı';n.a-=8;n.border=s.t+2;return ''}
+ if(op==='grow'){if(!land[j]||owner[j])return 'Boş toprak seç';return advance(n,j)}
+ if(op==='strike')return quickStrike(n,j,k)
  if(op==='build'){let b=buildings[k];if(!b||owner[j]!==a||n.b.some(t=>t[0]===j))return 'Kendi ülkende boş bir kare seç'
  if(k===2&&!sea(j))return 'Liman için kıyı seç'
  if(!has(n,k===2?1:k===3?2:-1))return 'Önce teknolojiyi araştır'
  if(!pay(n,b[1],b[2]))return 'Altın veya demir yetersiz'
  n.b.push([j,k]);n.e=economy(n).e;return ''}
  if(op==='tech'){let t=tech[k];if(!t||has(n,k)||!has(n,t[2])||!pay(n,t[1]))return 'Ön koşul veya altın eksik';n.tech.push(k);return ''}
- if(op==='attack')return sendArmy(n,j,k)
+ if(op==='attack')return owner[j]!==a&&owner[j]&&!n.bot?quickStrike(n,j,owner[j],k):sendArmy(n,j,k)
  if(op==='hire'){if(n.p<55||n.f<12||!pay(n,38))return '55 nüfus, 38 altın ve 12 gıda gerekir';n.p-=10;n.f-=12;n.a+=32;return ''}
  if(op==='festival'){if(!pay(n,55))return '55 altın gerekir';n.h=min(100,n.h+25);return ''}
  if(op==='food'){if(!pay(n,28))return '28 altın gerekir';n.f+=100;return ''}
@@ -240,15 +289,75 @@ async function initMap(){
  }else tex=base.getContext('2d')
  ready=true
 }
-function world(){
- if(dirty){
- let im=ac.createImageData(W,H),d=im.data
- if(playing)for(let n of alive()){
- let col=colors[n.c].slice(1).match(/../g).map(x=>parseInt(x,16)),edge=n.style===1?[255,212,99]:n.style===2?[180,246,255]:col.map(x=>min(255,x+36))
- for(let i of owned[n.id]){let br=dirs.some(z=>owner[i+z]!==n.id),p=br?edge:col,j=i*4;d[j]=p[0];d[j+1]=p[1];d[j+2]=p[2];d[j+3]=br?255:186}
+// Keep the simulation authoritative. Only the displayed border trails behind a capture.
+// The ordered ownership sets use the same capture order on host and guests.
+let painted=new Uint8Array(N),seenOwner=null,rolling=new Map,flashes=[],inks=[],pixels=ac.createImageData(W,H)
+function prepareBorders(t){
+ const fresh=playing&&seenOwner&&s.t>=seenOwner.t&&s.t-seenOwner.t<=6
+ if(!fresh){painted.set(owner);rolling.clear();flashes=[]}
+ if(playing){
+ inks=s.ns.map(n=>{
+ if(!n)return null
+ let col=colors[n.c].slice(1).match(/../g).map(x=>parseInt(x,16))
+ return [col,n.style===1?[255,212,99]:n.style===2?[180,246,255]:col.map(x=>min(255,x+36))]
+ })
+ if(fresh){
+ for(const n of alive()){
+ if(!seenOwner.cells[n.cap]&&n.id>seenOwner.last)continue
+ const cells=[]
+ for(let i of owned[n.id])if(seenOwner.cells[i]!==n.id)cells.push(i)
+ if(!cells.length||cells.length>90||n.bot&&!cells.some(i=>seenOwner.cells[i]))continue
+ const length=clamp(cells.length*25,350,860)
+ for(let k=0;k<cells.length;k++){
+ const i=cells[k];rolling.set(i,{a:n.id,start:t+length*k/cells.length,prev:painted[i]})
  }
- ac.putImageData(im,0,0);if(gl)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,area)
- dirty=false;redraw=true}
+ }
+ }
+ seenOwner={cells:owner.slice(),t:s.t,last:s.ns.length-1}
+ }
+ painted.set(owner)
+ for(let [i,v] of rolling){if(owner[i]!==v.a)rolling.delete(i);else painted[i]=v.prev}
+ pixels.data.fill(0)
+ if(playing)for(let n of alive())for(let i of owned[n.id])paintCell(i)
+ ac.putImageData(pixels,0,0)
+ if(gl)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,area)
+ dirty=false;redraw=true
+}
+function paintCell(i){
+ let a=painted[i],d=pixels.data,j=4*i
+ if(!a||!inks[a]){d[j+3]=0;return}
+ let edge=dirs.some(v=>painted[i+v]!==a),p=inks[a][+edge]
+ d[j]=p[0];d[j+1]=p[1];d[j+2]=p[2];d[j+3]=edge?255:186
+}
+function animateBorders(t){
+ if(!rolling.size)return
+ let changed=[]
+ for(let [i,v] of rolling)if(v.start<=t){
+ rolling.delete(i);painted[i]=v.a;changed.push(i)
+ flashes.push({i,t,a:v.a})
+ }
+ for(let i of changed){
+ paintCell(i);for(let d of dirs)if(land[i+d])paintCell(i+d)
+ let x=max(0,i%W-1),y=max(0,floor(i/W)-1),w=min(3,W-x),h=min(3,H-y)
+ ac.putImageData(pixels,0,0,x,y,w,h)
+ if(gl){gl.pixelStorei(gl.UNPACK_ROW_LENGTH,W);gl.texSubImage2D(gl.TEXTURE_2D,0,x,y,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels.data,(y*W+x)*4);gl.pixelStorei(gl.UNPACK_ROW_LENGTH,0)}
+ }
+ if(changed.length)redraw=true
+}
+function glow(t){
+ if(!flashes.length)return
+ flashes=flashes.filter(f=>t-f.t<390)
+ c.save()
+ for(const f of flashes){
+ let [x,y]=pos(f.i),p=(t-f.t)/390,r=z*(.34+.33*Math.sin(p*Math.PI))
+ c.globalAlpha=.84*(1-p)**2
+ rect(x-r,y-r,r*2,r*2,p<.23?'#fff6c5':colors[s.ns[f.a].c])
+ }
+ c.restore()
+}
+function world(t){
+ if(dirty)prepareBorders(t)
+ animateBorders(t)
  if(!redraw)return
  let w=innerWidth/z,h=innerHeight/z
  if(gl){gl.viewport(0,0,base.width,base.height);gl.uniform4f(cam,cx/W,cy/H,w/W,h/H);gl.drawArrays(gl.TRIANGLES,0,3)}
@@ -281,8 +390,8 @@ function route(i,j,h,t){
 }
 function frame(t){
  requestAnimationFrame(frame);if(!ready||document.hidden)return
- if(!redraw&&!dirty&&t-last<(playing&&s.trips.length?14:32))return;last=t
- world();c.clearRect(0,0,innerWidth,innerHeight)
+ if(!redraw&&!dirty&&t-last<(playing&&(s.trips.length||rolling.size||flashes.length)?14:32))return;last=t
+ world(t);c.clearRect(0,0,innerWidth,innerHeight);glow(t)
  if(z>19){for(let x=wx(0)%z;x<innerWidth;x+=z)rect(x,0,1,innerHeight,'#10233024');for(let y=wy(0)%z;y<innerHeight;y+=z)rect(0,y,innerWidth,1,'#10233024')}
  for(let [name,x,y] of [['ATLAS OKYANUSU',-39,24],['HİNT OKYANUSU',76,-15],['BÜYÜK OKYANUS',-147,-2],['AKDENİZ',19,34],['KARADENİZ',34,43.4],['HAZAR',51,43],['SAHRA',11,23],['SİBİRYA',98,64],['AMAZON',-63,-6]]){
  if(z<2&&name.length<9||z<5&&name==='HAZAR'||z>12&&name.length<9)continue
@@ -382,9 +491,8 @@ function show(p,arg=0){
  if(p==='cell'){
  title=biomes[land[j]]+(sea(j)?' · Kıyı':'')
  body=note(coord(j)+' · '+(m?m.name:'Sahipsiz bölge'))
- if(!b)body+=item('grow','plus','Sınırı genişlet','Yakında 26 kareye kadar','8 asker')+item('army','a','Uzak bölgeye çık','Liman veya havaalanı gerekir')
- else if(a===b){let spot=n.b.find(t=>t[0]===j);body+=spot?card('<b>'+(j===n.cap?'Başkent':buildings[spot[1]][0])+'</b>'+note(buildings[spot[1]][3])):item('local','build','Buraya inşa et','Yapı seç');body+=item('army','a','Orduyu yönet',floor(n.a)+' asker')}
- else body+=item('country:'+b,'dip','Diplomasi',r(b))+item('army','a','Harekât başlat','Birim seç ve hedefe dokun')}
+ if(a===b){let spot=n.b.find(t=>t[0]===j);body+=spot?card('<b>'+(j===n.cap?'Başkent':buildings[spot[1]][0])+'</b>'+note(buildings[spot[1]][3])):item('local','build','Buraya inşa et','Yapı seç');body+=item('army','a','Orduyu yönet',floor(n.a)+' asker')}
+ }
  if(p==='build'){
  local=arg===1
  body=note(local?'Seçili kareye inşa et.':'Yapı seç, sonra kendi toprağına dokun.')+buildings.map(([name,g,i,d],k)=>item('place:'+k,['home','build','dip','go','i','castle','f','e','o'][k],name+' · '+e.c[k],d+' · '+i+' demir',g+' altın')).join('')}
@@ -410,7 +518,7 @@ function show(p,arg=0){
  if(p==='global'){title='Küresel skorlar';body='<div id="scores">Yükleniyor…</div>'+btn('rank','Geri');globalScores()}
  if(p==='log'){title='Haberler';body=s.log.map(([t,x])=>card('<small>'+t+'. saniye</small>'+x)).join('')||note('Henüz haber yok.')}
  if(p==='menu'){title='Sefer menüsü';body=note('Seviye '+level()+' · '+profile.wins+' zafer')+item('help','log','Nasıl oynanır?','Kontroller ve strateji')+item('awards','rank','Başarımlar',profile.medals.length+' / 8')+(room?item('room','dip','Oda · '+code,'Bağlantı bilgileri'):item('save','ok','Kaydet','Otomatik kayıt her 10 saniyede bir'))+item('restart','home','Ana menü','Seferden ayrıl')+(site?'<a style="color:#70eece" href="/">Kryze’ye dön</a>':'')}
- if(p==='help'){title='Nasıl oynanır?';body=['Boş karaya dokun, 8 askerle sınırını büyüt. Uzakta koloni kurmak için donanma veya uçak kullan.','Tarlayı nehre, madeni dağa, petrol kuyusunu çöle kur. Yapılar ikmal noktasıdır.','Savaş ilan et, ordu seç, düşman sınırına dokun. Kuleler ve dağlar savunmayı güçlendirir.','Ekonomini ve Dünya menüsündeki hedefleri takip et. Haritayı sürükle. İki parmakla veya tekerlekle yakınlaş. Boşluk duraklatır.','Harita verileri · Natural Earth'].map(card).join('')}
+ if(p==='help'){title='Nasıl oynanır?';body=['Boş karaya dokun, 8 askerle sınırını büyüt. Uzakta koloni kurmak için donanma veya uçak kullan.','Tarlayı nehre, madeni dağa, petrol kuyusunu çöle kur. Yapılar ikmal noktasıdır.','Rakip ülkeye dokun. Sınırdaysa piyade saldırır, arada boş kara varsa ordun o yöne ilerler. Özel birlikleri Ordu’dan seç. Ticaret ortaklarına ve müttefiklerine yanlışlıkla saldıramazsın.','Ekonomini ve Dünya menüsündeki hedefleri takip et. Haritayı sürükle. İki parmakla veya tekerlekle yakınlaş. Boşluk duraklatır.','Harita verileri · Natural Earth'].map(card).join('')}
  if(p==='awards'){title='Başarımlar';body=awards.map((x,i)=>card((profile.medals.includes(i)?icon('ok'):'—')+' '+x)).join('')}
  if(p==='shop'){title='TL Puan';body=shopBody()}
  if(p==='room'){title='Çevrim içi';body=card('Oda kodu · <b>'+code+'</b>'+note('Bağlı oyuncu · '+room.peers().length+' / 8'))+btn('copy','Kodu kopyala','w gap')+(room.host?'':btn('retry','Yeniden bağlan','w gap'))+btn('restart','Odadan ayrıl','w gap')}
@@ -421,10 +529,17 @@ function tap(i){
  if(!ready)return
  if(i<0||!land[i]){if(page)closePanel();else say('Karada bir nokta seç');return}
  if(!playing){selected=i;setup();return}
- target=i;if(aim)return issue(aim[0],i,aim[1]);show('cell')
+ target=i
+ if(aim)return issue(aim[0],i,aim[1])
+ if(owner[i]===me)return show('cell')
+ closePanel()
+ if(owner[i])return issue('strike',i,owner[i])
+ issue('grow',i)
 }
-function result(err){if(err){say(err);return}aim=null;hint();closePanel();hud();say('Emir uygulandı')}
-function issue(op,j=0,k=0){if(room&&!room.host){room.send({op,j,k});say('Emir gönderildi')}else result(cmd(me,op,j,k))}
+function result(err,quick=false){if(err){say(err);return}if(!quick){aim=null;hint();closePanel();say('Emir uygulandı')}hud()}
+function issue(op,j=0,k=0){let quick=op==='grow'||op==='strike'
+ if(room&&!room.host){room.send({op,j,k});if(!quick)say('Emir gönderildi')}
+ else{let err=cmd(me,op,j,k);result(err,quick);if(room&&!err)sync()}}
 function act(id){
  let [k,v,w]=id.split(':'),j=+v
  if(k==='plus'||k==='minus'){scale(z*(k==='plus'?1.45:1/1.45));return}
@@ -441,7 +556,6 @@ function act(id){
  case 'close':closePanel();aim=null;hint();break
  case 'pause':if(!room){paused=!paused;hud();say(paused?'Oyun duraklatıldı':'Devam ediliyor')}break
  case 'speed':speed=speed===1?2:speed===2?4:1;hud();break
- case 'grow':issue('grow',target);break
  case 'local':show('build',1);break
  case 'place':if(local)return issue('build',target,j)
  aim=['build',j];closePanel();hint(buildings[j][0]+' · Kendi toprağında boş bir kareye dokun');break
@@ -579,9 +693,9 @@ async function connect(retry=false){
  if(m.join)return welcome(r,from,m.join)
  let n=s.ns.find(t=>t?.conn===from);if(!n)return
  if(Array.isArray(m.look)&&m.look.every(Number.isInteger)&&m.look.length===2){n.flag=clamp(m.look[0],0,5);n.style=clamp(m.look[1],0,2);dirty=true;return}
- if(typeof m.op==='string'){let err=cmd(n.id,m.op,m.j,m.k);r.send({to:from,err});sync();hud()}
+ if(typeof m.op==='string'){let err=cmd(n.id,m.op,m.j,m.k);r.send({to:from,err,quick:m.op==='grow'||m.op==='strike'});if(!err)sync();hud()}
  }else if(from===r.peers()[1]?.id){
- if(m.to===r.ben){if(m.wait){$('shade').querySelector('p')?.replaceChildren('Önceki bağlantının kapanması bekleniyor…');return}if(m.fail)return lost(m.fail);if(playing)result(String(m.err||''));return}
+ if(m.to===r.ben){if(m.wait){$('shade').querySelector('p')?.replaceChildren('Önceki bağlantının kapanması bekleniyor…');return}if(m.fail)return lost(m.fail);if(playing)result(String(m.err||''),!!m.quick);return}
  if(typeof m.body!=='string'||m.body.length>18000)return
  if(m.part===0)chunks=[]
  if(m.part!==chunks.length*13200||chunks.length>80)return
