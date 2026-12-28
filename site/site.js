@@ -128,6 +128,9 @@ function list(){
  clearCards();
  const history=book(),f=favorites(),mode=order.value,term=clean(find.value.trim());
  const selected=term||filter.value||mode;
+ const hero=$('#bas');
+ hero.hidden=!!selected||!hero.firstElementChild;
+ if(selected)hero.querySelectorAll('video').forEach(v=>v.pause());
  const games=OY.filter(o=>visible(o)&&(mode!=='discuss'||trends.has(o.id))&&(!filter.value||filter.value===category(o))&&clean([o.ad,o.tur,o.yapimci,o.yazi].join(' ')).includes(term)&&(mode!=='fav'||f.has(o.id))&&(!['recent','popular'].includes(mode)||history[o.id]));
  const rank=o=>mode==='discuss'?trends.get(o.id):history[o.id]?.[mode==='recent'?'time':'count']||0;
  if(mode==='recent'||mode==='popular'||mode==='discuss')games.sort((a,b)=>rank(b)-rank(a));
@@ -321,8 +324,8 @@ function hesapPen() {
 
       await batch.commit(); } await F.deleteDoc(F.doc(db, 'efsane', u.uid)); for (const t of ['yorum', 'istek']) { const q = await F.getDocs(F.query(F.collection(db, t), F.where('uid', '==', u.uid))); for (const x of q.docs) await F.deleteDoc(x.ref); } const w = F.writeBatch(db); w.delete(F.doc(db, 'adlar', ben.ad.toLowerCase())); w.delete(F.doc(db, 'kullanici', u.uid)); await w.commit(); await F.deleteUser(u); pen.close(); mes('Hesabın silindi.'); } catch (e) { mes(hata(e)); } };
 }
-if (new URLSearchParams(location.search).has('giris')) setTimeout(() => { if (!ben) girisPen(!sonAd()); }, 2500);
-$('#giris').onclick = () => (ben ? hesapPen() : girisPen(!sonAd()));
+if (new URLSearchParams(location.search).has('giris')) setTimeout(() => { if (!ben) girisPen(false); }, 2500);
+$('#giris').onclick = () => (ben ? hesapPen() : girisPen(false));
 // ---------- mağaza: VIP alınca fiyatı kadar TL puan gelir, oyunlarda harcanır
 const FIYAT = v => parseInt(VT[v]?.fiyat) || 0, tlp = () => ben?.tl || 0;
 function magazaCiz() {
@@ -340,7 +343,7 @@ function oynaMagaza(o) {
   document.body.append(a); a.click(); a.remove();
 }
 function magazaPen(o) {
-  if (!ben) return girisPen(!sonAd()); const q = MG.durum(o.id); if (!q.k) return magazaCiz(); const ht = el('p', 'ht'), ic = [el('p', 's', `${tlp().toLocaleString('tr-TR')} TL puanın var. Oyun başka sekmede açıksa önce kapat.`)]; let mesgul = 0;
+  if (!ben) return girisPen(false); const q = MG.durum(o.id); if (!q.k) return magazaCiz(); const ht = el('p', 'ht'), ic = [el('p', 's', `${tlp().toLocaleString('tr-TR')} TL puanın var. Oyun başka sekmede açıksa önce kapat.`)]; let mesgul = 0;
   const sat = async (x, b) => { if (mesgul) return;
     {
       const item = q.liste.find(u => u.id === x.urun);
@@ -380,7 +383,7 @@ function magazaPen(o) {
 // ---------- VIP düğmeleri
 // kodu hesaba işler; 30 günlük kod, aynı üyeliğin kalan süresine eklenir
 async function kodKullan(i, ht, b) {
-  ht.textContent = ''; const c = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 8) { ht.textContent = 'Kod 8 harf ve rakam olmalı.'; return; } if (!K.firebase) { ht.textContent = 'Hesaplar daha açılmadı. Açılınca kodunu buraya yazabileceksin, kodunu sakla.'; return; } if (!ben) return girisPen(!sonAd()); b.disabled = true;
+  ht.textContent = ''; const c = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length !== 8) { ht.textContent = 'Kod 8 harf ve rakam olmalı.'; return; } if (!K.firebase) { ht.textContent = 'Hesaplar daha açılmadı. Açılınca kodunu buraya yazabileceksin, kodunu sakla.'; return; } if (!ben) return girisPen(false); b.disabled = true;
   try { const q = await F.getDoc(F.doc(db, 'kod', c)); if (!q.exists() || q.data().uid) throw { tr: q.exists() ? 'Bu kod kullanılmış.' : 'Böyle bir kod yok. Yazımı kontrol et.' }; const { vip: v, gun: g } = q.data(), es = duzey(ben); if (v < es) throw { tr: `Zaten ${VT[es].ad} üyesin. Kodu bir arkadaşına verebilirsin.` }; const son = v === es ? ben.vipBit.toMillis() : 0; if (g && son > Date.UTC(2090, 0, 1)) throw { tr: 'Üyeliğin zaten süresiz. Kodu bir arkadaşına verebilirsin.' };
     if (g && es && v > es && ben.vipBit.toMillis() > Date.UTC(2090, 0, 1) && ht.dataset.emin !== c) { ht.dataset.emin = c; throw { tr: `Süresiz ${VT[es].ad} üyeliğin var. Bu kod onu 1 aylık ${VT[v].ad} yapar, sonra ikisi de biter. Eminsen bir daha bas.` }; }
     const bit = g ? Math.max(Date.now(), son) + g * 864e5 : Date.UTC(2100, 0, 1), u = au.currentUser.uid, w = F.writeBatch(db); w.update(F.doc(db, 'kod', c), { uid: u }); w.update(F.doc(db, 'kullanici', u), { vip: v, vipBit: F.Timestamp.fromMillis(bit), kod: c, tl: tlp() + FIYAT(v) }); await w.commit(); i.value = ''; if (pen.open) pen.close(); mes(`${VT[v].ad} oldun, ${FIYAT(v)} TL puan geldi!${g ? ' Bitiş: ' + gun(new Date(bit)) : ''}`); } catch (e) { ht.textContent = hata(e); } b.disabled = false;
@@ -398,7 +401,7 @@ function teklif(k, v, now) {
 }
 let vipIslem = false;
 function vipPen(id) {
-  if (!ben || !au?.currentUser) return girisPen(!sonAd());
+  if (!ben || !au?.currentUser) return girisPen(false);
   if (vipIslem) return mes('Üyelik işlemi sürüyor.');
   const v = Number(id), ad = VT[v].ad, uid = au.currentUser.uid, fiyat = FIYAT(v);
   const bakiye = el('p','s','Bakiyen · '+tlp()+' TL puan'), ht = el('p','ht');
@@ -448,7 +451,7 @@ function yorumCiz() {
   const ta = $('#yf textarea'), b = $('#yf button'); ta.disabled = !ben || ben.yasak; b.disabled = false; b.textContent = !K.firebase ? 'Yakında' : ben ? 'Gönder' : 'Giriş yap'; if (!K.firebase) b.disabled = true; ta.placeholder = !K.firebase ? 'Yorum yazma yakında açılıyor.' : ben?.yasak ? 'Yorum yazman kapatıldı.' : !ben ? 'Yorum yazmak için giriş yap.' : sec ? `${OY.find(o => o.id === sec).ad} için ne gerekiyor?` : 'Ne gerekiyor, ne eklensin?';
   const L = YO.filter(q => (!sec || q.oyun === sec)).sort((a, b) => yeniB(b) - yeniB(a) || b.vip - a.vip || zaman(b) - zaman(a)); $('#yo').replaceChildren(...L.map(q => satir(q, 'yorum'))); if (K.firebase && !L.length) $('#yo').append(el('li', 's', 'Henüz yorum yok. İlkini sen yaz.'));
 }
-$('#yf').onsubmit = async e => { e.preventDefault(); if (!ben) return girisPen(!sonAd()); const ta = $('#yf textarea'), y = ta.value.trim(); if (!y) return; const b = $('#yf button'); b.disabled = true; try { const u = au.currentUser.uid, w = F.writeBatch(db); w.set(F.doc(F.collection(db, 'yorum')), { uid: u, ad: ben.ad, vip: duzey(ben), oyun: sec || 'genel', y, t: F.serverTimestamp() }); w.update(F.doc(db, 'kullanici', u), { sy: F.serverTimestamp() }); await w.commit(); ta.value = ''; } catch (q) { mes(hata(q)); } b.disabled = false; };
+$('#yf').onsubmit = async e => { e.preventDefault(); if (!ben) return girisPen(false); const ta = $('#yf textarea'), y = ta.value.trim(); if (!y) return; const b = $('#yf button'); b.disabled = true; try { const u = au.currentUser.uid, w = F.writeBatch(db); w.set(F.doc(F.collection(db, 'yorum')), { uid: u, ad: ben.ad, vip: duzey(ben), oyun: sec || 'genel', y, t: F.serverTimestamp() }); w.update(F.doc(db, 'kullanici', u), { sy: F.serverTimestamp() }); await w.commit(); ta.value = ''; } catch (q) { mes(hata(q)); } b.disabled = false; };
 // ---------- istekler
 const ayNo = () => { const d = new Date(); return d.getUTCFullYear() * 100 + d.getUTCMonth() + 1; };
 function istekCiz() {
@@ -459,7 +462,7 @@ function istekCiz() {
 }
 // günde bir oy; değeri üyeliğe göre (ayar.js)
 const oyNo = () => Math.floor((Date.now() + 108e5) / 864e5);
-async function oyVer(id, b) { if (!ben) return girisPen(!sonAd()); b.disabled = true; try { const w = F.writeBatch(db); w.set(F.doc(db, 'oy', `${au.currentUser.uid}_${oyNo()}`), { istek: id, t: F.serverTimestamp() }); w.update(F.doc(db, 'istek', id), { oy: F.increment(VT[duzey(ben)].oy) }); await w.commit(); oyum = id; mes('Oyun sayıldı.'); } catch (e) { mes(e.code === 'permission-denied' ? 'Bugünkü oyunu zaten verdin.' : hata(e)); } istekCiz(); }
+async function oyVer(id, b) { if (!ben) return girisPen(false); b.disabled = true; try { const w = F.writeBatch(db); w.set(F.doc(db, 'oy', `${au.currentUser.uid}_${oyNo()}`), { istek: id, t: F.serverTimestamp() }); w.update(F.doc(db, 'istek', id), { oy: F.increment(VT[duzey(ben)].oy) }); await w.commit(); oyum = id; mes('Oyun sayıldı.'); } catch (e) { mes(e.code === 'permission-denied' ? 'Bugünkü oyunu zaten verdin.' : hata(e)); } istekCiz(); }
 const oyBak = async () => { const u = au?.currentUser; oyum = ''; if (u && ben) try { oyum = (await F.getDoc(F.doc(db, 'oy', `${u.uid}_${oyNo()}`))).data()?.istek || ''; } catch { /* sonra */ } oyU = u?.uid + oyNo(); istekCiz(); };
 $('#if').onsubmit = async e => { e.preventDefault(); const ta = $('#if textarea'), y = ta.value.trim(); if (!y) return; const u = au.currentUser.uid, v = duzey(ben), dolu = new Set(IS.map(q => q.id)); const n = [...Array(VT[v].istek).keys()].find(n => !dolu.has(`${u}_${ayNo()}_${n}`)); if (n === undefined) return mes('Bu ayki isteklerin bitti.'); try { await F.setDoc(F.doc(db, 'istek', `${u}_${ayNo()}_${n}`), { uid: u, ad: ben.ad, vip: v, y, oy: 0, t: F.serverTimestamp() }); ta.value = ''; mes('İsteğin gönderildi.'); } catch (q) { mes(hata(q)); } };
 // ---------- yönetim (yalnız site sahibi görür)

@@ -475,7 +475,13 @@ if (window.KRYZE_C) {
   }
   $('#go').onclick = play;
   $('#pause').onclick = stop;
-  $('#reset').onclick = start;
+  $('#reset').onclick = () => {
+    const running = state === 'play';
+    if (running) stop();
+    if (state === 'ready' || state === 'end' ||
+        confirm('Yeni tur başlasın mı? Bu turun skoru sıfırlanacak.')) start();
+    else if (running) play();
+  };
   $('#sound').onclick = () => {
     $('#sound').textContent = (muted = !muted) ? 'Sessiz' : 'Ses';
   };
