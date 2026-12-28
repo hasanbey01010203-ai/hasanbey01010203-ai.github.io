@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --outfile=../cicek-moto/oyun.js && cp index.html oyun.css ../cicek-moto/",
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=eof --outfile=dist/oyun.js && cp index.html oyun.css dist/",
     "test": "node test/fizik.test.js && node test/parkur.test.js && node test/sprint.test.js",
     "standalone": "node standalone.mjs"
   },

@@ -17,34 +17,182 @@
     stil();
     const tel = matchMedia('(pointer:coarse)').matches, d = document.createElement('dialog'); d.setAttribute('aria-labelledby', 'kc-b');
     d.innerHTML = `<style>#kc{margin:auto;width:min(620px,calc(100vw - 28px));padding:clamp(20px,5vw,34px);background:#171a20;color:#eceef1;border:1px solid #2a2e37;border-radius:14px;font:16px/1.45 Archivo,system-ui,sans-serif;color-scheme:dark}#kc::backdrop{background:#07080bdd}#kc *{box-sizing:border-box}#kc h2{margin:0 0 18px;font:800 clamp(22px,5vw,29px)/1.1 Archivo,system-ui,sans-serif;font-stretch:125%;color:#eceef1}#kc .k{display:grid;grid-template-columns:1fr 1fr;gap:14px}#kc button{all:unset;box-sizing:border-box;cursor:pointer;padding:20px;border:1px solid #3a3f4a;border-radius:10px;background:#0f1115;color:#eceef1}#kc button:hover{border-color:#a0a6b1}#kc button:focus-visible{outline:3px solid #f0c33c;outline-offset:3px}#kc svg{display:block;height:52px;margin-bottom:14px;color:#f0c33c}#kc b{display:block;font-size:19px;margin-bottom:3px}#kc span,#kc p{color:#a0a6b1;font-size:14px}#kc p{margin:16px 0 0}#kc .tl{margin:0 0 20px;color:#eceef1;font-size:16.5px}#kc [data-o]{text-align:center;padding:14px}#kc [data-o] b{margin:0}#kc [data-o='1']{background:#f0c33c;border-color:#f0c33c;color:#17130a}#kc .tl b{margin:10px 0 0;font-size:18px}@media(max-width:430px){#kc .k{gap:10px}#kc button{padding:15px 13px}#kc b{font-size:16px}}</style>
-<h2 id="kc-b">Nereden oynuyorsun?</h2><div class="k"><button type="button" data-c="mobil"><svg viewBox="0 0 34 52" fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="30" height="48" rx="6"/><path d="M14 43h6" stroke-linecap="round"/></svg><b>Telefon ya da tablet</b><span>Normal grafik, akıcı oyun</span></button><button type="button" data-c="pc"><svg viewBox="0 0 66 52" fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="62" height="37" rx="5"/><path d="M33 39v10M20 50h26" stroke-linecap="round"/></svg><b>Bilgisayar</b><span>En gerçekçi grafik</span></button></div><p>İkisinde de hem klavye hem ekran tuşları çalışır.</p>`;
+<h2 id="kc-b">Nereden oynuyorsun?</h2><div class="k"><button type="button" data-c="mobil"><svg viewBox="0 0 34 52" fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="30" height="48" rx="6"/><path d="M14 43h6" stroke-linecap="round"/></svg><b>Telefon ya da tablet</b><span>Dokunmatik kontroller</span></button><button type="button" data-c="pc"><svg viewBox="0 0 66 52" fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="62" height="37" rx="5"/><path d="M33 39v10M20 50h26" stroke-linecap="round"/></svg><b>Bilgisayar</b><span>Klavye ve fare</span></button></div><p>Kontrol düzenini seç.</p>`;
     const h2 = d.querySelector('h2'), kk = d.querySelector('.k'), pp = d.querySelector('p'), ilk = [h2.textContent, kk.innerHTML, pp.textContent], odak = () => d.querySelector(`[data-c=${oku('kryze-cihaz') || (tel ? 'mobil' : 'pc')}]`)?.focus();
     if (!KENDI(yol)) { h2.textContent = CAN(yol) ? 'Yapımcı: Can Karabıyık' : 'Bu oyun Hasan Çiçek\'indir'; pp.innerHTML = 'Oyunu, kodunu, resimlerini ya da seslerini kopyalamak, çoğaltmak ve başka yerde yayınlamak yasaktır.<br><b>Her türlü kopyalama işlemi yasaktır.</b>'; pp.className = 'tl'; pp.id = 'kc-t'; d.setAttribute('aria-describedby', 'kc-t'); kk.before(pp); kk.innerHTML = '<button type="button" data-o="1"><b>Okudum, onaylıyorum</b></button><button type="button" data-o="0"><b>Vazgeç</b></button>'; }
     let cih = ''; const ikinci = () => { d.querySelector('h2').textContent = 'Nasıl oynayacaksın?'; d.querySelector('p').textContent = new URL(yol,location.href).pathname === '/ulke.html' ? 'Özel oda kur, kodla katıl veya dünya savaşına gir. Tek kişilik seferin ayrı kaydedilir.' : new URL(yol,location.href).pathname === '/anime-dle.html' ? 'İki kişi aynı cihazda sırayla tahmin eder. Karakteri bilen kazanır.' : CAN(yol) ? 'İki kişi aynı cihazda sırayla oynar. En yüksek puan kazanır.' : 'Kayıt ortak: tek kişilikte kazandıkların çok oyunculuda da durur.'; d.querySelector('.k').innerHTML = `<button type="button" data-m="tek"><svg viewBox="0 0 34 52" fill="none" stroke="currentColor" stroke-width="3"><circle cx="17" cy="15" r="9"/><path d="M3 48c0-11 6-17 14-17s14 6 14 17" stroke-linecap="round"/></svg><b>Tek kişilik</b><span>Kendi başına oyna</span></button><button type="button" data-m="cok"><svg viewBox="0 0 70 52" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="15" r="9"/><path d="M8 48c0-11 7-17 16-17s16 6 16 17M45 7a9 9 0 0 1 0 17M50 32c8 2 12 8 12 16"/></svg><b>Çok oyunculu</b><span>${CAN(yol) ? 'Aynı cihazda sırayla' : 'Arkadaşlarınla aynı oyunda'}</span></button>`; d.querySelector(`[data-m=${oku('kryze-mod') === 'cok' ? 'cok' : 'tek'}]`).focus(); };
-    d.id = 'kc'; d.addEventListener('click', e => { const b = e.target.closest?.('button'); if (b?.dataset.o) { if (b.dataset.o === '0') { if (kapanir) d.close(); else location.href = '/'; return; } onayda(); if (yalniz) return; h2.textContent = ilk[0]; kk.innerHTML = ilk[1]; pp.textContent = ilk[2]; pp.className = ''; d.removeAttribute('aria-describedby'); kk.after(pp); odak(); } else if (b?.dataset.c) { cih = b.dataset.c; yaz('kryze-cihaz', cih); if (davet && !site) bitti(cih, 'cok'); else ikinci(); } else if (b) { yaz('kryze-mod', b.dataset.m); bitti(cih, b.dataset.m); } else if (e.target === d && kapanir) d.close(); }); d.addEventListener('cancel', e => { if (!kapanir) e.preventDefault(); }); d.addEventListener('close', () => { if (kapanir) d.remove(); else d.showModal(); });
+    d.id = 'kc'; d.addEventListener('click', e => { const b = e.target.closest?.('button'); if (b?.dataset.o) { if (b.dataset.o === '0') { if (kapanir) d.close(); else location.href = '/'; return; } onayda(); if (yalniz) return; h2.textContent = ilk[0]; kk.innerHTML = ilk[1]; pp.textContent = ilk[2]; pp.className = ''; d.removeAttribute('aria-describedby'); kk.after(pp); odak(); } else if (b?.dataset.c) { cih = b.dataset.c; yaz('kryze-cihaz', cih); if (davet && !site) bitti(cih, 'cok'); else ikinci(); } else if (b?.dataset.m) { yaz('kryze-mod', b.dataset.m); bitti(cih, b.dataset.m); } else if (e.target === d && kapanir) d.close(); }); d.addEventListener('cancel', e => { if (!kapanir) e.preventDefault(); }); d.addEventListener('close', () => { if (kapanir) d.remove(); else d.showModal(); });
+    if(!yalniz&&!CAN(yol)&&!yol.includes('ulke.html')){
+      const label=document.createElement('label'),select=document.createElement('select');
+      label.style.cssText='display:flex;gap:14px;align-items:center;margin-top:14px;font:14px system-ui';
+      select.style.cssText='background:#183536;color:#fff;padding:10px;border-radius:10px;flex:1';
+      for(const [key,name] of [['auto','Otomatik'],['0','Akıcı'],['1','Dengeli'],['2','Yüksek']])select.add(new Option(name,key));
+      select.value=oku('kryze-perf')||'auto';
+      select.onchange=()=>yaz('kryze-perf',select.value);
+      label.append('Grafik tercihi',select);d.append(label);
+    }
     document.body.append(d); d.showModal(); if (KENDI(yol)) odak(); else kk.firstChild.focus();
   }
-  // hesap açıksa bu oyunun kaydını indir; iki farklı kayıt varsa oyuncuya sor
-  const YOL = p => new URL(p, location.href).pathname.split('/')[1], fren = (s, n) => Promise.race([s, new Promise(r => setTimeout(() => r(''), n))]), oy = async p => (await import('/site/bulut.js')).OYUN[YOL(p)];
-  async function kayit(yol) {
-    if (CAN(yol) || new URL(yol,location.href).pathname === '/ulke.html') return;
-    if (!oku('kryze-uid')) return; const d = document.getElementById('kc'); d.querySelector('h2').textContent = 'Kaydın geliyor'; d.querySelector('.k').innerHTML = ''; d.querySelector('p').textContent = '';
-    try { const c = await fren((async () => (await import('/site/bulut.js')).indir(await oy(yol)))(), 7000); if (!c) return; d.querySelector('h2').textContent = 'Hangi kayıtla devam?'; d.querySelector('p').textContent = 'Seçmediğin kaydın üstüne yazılır.'; d.querySelector('.k').innerHTML = '<button type="button"><b>Hesabımdaki</b><span>Başka cihazda oynadığın</span></button><button type="button"><b>Bu cihazdaki</b><span>Burada oynadığın</span></button>'; const [a, b] = d.querySelectorAll('.k button'); await new Promise(r => { a.onclick = e => { e.stopPropagation(); c.hesap(); r(); }; b.onclick = e => { e.stopPropagation(); c.cihaz(); r(); }; }); } catch (e) { console.warn('kayıt gelmedi', e); }
+  // Eski oyunların sabit anahtarları yalnızca etkin oyuncunun çalışma kopyasıdır.
+  const uid = () => oku('kryze-uid') || 'konuk';
+  const OYUN = {'ulke.html':'ulke','kripto-garaj.html':'kripto-garaj','yilan.html':'yilan',
+    'yildiz-avcisi.html':'yildiz-avcisi','anime-dle.html':'anime-dle',abyssal:'abyssal',
+    'blood-mirror':'blood-mirror','honey-legends-simulator':'honey','ucak-atolyesi':'ucak',
+    'hirt-simulator':'hirt','hasan-cicek-satranc':'satranc','cicek-moto':'moto'};
+  const keys = {abyssal:/^abyssal-v1$/,'blood-mirror':/^bloodmirror1$/,honey:/^honey-legends-save$/,
+    ucak:/^yanik-lastik-v1$/,hirt:/^hirt-(son|kayit-\d+)$/,satranc:/^cicek-satranc-1$/,moto:/^cicek-moto-1$/,
+    'kripto-garaj':/^kripto\.garaj\.1$/,'anime-dle':/^anime_karakter_dle_state_v6(_duo)?$/,
+    yilan:/^kryze-rekor-\/yilan\.html$/,'yildiz-avcisi':/^kryze-rekor-\/yildiz-avcisi\.html$/};
+  const owns = (o,k) => o==='ulke' ? ['','-profil','-edge','-stil'].some(s=>k==='ulke-6-'+uid()+s) : !!keys[o]?.test(k);
+  const meta = o => 'kryze-ks:'+o+(o==='ulke'?':'+uid():'');
+  function state(o){
+    const value=JSON.parse(localStorage.getItem(meta(o))||'{}');
+    if(!value||typeof value!=='object'||Array.isArray(value)||(value.n!==undefined&&(!Number.isSafeInteger(value.n)||value.n<0)))throw Error('Kayıt bilgisi geçersiz');
+    return value;
+  }
+  const snapshot = o => Object.fromEntries(Object.keys(localStorage).filter(k=>owns(o,k)).sort().map(k=>[k,localStorage.getItem(k)]));
+  function replace(o,v,d){
+    const ls=localStorage, prev=snapshot(o), before=ls.getItem(meta(o));
+    function write(values,m){
+      for(const k of Object.keys(snapshot(o))) if(!Object.hasOwn(values,k))ls.removeItem(k);
+      for(const [k,x] of Object.entries(values))ls.setItem(k,x);
+      if(m===null)ls.removeItem(meta(o));else ls.setItem(meta(o),m);
+    }
+    if(!v||Array.isArray(v)||typeof v!=='object'||Object.entries(v).some(([k,x])=>!owns(o,k)||typeof x!=='string'))throw Error('Kayıt biçimi hatalı');
+    try{write(v,JSON.stringify(d))}catch(e){write(prev,before);throw e}
+  }
+  function activate(o){
+    if(!o)return;
+    const u=uid(),d=state(o);
+    if(!d.u){localStorage.setItem(meta(o),JSON.stringify({...d,u}));return}
+    if(d.u===u)return;
+    const slot=id=>'kryze-oyuncu:'+o+':'+id;
+    localStorage.setItem(slot(d.u),JSON.stringify({d,v:snapshot(o)}));
+    const next=JSON.parse(localStorage.getItem(slot(u))||'null');
+    if(next&&next.d.u!==u)throw Error('Hesap uyuşmuyor');
+    replace(o,next?.v||{},next?.d||{u});
+    localStorage.removeItem(slot(u));
+  }
+  window.KryzeSave={OYUN,uid,owns,meta,state,snapshot,replace,activate};
+  const YOL = p => new URL(p, location.href).pathname.split('/')[1];
+  function choice(d,title,message,items){
+    d.querySelector('h2').textContent=title;
+    d.querySelector('p').textContent=message;
+    const container=d.querySelector('.k');
+    container.replaceChildren();
+    return new Promise(resolve=>{
+      d.addEventListener('close',()=>resolve(-1),{once:true});
+      items.forEach(([label,sub],i)=>{
+        const b=document.createElement('button'),l=document.createElement('b'),s=document.createElement('span');
+        l.textContent=label;s.textContent=sub||'';b.append(l,s);
+        b.onclick=e=>{e.stopPropagation();container.replaceChildren();resolve(i)};
+        container.append(b);
+      });
+      container.firstChild.focus();
+    });
+  }
+  async function kayit(yol){
+    const o=OYUN[YOL(yol)],d=document.getElementById('kc');
+    if(!o)return true;
+    while(d.open){
+      const ctl=new AbortController();
+      d.addEventListener('close',()=>ctl.abort(),{once:true});
+      let timer;
+      try{
+        activate(o);
+        if(uid()==='konuk'&&!Object.keys(snapshot(o)).length)return true;
+        d.querySelector('h2').textContent='Kayıt kontrol ediliyor';
+        d.querySelector('.k').replaceChildren();d.querySelector('p').textContent='';
+        const c=await Promise.race([
+          import('/site/bulut.js?v=k3').then(b=>b.indir(o,ctl.signal)),
+          new Promise((_,no)=>{timer=setTimeout(()=>{ctl.abort();no(Error('Bulut yanıt vermedi.'))},7000)})
+        ]);
+        clearTimeout(timer);
+        if(c){
+          const answer=await choice(d,'Hangi kayıtla devam?', 'Diğer sürüm cihazda yedeklenir.',[['Hesabımdaki',c.cloud],['Bu cihazdaki',c.local]]);
+          if(answer<0)return false;
+          await (answer?c.cihaz():c.hesap());
+        }
+        return d.open;
+      }catch(e){
+        clearTimeout(timer);
+        if(!d.open)return false;
+        const offline=e.name==='AbortError'||ctl.signal.aborted||e.code==='unavailable'||!navigator.onLine;
+        const answer=await choice(d,'Kayıt doğrulanamadı',e.tr||'Cihazdaki ilerlemen korunuyor.',[['Tekrar dene'],[offline?'Cihazdan devam et':'Ana sayfaya dön',offline?'Bulut kaydı daha sonra kontrol edilir.':'']]);
+        if(answer<0)return false;
+        if(answer===1){
+          if(offline){try{if(state(o).u===uid())return true}catch{}}
+          location.assign('/');return false;
+        }
+      }
+    }
+    return false;
+  }
+  function maintenance(){
+    try{return JSON.parse(oku('kryze-site'))?.bakim===true}catch{return false}
+  }
+  if(!site&&maintenance()){
+    bosalt();const back=document.createElement('a');back.style.color='#fff';back.href='/';back.textContent='Bakım sürüyor · Ana sayfaya dön';document.body.append(back);return;
   }
   if (site) { // ana sayfa: oyun bağlantısına basınca sor
-    addEventListener('click', e => { const a = e.target.closest?.('a[data-oyun]'); if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); let git = a.href; sor(async (c, m) => { await kayit(a.href); const d = document.getElementById('kc'); if (!d) return; d.remove(); location.href = ek(git, c, m); }, true, () => { git = onayla(a.href); }, false, a.href); });
+    addEventListener('click', e => { const a = e.target.closest?.('a[data-oyun]'); if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if(document.getElementById('kc')?.open)return; if(maintenance()){document.getElementById('duy').scrollIntoView();return} let git = a.href; sor(async (c, m) => { if(!await kayit(a.href))return; const d = document.getElementById('kc'); if (!d) return; d.remove(); location.href = ek(git, c, m); }, true, () => { git = onayla(a.href); }, false, a.href); });
     return;
   }
-  const bosalt = () => { window.stop(); document.documentElement.style.cssText = 'background:#0f1115;height:100%'; if (!document.body) document.documentElement.append(document.createElement('body')); document.body.style.background = '#0f1115'; };
+  function bosalt() { window.stop(); document.documentElement.style.cssText = 'background:#0f1115;height:100%'; if (!document.body) document.documentElement.append(document.createElement('body')); document.body.style.background = '#0f1115'; };
   if (sec !== 'pc' && sec !== 'mobil' || mod !== 'tek' && mod !== 'cok') { // oyuna doğrudan gelindi: önce sor, sonra yükle
     bosalt(); let git = location.href;
-    sor(async (c, m) => { await kayit(location.href); location.replace(ek(git, c, m)); }, false, () => { git = onayla(location.href); }); return;
+    sor(async (c, m) => { if(!await kayit(location.href))return; location.replace(ek(git, c, m)); }, false, () => { git = onayla(location.href); }); return;
   }
-  if (!onayli()) { bosalt(); sor(null, false, () => { const u = onayla(location.href); if (u === location.href) location.reload(); else location.replace(u); }, true); return; } // hazır bağlantıyla gelindi: yalnız onay
-  let guc = 1; try { const g = document.createElement('canvas').getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); guc = /swiftshader|llvmpipe|software|basic render/i.test(n) ? 0 : /nvidia|geforce|rtx|gtx|radeon (rx|pro)|apple m\d|arc\(tm\) [ab]\d/i.test(n) ? 2 : 1; g.getExtension('WEBGL_lose_context')?.loseContext(); } catch { guc = 0; }
+  if (!onayli()) { bosalt(); sor(null, false, async () => { if(!await kayit(location.href))return; const u = onayla(location.href); if (u === location.href) location.reload(); else location.replace(u); }, true); return; } // hazır bağlantıyla gelindi: yalnız onay
+  let guc = 1;
+  const override=oku('kryze-perf');
+  if(['0','1','2'].includes(override))guc=Number(override);
+  else if(!CAN(location.href)&&location.pathname!=='/ulke.html')try { const g = document.createElement('canvas').getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); guc = /swiftshader|llvmpipe|software|basic render/i.test(n) ? 0 : /nvidia|geforce|rtx|gtx|radeon (rx|pro)|apple m\d|arc\(tm\) [ab]\d/i.test(n) ? 2 : 1; g.getExtension('WEBGL_lose_context')?.loseContext(); } catch { guc = 0; }
   const k = 'kryze-cihaz:' + location.pathname.split('/')[1]; window.KRYZE_C = { cihaz: sec, mod, yeni: oku(k) !== sec, guc }; yaz(k, sec); window.KRYZE_C.ad = oku('kryze-ad') || '';
-  if (CAN(location.href) || location.pathname === '/ulke.html') return;
-  if (oku('kryze-uid')) { let dur = 0; const gonder = async () => { if (dur) return; try { const b = await import('/site/bulut.js'); if (!await b.yukle(b.OYUN[location.pathname.split('/')[1]])) dur = 1; } catch (e) { console.warn('kayıt yüklenemedi', e); } }; setTimeout(gonder, 20000); setInterval(gonder, 180000); document.addEventListener('visibilitychange', () => { if (document.hidden) gonder(); }); }
+  if(sec==='mobil')addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||e.target?.closest?.('input,textarea,select,[contenteditable=true],[role=textbox]'))return;
+    if(/^(Key[WASD]|Arrow(Up|Left|Down|Right))$/.test(e.code)&&!document.querySelector('dialog[open]'))e.stopImmediatePropagation();
+  },true);
+  const game=OYUN[YOL(location.href)],user=uid();
+  if(!game)return;
+  try{activate(game)}catch{
+    bosalt();document.body.textContent='Kayıt alanı açılamadı. Tarayıcı depolamasını kontrol et.';
+    const back=document.createElement('a');back.href='/';back.textContent=' Ana sayfa';document.body.append(back);return;
+  }
+  addEventListener('storage',e=>{if((e.key==='kryze-uid'||!e.key)&&user!==uid())location.replace('/')});
+  try{
+    const key='kryze-kitap:'+user,book=JSON.parse(oku(key)||'{}'),row=book[game]||{};
+    book[game]={time:Date.now(),count:(row.count||0)+1};
+    yaz(key,JSON.stringify(book));yaz('kryze-son-oyun',game);
+  }catch{}
+  let saving=false,again=false,toast,hide;
+  function status(text,bad=false){
+    if(!document.body)return;
+    if(!toast){
+      toast=document.createElement('output');
+      toast.style.cssText='position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:90vw;width:max-content;padding:6px 12px;border-radius:12px;background:#072629ee;font:13px system-ui;z-index:2147483646;pointer-events:none';
+      document.body.append(toast);
+    }
+    toast.style.color=bad?'#ffd185':'#acf7db';toast.hidden=false;toast.textContent=text;
+    clearTimeout(hide);hide=setTimeout(()=>toast.hidden=true,bad?6000:2000);
+  }
+  async function send(){
+    if(saving){again=true;return}
+    saving=true;
+    const t=setTimeout(()=>status('Kaydediliyor…'),500);
+    try{
+      const b=await import('/site/bulut.js?v=k3'),result=await b.yukle(game,user);
+      if(result==='cloud')status('Buluta kaydedildi');
+      else if(result==='device'&&toast?.textContent==='Kaydediliyor…')status('Cihazda yedeklendi');
+      else if(result==='local'&&user!=='konuk')status('Çevrimdışı · Cihazda yedeklendi');
+      else if(toast?.textContent==='Kaydediliyor…')toast.hidden=true;
+    }catch(e){status(e.tr||'Kayıt eşitlenemedi. Yeniden denenecek.',true)}
+    finally{clearTimeout(t);saving=false;if(again){again=false;setTimeout(send,300)}}
+  }
+  setTimeout(send,12000);setInterval(send,90000);
+  addEventListener('online',send);addEventListener('offline',()=>status('Çevrimdışı · Yerel kayıt',true));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)send()});
+  if(CAN(location.href)||game==='ulke'||game==='kripto-garaj')return;
   // oyun içi TL puan mağazası
-  if (/^https?:/.test(location.protocol)) addEventListener('load', () => setTimeout(() => import('/site/oyun-magaza.js').catch(e => console.warn('mağaza açılamadı', e)), 1200));
+  if (/^https?:/.test(location.protocol)) addEventListener('load', () => setTimeout(() => import('/site/oyun-magaza.js?v=k3').catch(e => console.warn('mağaza açılamadı', e)), 1200));
 })();

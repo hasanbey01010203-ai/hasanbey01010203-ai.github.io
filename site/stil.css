@@ -129,3 +129,42 @@ main>div>#bas{padding-top:4px}#bas a{grid-template-columns:1fr;border-radius:18p
 @media(max-width:480px){#mgl li{grid-template-columns:92px 1fr}#mgl .dg{grid-column:2;justify-self:start;margin-top:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .oyb+.lnk{margin-left:16px}#kc{background:var(--k)!important;border-color:var(--c)!important}
+
+/* Kütüphane */
+.iskelet{background:var(--k);min-height:400px;padding:32px;border-radius:22px;color:var(--s)}
+.bul{display:grid;grid-template-columns:1fr minmax(146px,18%) minmax(174px,22%);gap:10px;margin:0 0 20px}
+.bul>*{background:var(--k);border:1px solid var(--c);min-height:46px;border-radius:14px;width:100%;padding:0 14px}
+#temizle{min-height:44px;margin-bottom:12px}
+#bas,.oy,.oy .r{position:relative}
+.oy .r{aspect-ratio:16/9}
+.oy.b1{grid-column:1/-1;max-width:480px}
+.oy a{display:block}
+.oy .r video,#bas .r video{position:absolute;inset:0;height:100%;pointer-events:none}
+#bas .r img{position:absolute;inset:0}
+.kart-arac{position:absolute;display:flex;right:6px;top:6px;border-radius:26px;background:#061b20d9;box-shadow:0 2px 10px #001c2140}
+#bas .kart-arac{top:calc(clamp(28px,3.6vw,48px) + 12px);right:12px}
+.kart-arac button{border:0;border-radius:50%;width:42px;height:42px;background:none;display:grid;place-items:center;color:#fff;cursor:pointer}
+.kart-arac button:hover{background:#fff2}
+.kart-arac svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.kart-arac [aria-pressed=true] svg{color:var(--v);fill:currentColor}
+.detay-film{width:100%;aspect-ratio:16/9;border-radius:14px;margin:12px auto}
+#pen h3{margin:18px 0 6px}
+#dev img{height:38px;object-fit:cover}
+@media(max-width:760px){
+ #bas .kart-arac{top:14px}
+ #bas .r{aspect-ratio:16/9}
+ .bul{grid-template-columns:1fr 1.25fr}
+ .bul input{grid-column:1/-1}
+ .bul select{font-size:14px;padding:0 6px}
+ .kart-arac button{width:38px;height:38px}
+ .kart-arac svg{width:19px}
+ .iskelet{min-height:calc(56vw + 285px)}
+}
+.profil{display:grid;gap:12px}
+.profil input[type=checkbox]{display:inline-block;width:20px;height:20px;vertical-align:middle;margin-right:10px;accent-color:var(--v)}
+.profil .avatarlar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.avatarlar button{padding:0;border-radius:16px}
+.avatarlar .ms-resim{max-width:100%}
+.avatarlar button[aria-pressed=true]{background:var(--c);border-color:var(--v)}
+#bas:has(.iskelet)~section{visibility:hidden}
+#mes{pointer-events:none}

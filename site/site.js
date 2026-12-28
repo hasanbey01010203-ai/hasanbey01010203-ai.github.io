@@ -1,31 +1,135 @@
-import * as MG from './magaza.js';
+import * as MG from './magaza.js?v=k3';
 const K = window.KRYZE, $ = q => document.querySelector(q), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const YEREL = /^(localhost|127\.)/.test(location.hostname) && new URLSearchParams(location.search).has('deneme');
 const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], gun = d => { d = d instanceof Date ? d : new Date(d + 'T12:00'); return `${d.getDate()} ${AY[d.getMonth()]}`; };
-const mes = t => { const m = $('#mes'); m.textContent = t; m.classList.add('a'); clearTimeout(mes.t); mes.t = setTimeout(() => m.classList.remove('a'), 3400); };
+const mes = t => {
+  if($('#pen')?.open){
+    let note=$('#pen output');if(!note){note=el('output','ye');$('#pen').prepend(note)}
+    note.textContent=t;note.scrollIntoView({block:'nearest'});return;
+  }
+  const m = $('#mes'); m.textContent = t; m.classList.add('a'); clearTimeout(mes.t); mes.t = setTimeout(() => m.classList.remove('a'), 3400); };
+
 let F, db, au, ben = null, yonetici = false, sec = '', kapat = [];
 // ---------- oyunlar
-// oyundan çekilmiş sessiz film; ekrana girince oynar. Hareket istemeyen cihazda kare durur.
-const HR = !matchMedia('(prefers-reduced-motion:reduce)').matches && !navigator.connection?.saveData, goz = new IntersectionObserver(L => L.forEach(e => { if (e.isIntersecting) { if (e.target.preload === 'none') e.target.preload = 'auto'; e.target.play().catch(() => {}); } else e.target.pause(); }), { rootMargin: '120px' });
-const kare = o => { const p = `/site/img/${o.img}.webp`; if (!HR) { const i = el('img'); i.src = p; i.alt = `${o.ad} oyunundan bir kare`; return i; } const v = el('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'none'; v.poster = p; v.ariaLabel = `${o.ad} oyunundan görüntü`; v.src = `/site/film/${o.img}.mp4`; goz.observe(v); return v; };
-// en yeni çıkan oyun en üstte; aynı gün çıkanlarda ayar.js sırası geçerli
-const cik = o => o.cikis || o.tarih, OY = [...K.oyunlar].sort((a, b) => cik(b).localeCompare(cik(a)));
-const SON = 'kryze-son-oyun', sonOyun = () => { try { return localStorage.getItem(SON); } catch { return ''; } };
-addEventListener('click', e => { const a = e.target.closest?.('[data-oyun]'); if (a) try { localStorage.setItem(SON, a.dataset.oyun); } catch { /* kapalı */ } }, true);
-// yönetici bir oyunu siteden kaldırabilir; seçim tarayıcıda da durur ki sayfa açılırken görünüp kaybolmasın
-let SA = { gizli: [], duyuru: '' }; try { SA = { ...SA, ...JSON.parse(localStorage.getItem('kryze-site') || '{}') }; } catch { /* yok */ }
-function oyCiz() {
-  const L = OY.filter(o => !SA.gizli.includes(o.id)); goz.disconnect(); $('#bas').replaceChildren(); $('#liste').replaceChildren(); $('#bas').hidden = !L.length; $('#liste-b').hidden = L.length < 2; $('#duy').textContent = SA.duyuru; $('#duy').hidden = !SA.duyuru; if (!L.length) return;
-  function kredi(o) {
-    if (!o.yapimci) return [];
-    return [el('span','oy-yazar','Yapımcı · '+o.yapimci)];
-  }
-  const bag = o => { const a = el('a'); a.href = o.url; a.dataset.oyun = o.id; return a; };
-  { const o = L[0], a = bag(o), i = kare(o), m = el('div', 'm'), r = el('span', 'r'); i.fetchPriority = 'high'; r.append(i); m.append(el('span', 'ye', `En yeni oyun · ${gun(cik(o))}`), el('h1', '', o.ad), el('p', '', o.yazi), el('span', 's', o.yapimci ? o.tur.replace(' · '+o.yapimci,'') : o.tur), ...kredi(o), el('span', 'dg an', 'Hemen oyna')); a.append(m, r); $('#bas').append(a); }
-  // satırlar hep dolu bitsin: dörde bölünmeyen sayıda baştakiler üçerli (gerekirse ikili) büyük durur
-  const G = L.slice(1), n = G.length, uc = [0, 9, 6, 3][n % 4]; G.forEach((o, i) => { const a = bag(o), r = el('span', 'r'); a.className = 'oy ' + (n < uc ? (n === 2 || (n === 5 && i < 2) ? 'b2' : n === 1 ? 'b1' : 'b3') : i < uc ? 'b3' : ''); r.append(kare(o)); a.append(r, el('h3', '', o.ad), el('span', 's', o.tur), ...(o.yapimci && o.yeni === 'Yapımcı · '+o.yapimci ? [] : [el('span', 'ye', o.yeni)]), ...kredi(o)); $('#liste').append(a); });
-  const o = L.find(q => q.id === sonOyun()), d = $('#dev'); d.hidden = !o; if (o) { d.href = o.url; d.dataset.oyun = o.id; const i = el('img'); i.src = `/site/img/${o.img}.webp`; i.alt = ''; d.replaceChildren(i, el('span', '', `${o.ad}: devam et`)); }
+// İlk kare sabit kalır. Yalnızca seçilen kart oynatılır.
+const HR=matchMedia('(prefers-reduced-motion:reduce)');
+let playing;
+function stop(){
+  if(!playing)return;
+  playing.pause();playing.removeAttribute('src');playing.load();playing.remove();playing=null;
 }
+function preview(link,frame,o){
+  const play=()=>{
+    if(HR.matches||navigator.connection?.saveData||document.hidden)return;
+    stop();
+    const v=playing=el('video');
+    v.muted=v.loop=v.playsInline=true;
+    v.setAttribute('aria-hidden','true');
+    v.src='/site/film/'+o.img+'.mp4';v.hidden=true;
+    v.onplaying=()=>v.hidden=false;
+    frame.append(v);
+    v.play().catch(()=>{if(playing===v)stop()});
+  };
+  let timer;
+  link.onpointerenter=e=>{if(e.pointerType==='mouse')timer=setTimeout(play,350)};
+  link.onfocus=()=>{if(link.matches(':focus-visible'))play()};
+  link.onblur=link.onpointerleave=()=>{clearTimeout(timer);if(frame.contains(playing))stop()};
+}
+document.addEventListener('visibilitychange',stop);
+addEventListener('hashchange',stop);
+const cik=o=>o.cikis||o.tarih,OY=[...K.oyunlar].sort((a,b)=>cik(b).localeCompare(cik(a)));
+const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+const who=()=>window.KryzeSave.uid(),book=()=>read('kryze-kitap:'+who(),{}),favorites=()=>{
+  const saved=read('kryze-fav:'+who(),[]);return new Set(Array.isArray(saved)?saved:[]);
+};
+const clean=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const group={ulke:'Strateji',satranc:'Strateji',moto:'Sürüş',ucak:'Sürüş','kripto-garaj':'Simülasyon',hirt:'Simülasyon',abyssal:'Macera',honey:'Macera','blood-mirror':'Macera'};
+const category=o=>group[o.id]||'Mini oyun';
+let trends=new Map();
+const find=$('#ara'),filter=$('#kategori'),order=$('#sirala');
+for(const g of new Set(OY.map(category)))filter.add(new Option(g,g));
+let SA={gizli:[],duyuru:'',...read('kryze-site',{})};
+if(!Array.isArray(SA.gizli))SA.gizli=[];
+const visible=o=>!Array.isArray(SA.gizli)||!SA.gizli.includes(o.id);
+const bag=o=>{const a=el('a');a.href=o.url;a.dataset.oyun=o.id;return a};
+function cover(o,first=false){
+ const i=el('img');i.alt='';i.width=640;i.height=360;
+ if(first)i.fetchPriority='high';else i.loading='lazy';
+ i.src='/site/img/'+o.img+'.webp';return i;
+}
+function controls(o){
+ const tools=el('div','kart-arac'),star=el('button'),details=el('button');
+ star.innerHTML='<svg viewBox="0 0 24 24"><path d="m12 3 3 6 6.6.8-4.8 4.7 1.2 6.6-6-3.2-6 3.2 1.2-6.6L2.4 9.8 9 9z"/></svg>';
+ star.ariaLabel=o.ad+' favori';star.setAttribute('aria-pressed',favorites().has(o.id));
+ star.onclick=()=>{
+   const f=favorites();if(f.has(o.id))f.delete(o.id);else f.add(o.id);
+   try{localStorage.setItem('kryze-fav:'+who(),JSON.stringify([...f]))}catch{return mes('Favoriler bu cihazda saklanamadı.')}
+   star.setAttribute('aria-pressed',f.has(o.id));
+   if(order.value==='fav')list();
+ };
+ details.ariaLabel=o.ad+' ayrıntılar';
+ details.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>';
+ details.onclick=()=>{
+   const hints={
+     ulke:'Haritada bir başlangıç noktası seç ve ilk şehrini kur.',
+     'anime-dle':'İlk tahminini yaz, ardından renkli ipuçlarıyla seçenekleri daralt.',
+     'yildiz-avcisi':'Gemiyi sürükle veya A ve D ile yönlendir. Kırmızı meteorlardan kaç.',
+     yilan:'İlk elma tam karşında. Elmayı aldıktan sonra yukarı dön.',
+     'kripto-garaj':'Meydanda altın topla. Garajda ilk kartını alıp boş bir yuvaya tak.',
+     abyssal:'İskeleden denize bak. Atış için basılı tut ve bırak. Isırma işaretinde çek.',
+     moto:'Motorunu seç. Gazı kademeli artır ve ilk viraja girmeden frenle.',
+     'blood-mirror':'Fenerini yak, ayna kırıklarını ara ve sesleri takip et.',
+     ucak:'Uçak ve pist seç. Gazı kademeli aç, hızlanınca burnu hafifçe kaldır.',
+     honey:'Çiçeklerden polen topla. Çantanı kovanda bala dönüştür.',
+     hirt:'Haritadan ilk görevi seç, mahallende rotayı takip et.',
+     satranc:'İlk maçında kolay bir bot seç. Önce merkezdeki bir piyonu oyna.'
+   };
+   const a=bag(o),v=el('video','detay-film'),history=book()[o.id];
+   v.src='/site/film/'+o.img+'.mp4';v.controls=v.playsInline=v.muted=true;v.preload='none';v.poster=cover(o).src;
+   a.textContent='Oyna';a.className='dg an';a.onclick=()=>pen.close();
+   const d=pencere(o.ad,v,el('p','',o.yazi),el('p','s',o.tur+' · '+o.yapimci),
+     el('h3','','İlk adım'),el('p','',hints[o.id]||o.yazi),el('h3','','Güncellemeler'),el('p','',gun(o.tarih)+' · '+o.yeni),el('p','s','İlk yayın · '+gun(cik(o))));
+   if(history)d.before(el('p','s',history.count+' açılış · Son oynama '+new Date(history.time).toLocaleString('tr-TR')));
+   d.prepend(a);pen.addEventListener('close',()=>v.pause(),{once:true});
+ };
+ tools.append(star,details);return tools;
+}
+function list(){
+ const history=book(),f=favorites(),mode=order.value,term=clean(find.value.trim());
+ const selected=term||filter.value||mode;
+ const games=OY.filter(o=>visible(o)&&(mode!=='discuss'||trends.has(o.id))&&(selected||o!==OY.find(visible))&&(!filter.value||filter.value===category(o))&&clean([o.ad,o.tur,o.yapimci,o.yazi].join(' ')).includes(term)&&(mode!=='fav'||f.has(o.id))&&(!['recent','popular'].includes(mode)||history[o.id]));
+ const rank=o=>mode==='discuss'?trends.get(o.id):history[o.id]?.[mode==='recent'?'time':'count']||0;
+ if(mode==='recent'||mode==='popular'||mode==='discuss')games.sort((a,b)=>rank(b)-rank(a));
+ $('#oyun-bas').textContent=selected?'Oyunlar · '+games.length:'Diğer oyunlar';
+ $('#bos').hidden=!!games.length;$('#temizle').hidden=!selected;
+ $('#liste').replaceChildren(...games.map((o,i)=>{
+   const card=el('article','oy'),a=bag(o),frame=el('span','r');
+   const n=games.length,u=[0,9,6,3][n%4];
+   if(n===1)card.classList.add('b1');else if(n===2||(n===5&&i<2))card.classList.add('b2');else if(i<u)card.classList.add('b3');
+   frame.append(cover(o));preview(a,frame,o);
+   a.append(frame,el('h3','',o.ad),el('span','s',o.tur),el('span','ye',mode==='discuss'?rank(o)+' yorum':mode==='popular'?rank(o)+' açılış':mode==='recent'?new Date(rank(o)).toLocaleDateString('tr-TR'):o.yeni));
+   if(!o.yeni.startsWith('Yapımcı'))a.append(el('span','oy-yazar','Yapımcı · '+o.yapimci));
+   card.append(a,controls(o));return card;
+ }));
+}
+function oyCiz(){
+ stop();
+ const o=OY.find(visible),box=$('#bas');
+ box.replaceChildren();box.hidden=!o;$('#liste-b').hidden=!o;
+ $('#duy').textContent=(SA.bakim?'Bakım sürüyor. Oyun girişleri durduruldu. ':'')+SA.duyuru;$('#duy').hidden=!SA.duyuru&&!SA.bakim;
+ if(!o)return;
+ const a=bag(o),m=el('div','m'),frame=el('span','r');
+ frame.append(cover(o,true));preview(a,frame,o);
+ m.append(el('span','ye','En yeni oyun · '+gun(cik(o))),el('h1','',o.ad),el('p','',o.yazi),el('span','s',o.tur),el('span','oy-yazar','Yapımcı · '+o.yapimci),el('span','dg an','Hemen oyna'));
+ a.append(m,frame);box.append(a,controls(o));
+ const h=book(),last=OY.filter(g=>visible(g)&&h[g.id]).sort((a,b)=>h[b.id].time-h[a.id].time)[0],d=$('#dev');
+ d.hidden=!last;if(last){d.href=last.url;d.dataset.oyun=last.id;d.replaceChildren(cover(last),el('span','',last.ad+' · Devam et'))}
+ list();
+}
+find.oninput=filter.onchange=order.onchange=list;
+$('#temizle').onclick=()=>{find.value=filter.value=order.value='';list();find.focus()};
+addEventListener('pageshow',e=>{if(e.persisted)oyCiz()});
+addEventListener('storage',e=>{if(e.key==='kryze-uid'||e.key?.startsWith('kryze-fav:'))oyCiz()});
 oyCiz();
 const yakCiz = L => { $('#yakinda').hidden = !L.length; $('#yl').replaceChildren(...L.map(q => { const l = el('li'); l.append(el('h3', '', q.ad), el('span', 's', q.y), el('span', 's', q.oyun)); if (yonetici && q.id) { const s = el('button', 'sil', 'Sil'); s.onclick = () => F.deleteDoc(F.doc(db, 'yakinda', q.id)); l.append(s); } return l; })); }; yakCiz(K.yakinda);
 // üst menüde açık bölüm; bölümü index.html içindeki kısa kod seçer
@@ -57,6 +161,20 @@ function girisPen(yeni, tasi) {
   const bak = () => { clearTimeout(zam); const n = ++no, ad = a.value; on.replaceChildren(); if (!ad) return yaz(''); if (ad.length < 3) return yaz('En az 3 harf yaz.'); yaz('Bakılıyor…'); zam = setTimeout(async () => { try { const d = await dolu(ad); if (n !== no) return; if (d) await alinmis(ad, n); else yaz('Bu ad boş, alabilirsin.', 'i'); } catch { if (n === no) yaz(''); } }, 350); };
   a.oninput = q => { if (q.isComposing || (!yeni && a.value.includes('@'))) return; const y = duzAd(a.value); if (y !== a.value) { const k = duzAd(a.value.slice(0, a.selectionStart)).length; a.value = y; a.setSelectionRange(k, k); } if (yeni) bak(); }; a.addEventListener('compositionend', () => a.oninput({}));
   const d = pencere(yeni ? 'Hesap aç' : 'Giriş yap', sek, la, a, ...(yeni ? [du, on] : []), ls, sk, ...(yeni ? [si] : []), ht), b = el('button', 'dg an', yeni ? 'Hesabımı aç' : 'Giriş yap'); d.prepend(b); (a.value ? s : a).focus(); if (yeni && a.value) a.oninput({});
+  if(!yeni){
+    const reset=el('button','lnk','Şifremi unuttum');
+    reset.onclick=async()=>{
+      const mail=adres(a.value.trim());
+      if(!a.value.trim()||!mail.includes('@')||mail.endsWith('@hasanbey01010203-ai.github.io')){
+        ht.textContent='Bu işlem doğrulanabilir e-postası olan hesaplar içindir. Hesabındaki e-posta adresini yaz.';return;
+      }
+      reset.disabled=true;
+      try{await F.sendPasswordResetEmail(au,mail);ht.textContent='Bu adres kayıtlıysa kurtarma bağlantısı gönderilecek.'}
+      catch(e){ht.textContent=hata(e)}
+      finally{reset.disabled=false}
+    };
+    d.before(reset);
+  }
   b.onclick = async () => { ht.textContent = ''; b.disabled = true; try { const ad = a.value.trim(); if (yeni) { if (!AD.test(ad)) throw { tr: 'Adın en az 3 harf olsun.' }; if (s.value.length < 6) throw { tr: 'Şifren en az 6 karakter olsun.' }; if (await dolu(ad)) { alinmis(ad, ++no); throw { tr: 'Bu ad alınmış, başka bir ad seç.' }; } kurAd = ad; await F.createUserWithEmailAndPassword(au, yeniAdres(ad), s.value); } else {
     if (!ad.includes('@') && !AD.test(ad)) throw { tr: 'Kullanıcı adını yaz.' };
     const gir = q => F.signInWithEmailAndPassword(au, q, s.value);
@@ -70,7 +188,20 @@ function adPen(uid) { const i = el('input'), ht = el('p', 'ht'), b = el('button'
 const duzey = k => (k && k.vip > 0 && k.vipBit?.toMillis() > Date.now() ? Math.min(k.vip, K.vipler.length) : 0), rozet = v => { if (!VT[v]?.ad) return ''; const r = el('span', 'rz', VT[v].ad); r.style.background = VT[v].renk; return r; };
 function hesapPen() {
   const v = duzey(ben), p = el('p', 's', v ? `${VT[v].ad} üyesin.${ben.vipBit.toDate().getFullYear() > 2090 ? '' : ' Bitiş: ' + gun(ben.vipBit.toDate())}` : 'VIP üyeliğin yok.'), p2 = el('p', 's', `${tlp().toLocaleString('tr-TR')} TL puanın var.`), d = pencere(ben.ad, p, p2), c = el('button', 'dg an', 'Çıkış yap'), s = el('button', 'lnk', 'Hesabımı sil'); c.onclick = () => { F.signOut(au); pen.close(); }; d.prepend(c); pen.append(s);
-  s.onclick = async () => { if (!s.d) { s.d = 1; s.textContent = 'Eminsen bir daha bas: yorumların, adın ve kayıtların da silinir'; return; } try { const u = au.currentUser; { const q = await F.getDocs(F.collection(db, 'kullanici', u.uid, 'kayit')); for (const x of q.docs) await F.deleteDoc(x.ref); } await F.deleteDoc(F.doc(db, 'efsane', u.uid)); for (const t of ['yorum', 'istek']) { const q = await F.getDocs(F.query(F.collection(db, t), F.where('uid', '==', u.uid))); for (const x of q.docs) await F.deleteDoc(x.ref); } const w = F.writeBatch(db); w.delete(F.doc(db, 'adlar', ben.ad.toLowerCase())); w.delete(F.doc(db, 'kullanici', u.uid)); await w.commit(); await F.deleteUser(u); pen.close(); mes('Hesabın silindi.'); } catch (e) { mes(hata(e)); } };
+  const history=book(),total=Object.values(history).reduce((sum,row)=>sum+(row?.count||0),0);
+  d.before(el('p','s',Object.keys(history).length+' oyun · '+total+' açılış · '+favorites().size+' favori · Bu cihaz'));
+  if(v&&ben.vipBit.toMillis()-Date.now()<259200000)d.before(el('p','ye','VIP üyeliğinin bitmesine üç günden az kaldı.'));
+  s.onclick = async () => { if (!s.d) { s.d = 1; s.textContent = 'Hesabı ve bulut kayıtlarını sil'; return; } try { const u = au.currentUser; { if(Date.now()-Date.parse(u.metadata.lastSignInTime)>240000)throw {tr:'Hesabını silmek için tekrar giriş yap.'};
+      const batch=F.writeBatch(db);
+      for(const group of ['kayit']){
+        const docs=await F.getDocs(F.collection(db,'kullanici',u.uid,group));
+        for(const x of docs.docs){
+          batch.delete(x.ref);
+
+        }
+      }
+
+      await batch.commit(); } await F.deleteDoc(F.doc(db, 'efsane', u.uid)); for (const t of ['yorum', 'istek']) { const q = await F.getDocs(F.query(F.collection(db, t), F.where('uid', '==', u.uid))); for (const x of q.docs) await F.deleteDoc(x.ref); } const w = F.writeBatch(db); w.delete(F.doc(db, 'adlar', ben.ad.toLowerCase())); w.delete(F.doc(db, 'kullanici', u.uid)); await w.commit(); await F.deleteUser(u); pen.close(); mes('Hesabın silindi.'); } catch (e) { mes(hata(e)); } };
 }
 if (new URLSearchParams(location.search).has('giris')) setTimeout(() => { if (!ben) girisPen(!sonAd()); }, 2500);
 $('#giris').onclick = () => (ben ? hesapPen() : girisPen(!sonAd()));
@@ -93,10 +224,11 @@ function oynaMagaza(o) {
 function magazaPen(o) {
   if (!ben) return girisPen(!sonAd()); const q = MG.durum(o.id); if (!q.k) return magazaCiz(); const ht = el('p', 'ht'), ic = [el('p', 's', `${tlp().toLocaleString('tr-TR')} TL puanın var. Oyun başka sekmede açıksa önce kapat.`)]; let mesgul = 0;
   const sat = async (x, b) => { if (mesgul) return;
-    if (o.id === 'abyssal') {
+    {
       const item = q.liste.find(u => u.id === x.urun);
       const label = item ? item.ad : MG.yaz(q.oran.n * x.tl) + ' ' + q.M.ad;
-      if (!confirm(label + ' için ' + (item?.tl ?? x.tl) + ' TL puan harcansın mı? Ürün bu tarayıcıdaki oyun kaydına eklenir.')) return;
+      x.quoted=item?MG.fiyat(item,x.adet||1):x.tl;
+      if (!confirm(label + ' için ' + x.quoted + ' TL puan harcansın mı? Ürün hesap kaydına eklenir.')) return;
     }
     mesgul = 1; b.disabled = true; ht.textContent = ''; try { const n = await MG.al({ F, db, uid: au.currentUser.uid, oyun: o.id, ...x }); pen.close(); mes(`${o.ad}: ${n} eklendi.`); magazaCiz(); } catch (e) { ht.textContent = hata(e); b.disabled = false; } mesgul = 0; };
   if (q.oran) { const f = el('form', 'mgf'), i = el('input'), c = el('p', 'or'), s = el('div', 'sek'), b = el('button', 'dg an', 'TL puanla al'), g = () => { const n = Math.floor(+i.value) || 0; c.textContent = n > 0 ? `${n} TL = ${MG.yaz(n * q.oran.n)} ${q.M.ad}` : ''; b.disabled = n < 1 || n > tlp(); }; i.type = 'number'; i.min = 1; i.max = tlp(); i.step = 1; i.inputMode = 'numeric'; i.value = Math.min(10, tlp()); i.setAttribute('aria-label', 'Kaç TL puan'); i.oninput = g; for (const n of [1, 10, 50, 100].filter(n => n < tlp()).concat(tlp() ? [tlp()] : [])) { const k = el('button', '', n === tlp() ? `Hepsi (${n})` : n + ' TL'); k.type = 'button'; k.onclick = () => { i.value = n; g(); }; s.append(k); } g(); f.onsubmit = e => { e.preventDefault(); sat({ tl: Math.floor(+i.value) }, b); }; f.append(i, s, c, b); ic.push(f); }
@@ -112,7 +244,7 @@ function magazaPen(o) {
       };
       filtre.append(b);
     }
-    ic.push(el('p', 's', 'Oyundaki her ürün altınla da açılır. TL puanla aldıkların bu tarayıcıdaki kayda eklenir.'), filtre);
+    ic.push(el('p', 's', 'TL puanla aldıkların oyun kaydına eklenir.'), filtre);
   }
   for (const u of q.liste) { const l = el('div', 'mgu'), b = el('button', 'dg', u.yok ? 'Alındı' : `${u.tl} TL`); b.disabled = u.yok || u.tl > tlp(); b.setAttribute('aria-label', `${u.ad}, ${u.tl} TL puan`); const kac = u.cok && !u.yok ? el('input') : null; if (u.yok && u.yokAd) b.textContent = u.yokAd; b.onclick = () => sat({ urun: u.id, ...(kac ? { adet: MG.adetli(u, kac.value) } : {}) }, b); if (kac) { kac.type = 'number'; kac.min = 1; kac.max = u.cok; kac.value = 1; kac.inputMode = 'numeric'; kac.style.cssText = 'width:4.6em;flex:none;margin-left:auto'; kac.setAttribute('aria-label', `${u.ad}: kaç tane`); kac.oninput = () => { const t = MG.fiyat(u, MG.adetli(u, kac.value)); b.textContent = `${t} TL`; b.disabled = t > tlp(); }; kac.onchange = () => { kac.value = MG.adetli(u, kac.value); }; } l.append(el('span', '', u.ad), ...(kac ? [kac] : []), b); ic.push(l); urunler.push([u.group,l]); }
   if (filtre) {
@@ -196,7 +328,7 @@ const zaman = q => q.t?.toMillis() ?? Date.now(), yeniB = q => +(q.uid === au?.c
 function yorumCiz() {
   $('#ys').replaceChildren(...[{ id: '', ad: 'Hepsi' }, ...OY].map(o => { const b = el('button', '', o.ad); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(o.id === sec)); b.onclick = () => { sec = o.id; yorumCiz(); }; return b; }));
   const ta = $('#yf textarea'), b = $('#yf button'); ta.disabled = !ben || ben.yasak; b.disabled = false; b.textContent = !K.firebase ? 'Yakında' : ben ? 'Gönder' : 'Giriş yap'; if (!K.firebase) b.disabled = true; ta.placeholder = !K.firebase ? 'Yorum yazma yakında açılıyor.' : ben?.yasak ? 'Yorum yazman kapatıldı.' : !ben ? 'Yorum yazmak için giriş yap.' : sec ? `${OY.find(o => o.id === sec).ad} için ne gerekiyor?` : 'Ne gerekiyor, ne eklensin?';
-  const L = YO.filter(q => !sec || q.oyun === sec).sort((a, b) => yeniB(b) - yeniB(a) || b.vip - a.vip || zaman(b) - zaman(a)); $('#yo').replaceChildren(...L.map(q => satir(q, 'yorum'))); if (K.firebase && !L.length) $('#yo').append(el('li', 's', 'Henüz yorum yok. İlkini sen yaz.'));
+  const L = YO.filter(q => (!sec || q.oyun === sec)).sort((a, b) => yeniB(b) - yeniB(a) || b.vip - a.vip || zaman(b) - zaman(a)); $('#yo').replaceChildren(...L.map(q => satir(q, 'yorum'))); if (K.firebase && !L.length) $('#yo').append(el('li', 's', 'Henüz yorum yok. İlkini sen yaz.'));
 }
 $('#yf').onsubmit = async e => { e.preventDefault(); if (!ben) return girisPen(!sonAd()); const ta = $('#yf textarea'), y = ta.value.trim(); if (!y) return; const b = $('#yf button'); b.disabled = true; try { const u = au.currentUser.uid, w = F.writeBatch(db); w.set(F.doc(F.collection(db, 'yorum')), { uid: u, ad: ben.ad, vip: duzey(ben), oyun: sec || 'genel', y, t: F.serverTimestamp() }); w.update(F.doc(db, 'kullanici', u), { sy: F.serverTimestamp() }); await w.commit(); ta.value = ''; } catch (q) { mes(hata(q)); } b.disabled = false; };
 // ---------- istekler
@@ -241,19 +373,33 @@ function yonetimCiz() {
   Y.append(el('h3', '', 'Oyunlar'), ol, el('h3', '', 'Duyuru'), fd, el('h3', '', 'Üyeler'), ub, ul);
   Y.append(el('h3', '', 'Parayı verene kod ver'), f3, el('h3', '', 'Otomatik kod'), fo, el('p', 's', 'Kod kullanılınca ya da silinince yerine kendiliğinden yenisi gelir. Bu sayfa açıkken çalışır.'), el('p', 's', 'Kullanılmamış kodlar. Kullanılınca listeden düşer.'), kl, el('h3', '', 'VIP ver ya da kaldır'), f, el('h3', '', 'TL puan ver'), f5, el('h3', '', '"Yakında gelecekler" listesine ekle'), f2);
 }
-const oyunlara = () => { try { const u = au?.currentUser; if (ben && u) { localStorage.setItem('kryze-ad', ben.ad); localStorage.setItem('kryze-uid', u.uid); } else if (F && !u) { localStorage.removeItem('kryze-ad'); localStorage.removeItem('kryze-uid'); } } catch { /* gizli pencere */ } };
+const oyunlara = () => { const prior=who(); try { const u = au?.currentUser; if (ben && u) { localStorage.setItem('kryze-ad', ben.ad); localStorage.setItem('kryze-uid', u.uid); } else if (F && !u) { localStorage.removeItem('kryze-ad'); localStorage.removeItem('kryze-uid'); } if(who()!==prior)oyCiz(); } catch { /* gizli pencere */ } };
 // Hesap bilgisi gelene kadar (yavaş internet) kayıtlı ad görünür: giriş gitmiş sanılmasın. hz 1 olunca giriş durumu bellidir.
 const acikAd = () => { if (hz && !au?.currentUser) return ''; try { return localStorage.getItem('kryze-ad') || ''; } catch { return ''; } };
 const hepsi = () => { if (hz) { oyunlara(); if (oyU !== (ben ? au.currentUser.uid : undefined) + oyNo()) { oyU = (ben ? au.currentUser.uid : undefined) + oyNo(); oyBak(); } } $('#giris').textContent = ben ? ben.ad : acikAd() || 'Giriş yap'; yorumCiz(); istekCiz(); magazaCiz(); yonetimCiz(); yakCiz([...YK, ...K.yakinda]); }; hepsi();
+function connection(){
+  const banner=$('#network');
+  banner.hidden=navigator.onLine;
+}
+addEventListener('offline',connection);addEventListener('online',connection);connection();
+$('#network button').onclick=()=>location.reload();
+addEventListener('kryze-kurtarildi',()=>mes('İlerlemen son sağlam yedekten kurtarıldı.'));
 if (K.firebase) (async () => {
-  F = await import('./fb.js'); const app = F.initializeApp(K.firebase); au = F.getAuth(app); au.languageCode = 'tr'; db = F.getFirestore(app); if (YEREL) { window.KRYZE_FB = 1; F.connectAuthEmulator(au, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8088); }
+  F = await import('./fb.js'); const app = F.getApps()[0]||F.initializeApp(K.firebase); au = F.getAuth(app); au.languageCode = 'tr'; db = F.getFirestore(app); if (YEREL && !window.KRYZE_FB) { window.KRYZE_FB = 1; F.connectAuthEmulator(au, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8088); }
   const din = (t, n, f, s = 't') => F.onSnapshot(F.query(F.collection(db, t), F.orderBy(s, 'desc'), F.limit(n)), s => { f(s.docs.map(d => ({ id: d.id, ...d.data() }))); hepsiListe(); }, e => console.warn(t, e.code)), hepsiListe = () => { yorumCiz(); istekCiz(); yakCiz([...YK, ...K.yakinda]); };
-  din('yorum', 200, L => { YO = L; }); din('istek', 100, L => { IS = L; }, 'oy'); din('yakinda', 30, L => { YK = L; }); din('efsane', 60, L => { EF = L; efsCiz(); });
-  F.onSnapshot(F.doc(db, 'site', 'ayar'), s => { SA = { gizli: [], duyuru: '', ...s.data() }; try { localStorage.setItem('kryze-site', JSON.stringify(SA)); } catch { /* gizli pencere */ } oyCiz(); yolCiz(); magazaCiz(); }, e => console.warn('site', e.code));
+  din('yorum', 200, L => {
+    YO = L;trends=new Map();
+    for(const c of L)trends.set(c.oyun,(trends.get(c.oyun)||0)+1);
+    if(order.value==='discuss')list();
+  }); din('istek', 100, L => { IS = L; }, 'oy'); din('yakinda', 30, L => { YK = L; }); din('efsane', 60, L => { EF = L; efsCiz(); });
+  F.onSnapshot(F.doc(db, 'site', 'ayar'), s => { SA = { gizli: [], duyuru: '', ...s.data() }; try { localStorage.setItem('kryze-site', JSON.stringify(SA)); } catch { /* gizli pencere */ } oyCiz(); yolCiz(); magazaCiz();if(yonetici)yonetimCiz(); }, e => console.warn('site', e.code));
   F.onAuthStateChanged(au, async u => {
+    if(au.currentUser?.uid!==u?.uid)return;
+    if((u?.uid||'konuk')!==who()){pen.close();try{localStorage.removeItem("kryze-uid");localStorage.removeItem("kryze-ad")}catch{}oyCiz()}
     hz = 1; kapat.forEach(f => f()); kapat = []; ben = null; yonetici = false; KL = null; hepsi(); if (!u) return; navigator.storage?.persist?.().catch(() => {});
     try { if (kurAd) { const a = kurAd; kurAd = ''; await adKaydet(u.uid, a); } } catch (e) { console.warn(e.code); }
+    if(au.currentUser?.uid!==u.uid)return;
     F.getDoc(F.doc(db, 'yonetici', u.uid)).then(q => { if (au.currentUser?.uid !== u.uid) return; yonetici = q.exists(); hepsi(); if (yonetici) kapat.push(kodDinle()); }).catch(() => {});
-    kapat.push(F.onSnapshot(F.doc(db, 'kullanici', u.uid), s => { const once = ben; ben = s.exists() ? s.data({ serverTimestamps: 'estimate' }) : null; if (ben) { eskiYaz(ben.ad, u.email); try { localStorage.setItem('kryze-son', ben.ad); } catch { /* kapalı */ } } if (!ben) { if (!once && !s.metadata.fromCache) adPen(u.uid); return hepsi(); } if (!once || once.vip !== ben.vip || once.yasak !== ben.yasak || once.ad !== ben.ad || duzey(once) !== duzey(ben)) { hepsi(); efsYaz(); } else if (once.tl !== ben.tl) magazaCiz(); }));
+    kapat.push(F.onSnapshot(F.doc(db, 'kullanici', u.uid), s => { if(au.currentUser?.uid!==u.uid)return; const once = ben; ben = s.exists() ? s.data({ serverTimestamps: 'estimate' }) : null; if (ben) { eskiYaz(ben.ad, u.email); try { localStorage.setItem('kryze-son', ben.ad); } catch { /* kapalı */ } } if (!ben) { if (!once && !s.metadata.fromCache) adPen(u.uid); return hepsi(); } if (!once || once.vip !== ben.vip || once.yasak !== ben.yasak || once.ad !== ben.ad || duzey(once) !== duzey(ben)) { hepsi(); efsYaz(); } else if (once.tl !== ben.tl) magazaCiz(); }));
   });
-})().catch(e => { console.error(e); mes('Hesap sistemi açılamadı.'); });
+})().catch(e => { console.error(e); $('#network').hidden=false;mes('Hesap sistemi açılamadı.'); });

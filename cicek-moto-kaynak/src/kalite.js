@@ -10,11 +10,11 @@ export const KADEMELER = [
 const C = typeof window !== 'undefined' ? window.KRYZE_C : null;
 export const TELEFON = C ? C.cihaz === 'mobil' : typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches;
 export class Kalite {
-  constructor(uygula) { this.uygula = uygula; this.secim = 'oto'; this.k = TELEFON ? 2 : C && C.guc === 0 ? 1 : C && C.guc === 1 ? 3 : 4; this.sifirla(); }
+  constructor(uygula) { this.uygula = uygula; this.secim = 'oto'; this.k = C?.guc === 0 ? 0 : C?.guc === 2 ? 4 : TELEFON ? 2 : 3; this.sifirla(); }
   sifirla() { this.t = 0; this.n = 0; this.uzun = 0; this.kotu = 0; this.iyi = 0; }
   sec(s) { this.secim = s; if (s !== 'oto') this.k = +s; this.sifirla(); this.uygula(KADEMELER[this.k]); }
   kare(dt) {
-    if (dt > .25) return; this.t += dt; this.n++; if (this.t < 1) return; const fps = this.fps = this.n / this.t; this.t = 0; this.n = 0;
+    if (dt > 1 || dt <= 0) return; this.t += dt; this.n++; if (this.t < 1) return; const fps = this.fps = this.n / this.t; this.t = 0; this.n = 0;
     if (this.secim !== 'oto') return; const alt = TELEFON ? 42 : 52;
     // 30'un altı hemen, hedefin altı iki saniye üst üste olunca bir kademe iner
     if (fps < alt) { this.kotu += fps < 30 ? 2 : 1; this.iyi = 0; } else { this.kotu = 0; this.iyi++; }
