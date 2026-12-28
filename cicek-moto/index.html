@@ -32,7 +32,34 @@ THE SOFTWARE.
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23c81a50'%3E%3Ccircle cx='16' cy='7' r='6'/%3E%3Ccircle cx='24.5' cy='13' r='6'/%3E%3Ccircle cx='21' cy='23.5' r='6'/%3E%3Ccircle cx='11' cy='23.5' r='6'/%3E%3Ccircle cx='7.5' cy='13' r='6'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ffc629'/%3E%3C/svg%3E">
 <script src="/cihaz.js"></script>
 <link rel="stylesheet" href="oyun.css?v=66bd332">
-</head>
+<style>#studioControls #turAc{background:#ff612e;color:white;font-weight:850;cursor:pointer;border-color:#ff8f63}
+#turlar{width:min(610px,95vw);background:#10161f;border:1px solid #3d4652;color:#f7fafc;padding:20px;overscroll-behavior:contain}
+#turlar header,.turPuan,#rotaHud div,#turHava{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#turlar button{border-radius:9px;background:#202b38;padding:10px;color:#fff}
+#turlar #turKapat{font-size:24px;line-height:1;width:44px}
+#turlar h2{font-size:28px;letter-spacing:-1px;margin:3px 0 12px}
+#turlar small,#rotaTitle{letter-spacing:1.1px;font-weight:bold;color:#ff9264;font-size:11px}
+#turHava{margin:13px 0}#turHava button{flex:1;font-weight:700;font-size:13px}#turHava [aria-pressed=true]{background:#873619;box-shadow:inset 0 0 0 1px #ff7d48}
+#turlar progress,#rotaHud progress{width:100%;accent-color:#ff713b;height:6px;display:block;margin:7px 0}
+#turlar #turListe{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#turListe button{position:relative;text-align:left;display:flex;flex-direction:column;gap:6px;border:1px solid #354250;min-height:114px;touch-action:pan-y}
+#turListe button:hover,#turListe button:focus-visible{border-color:#ff783d}
+#turListe strong{font-size:16px}#turListe span{font-size:12px;line-height:1.35;color:#cad6e5}
+#turListe b{color:#ffce74;font-size:12px;margin-top:auto}#turListe .done b{color:#6de7ba}
+#turListe .chosen{border-color:#ff713b;background:#30231e}
+#turTotal,.turPuan{font-size:13px;color:#d2dfeb}#turFree{width:100%;margin-top:10px}
+body[data-tur] #gorev{display:none!important}
+#rotaHud{position:fixed;top:calc(var(--u) + 3.9rem);left:calc(var(--g) + 1rem);width:min(270px,43vw);background:#0a111ee8;border:1px solid #ffffff2b;border-left:3px solid #ff7039;border-radius:9px;padding:10px 13px;font:600 14px system-ui;pointer-events:none}
+#rotaGoal{display:block;margin:4px 0;color:#fff}#rotaCount{color:#ffcf75;font-variant-numeric:tabular-nums}#rotaHint{color:#bcd0de;font-size:12px}
+#ayarlar label select{min-width:0;max-width:57%}
+@media(max-height:500px),(max-width:480px){#rotaHud{padding:6px 9px;font-size:12px}#rotaTitle,#rotaHint{font-size:10px}#studioControls{gap:4px}#studioControls button,#studioControls span{padding:0 8px}#turlar{padding:12px}#turListe strong{font-size:14px}}
+@media(max-width:360px){#studioControls button,#studioControls span{padding:0 6px;font-size:11px}#turlar #turListe{grid-template-columns:1fr}}
+#turPrize{font-size:13px;color:#f3c178}#turBoya{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}#turBoya button{background:#121a25;border-radius:8px;font-size:13px;display:grid;text-align:left;grid-template-columns:24px 1fr;column-gap:7px;align-items:center;padding:8px}#turBoya button:before{content:"";background:var(--paint);border-radius:50%;width:23px;height:23px;grid-row:span 2}#turBoya button:disabled{opacity:.54}#turBoya button[aria-pressed=true]{outline:1px solid var(--paint)}#turBoya small{color:#bfccd5}
+body[data-tur]:not(.touch) #bildirim{top:auto;bottom:10%;max-width:47vw;font-size:13px}
+html body #aksesuarlar #turBoya button[data-paint]{color:#f4f7ff!important;background:#101b2b!important;border:1px solid #475c73!important;box-shadow:none!important;text-shadow:none!important}
+html body #aksesuarlar #turBoya button[data-paint][aria-pressed=true]{border-color:var(--paint)!important}
+html body #aksesuarlar #turBoya button small{color:#c6d5e2!important}
+</style></head>
 <body data-durum="yukle">
 <canvas id="sahne" aria-label="Oyun ekranı"></canvas>
 <div id="yukleniyor"><p>Çiçek Moto hazırlanıyor</p></div>
@@ -63,7 +90,7 @@ THE SOFTWARE.
     <button class="ayarAc ikincil" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 18h10m4 0h4M7 3v6h4V3zM13 15v6h4v-6z"/></svg></button>
   </div>
 </main>
-<div id="studioControls">
+<div id="studioControls"><button id="turAc">Görevler</button>
   <span class="para"></span>
   <button id="pilot" aria-pressed="false">Sürücü</button>
   <button id="bakis" aria-label="Bakışı sıfırla"><svg viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 1 1 0 6M4 3V9H10"/></svg></button>
@@ -104,7 +131,18 @@ THE SOFTWARE.
 
 <section id="durak"><h2>Duraklatıldı</h2><button id="devam" class="ana">DEVAM</button><button id="bastan" class="ikincil">Başa dön</button><button class="ayarAc ikincil">Ayarlar</button><button id="menuye" class="ikincil">Menü</button></section>
 
+<dialog id="turlar">
+<header><div><small>ÇİÇEK MOTO &nbsp; / &nbsp; KARİYER</small><h2>Görevler</h2></div><button id="turKapat" aria-label="Görevleri kapat">×</button></header>
+<div class="turPuan"><b id="turSv"></b><span id="turTotal"></span></div><progress id="turBar" max="12"></progress><p id="turPrize"></p>
+<div id="turHava"><button data-w="sun">Gün batımı</button><button data-w="rain">Yağmur</button><button data-w="night">Neon gece</button></div>
+<div id="turListe"></div><button id="turFree">Serbest sürüşe dön</button>
+</dialog>
+<div id="rotaHud" hidden><div><span id="rotaTitle"></span><b id="rotaCount"></b></div><strong id="rotaGoal"></strong><progress id="rotaBar"></progress><span id="rotaHint"></span></div>
 <dialog id="ayarlar"><h2>Ayarlar</h2>
+<label>Hava<select id="hava"><option value="sun">Gün batımı</option><option value="rain">Yağmurlu</option><option value="night">Neon gece</option></select></label>
+<label>Sinema efektleri<select id="sinema"><option value="auto">Otomatik</option><option value="full">Tam efekt</option><option value="off">Kapalı</option></select></label>
+<label>Hareket bulanıklığı<input id="blurOn" type="checkbox"></label>
+<p class="ipucu">Tam efektte ıslak yol yansımaları, ışık parlaması, ortam gölgesi ve hacimsel sis açılır. Zorunlu havalı görevler bitince kendi seçimin geri gelir.</p>
   <label>Görüntü<select data-ayar="kalite"><option value="oto">Kendiliğinden</option><option value="0">En düşük</option><option value="1">Düşük</option><option value="2">Orta</option><option value="3">Yüksek</option><option value="4">En yüksek</option></select></label>
   <label>Vites<select data-ayar="vites"><option value="oto">Otomatik</option><option value="elle">Elle</option></select></label>
   <label>Sürüş yardımı<select data-ayar="yardim"><option value="1">Tam</option><option value="0.5">Az</option><option value="0">Kapalı (düşersin)</option></select></label>
@@ -113,9 +151,9 @@ THE SOFTWARE.
   <div class="tuslar"><h3>Klavye</h3><dl><dt>W S / ↑ ↓</dt><dd>gaz, fren</dd><dt>A D / ← →</dt><dd>yatış</dd><dt>Boşluk</dt><dd>arka fren</dd><dt>Q E</dt><dd>gövde geri (ön kaldırma), öne</dd><dt>Z X</dt><dd>vites</dd><dt>C R H Esc</dt><dd>kamera, kaldır, korna, duraklat</dd></dl><h3>Dokunmatik</h3><p>Sol başparmak: yana it, motor yatar. Aşağı çek, gövde geriye gider ve ön kalkar. GAZ ve FREN düğmesinin üstüne doğru bastıkça güç artar.</p></div>
   <button id="ayarKapat" class="ana">Tamam</button>
 </dialog>
-<dialog id="aksesuarlar"><h2>Garaj</h2><p><span id="aksMotor"></span> · cebinde <b class="para"></b></p><p id="garajNot" class="ipucu" role="status"></p><h3>Güçlendir</h3><ul id="gelListe"></ul><h3>Boya (400 ₺)</h3><div id="boyaListe"></div><h3>Aksesuar</h3><ul id="aksListe"></ul><button id="aksKapat" class="ana">Tamam</button></dialog>
+<dialog id="aksesuarlar"><h2>Garaj</h2><p><span id="aksMotor"></span> · cebinde <b class="para"></b></p><p id="garajNot" class="ipucu" role="status"></p><h3>Güçlendir</h3><ul id="gelListe"></ul><h3>Boya (400 ₺)</h3><div id="boyaListe"></div><h3>Görev boyaları</h3><div id="turBoya"></div><h3>Aksesuar</h3><ul id="aksListe"></ul><button id="aksKapat" class="ana">Tamam</button></dialog>
 <dialog id="yarisSec"><h2>Yarış başlat</h2><p class="ipucu" id="yarisAciklama">Odada sürüşte olan herkes başlangıç çizgisine gelir.</p><div class="secim"><button class="ana" data-yaris="pist">Motokros pisti</button><button class="ana" data-yaris="yol">Asfalt yol</button><button id="yarisVazgec" class="ikincil">Vazgeç</button></div></dialog>
 <script src="/online.js"></script>
-<script src="oyun.js?v=66bd332"></script>
+<script src="oyun.js?v=rota28"></script>
 </body>
 </html>
