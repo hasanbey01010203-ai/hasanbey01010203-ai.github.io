@@ -97,7 +97,6 @@
     target.append(group);
     spots.push(group);
   }
-  place('#liste-b h2', 10, 9, 11);
   place('#yakinda h2', 8);
   place('#vip h1', 11);
   place('#magaza h1', 10);
