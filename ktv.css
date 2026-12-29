@@ -56,3 +56,15 @@ html:is([data-zone=start],[data-zone=tv]) body{background:#080c17;color:#f4f6ff;
 .tvrail progress{width:100%;height:5px;accent-color:#cb91ff;border:0}
 .tvrail b,.tvrail small{padding:8px 10px 0}
 @media(max-width:660px){#lead .tvslide>div{padding:18px 16px 66px;min-height:305px}#lead h1{font-size:30px}#lead .tvnav{bottom:10px;right:10px}}
+
+#tv .studio form,#tv .studio section{border:1px solid #ffffff20;padding:16px;border-radius:16px;margin-bottom:16px}
+#tv .studio label{display:block;font-size:14px;color:#eeeaf8;margin-bottom:14px}
+#tv .studio input:not([type=checkbox]),#tv .studio select{box-sizing:border-box;display:block;width:100%;min-width:0;color:white;background:#0c0d19;border:1px solid #423954;border-radius:10px;padding:10px;font-size:16px;margin-top:5px}
+#tv .studio input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#c18eff}
+#tv .studio .stGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#tv .studio .stGrid label{min-width:0}
+#tv .studio a{display:inline-block}
+#tv .studio input[type=file]::file-selector-button{border:0;background:#dbc0ff;color:#231631;border-radius:6px;padding:6px}
+#tv .studio button.action{background:#e3c6ff;color:#231631}
+#tv #studioBtn{background:#dfc4ff;color:#25193c}
+@media(max-width:430px){#tv .tvhead{gap:5px}#tv .tvhead button{font-size:12px;padding:8px}#tv .tvhead strong{font-size:20px}}

@@ -5,7 +5,7 @@ const row=p=>el(p,'div',null,'rowTV');
 const clean=t=>t.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i');
 const external=(p,label,url)=>{const a=el(p,'a',label,'action');a.href=url;a.target='_blank';a.rel='noopener noreferrer'};
 let uid='',cat='Anime',media='',timer,rev=0,busy=false;
-function stop(){flush?.();flush=null;clearInterval(watchTick);player?.destroy?.();player=null;rev++;clearTimeout(timer);detail.querySelector('video')?.pause();detail.replaceChildren();if(media)URL.revokeObjectURL(media);media=''}
+function stop(){extraURLs.forEach(x=>URL.revokeObjectURL(x));extraURLs=[];flush?.();flush=null;clearInterval(watchTick);player?.destroy?.();player=null;rev++;clearTimeout(timer);detail.querySelector('video')?.pause();detail.replaceChildren();if(media)URL.revokeObjectURL(media);media=''}
 modal.onclose=()=>{stop();paintRecent()};$('closeTV').onclick=()=>modal.close();
 function login(){if(modal.open)modal.close();$('giris').click()}
 $('account').onclick=login;
@@ -39,9 +39,9 @@ function paintRecent(){
  for(const [a,b] of [['‹',-1],['›',1]])button(top,a,()=>rail.scrollBy({left:b*rail.clientWidth*.85,behavior:'smooth'})).ariaLabel=b<0?'Geri kaydır':'İleri kaydır';
  for(const r of records){
  const item=items.find(x=>x[0]===r.id);
- const b=button(rail,'',()=>item===original?play(r.i,r.q):openTitle(item,r.i));
- const name=item===original?eps[r.i]:item[5].length===10?(5*r.i+1)+'–'+(r.i===9?51:5*r.i+5)+'. bölüm':item[5].length>1?r.i+1+'. bölüm':'Devam et';
- art(b,item===original?[0,0,0,'/uzay'+(r.i+1)+'.webp']:[0,0,0,'https://i.ytimg.com/vi/'+item[5][r.i]+'/hqdefault.jpg']);
+ const b=button(rail,'',()=>item[6]?watchCustom(item,r.i,r.q):item===original?play(r.i,r.q):openTitle(item,r.i));
+ const name=item[6]?item[6].episodes[r.i].title:item===original?eps[r.i]:item[5].length===10?(5*r.i+1)+'–'+(r.i===9?51:5*r.i+5)+'. bölüm':item[5].length>1?r.i+1+'. bölüm':'Devam et';
+ art(b,item[6]?item:item===original?[0,0,0,'/uzay'+(r.i+1)+'.webp']:[0,0,0,'https://i.ytimg.com/vi/'+item[5][r.i]+'/hqdefault.jpg']);
  const progress=el(b,'progress');progress.max=r.d;progress.value=r.t;
  el(b,'b',item[1]);el(b,'small',name+' · '+Math.floor(r.t/60)+':'+String(r.t%60).padStart(2,'0'));
  }
@@ -51,7 +51,7 @@ function showcase(lead,list){
  const wrap=el(lead,'section',null,'tvslide');
  function slide(step){
  n=(n+step+list.length)%list.length;const hero=list[n];wrap.replaceChildren();art(wrap,hero);
- const splash=el(wrap,'div');el(splash,'b',hero[4]);el(splash,'h1',hero[1]);
+ const splash=el(wrap,'div');if(previewStyle)el(splash,'small',cat==='Anime'?'ÖNE ÇIKAN ANİME':cat==='Dizi'?'ÖNE ÇIKAN DİZİ':'ÖNE ÇIKAN FİLM');el(splash,'b',hero[4]);el(splash,'h1',hero[1]);
  button(splash,'İzle',()=>openTitle(hero),'action');
  wrap.onclick=e=>{if(!e.target.closest('button'))openTitle(hero)};
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)wrap.animate([{opacity:.28,transform:'translateX(12px)'},{opacity:1,transform:'none'}],{duration:550,easing:'ease-out'});
@@ -90,6 +90,15 @@ function trackFrame(frame,item,index){
 addEventListener('pagehide',()=>flush?.());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush?.()});
 
+const previewStyle=new URLSearchParams(location.search).get('vitrin')==='yeni';
+if(previewStyle){
+ const css=el(document.head,'link');css.rel='stylesheet';css.href='/tv-look.css?v=1';
+const tvHead=$('tv').querySelector('.tvhead');
+tvHead.insertBefore($('tvInstall'),$('account'));
+$('app-install').setAttribute('aria-label','Kryze’yi indir');
+$('genres').parentElement.classList.add('switchTV');
+}
+
 function draw(){clearInterval(rotation);paintRecent();
  const search=clean($('findTV').value.trim());
  for(const n of $('genres').children)n.setAttribute('aria-pressed',String(n.textContent===cat));
@@ -98,7 +107,7 @@ function draw(){clearInterval(rotation);paintRecent();
  input.hidden=cat==='İndirdiklerim';input.placeholder=cat+' ara';
  if(input.hidden){downloads(box);return}
  const list=items.filter(t=>t[2]===cat&&clean(t[1]+' '+t[4]).includes(search));
- $('summary').textContent=list.length?cat+' · '+list.length:'Sonuç bulunamadı';
+ $('summary').textContent=list.length?({Anime:'Animeler',Film:'Filmler',Dizi:'Diziler'})[cat]+'  ·  '+list.length:'Sonuç bulunamadı';
  if(!search&&list.length)showcase(lead,list);
  for(const item of list){
   const card=button(box,'',()=>openTitle(item));art(card,item);el(card,'b',item[1]);el(card,'small',item[4]);
@@ -122,7 +131,7 @@ let pending=null;
 function openTitle(item,index=0){
  if(!uid){pending=item;return login()}
  reset(item[1]);
- if(item===original)return space();
+ if(item[6])return custom(item,index);if(item===original)return space();
  const ids=item[5],id=ids[index];
  const frame=el(detail,'iframe');frame.title=item[1];frame.allowFullscreen=true;
  frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
@@ -180,7 +189,7 @@ async function downloads(box){
    const entry=el(box,'div');art(entry,[0,0,0,'/uzay'+(i+1)+'.webp']);el(entry,'p','Kozmos · '+eps[i]+' · '+q+'p');
    const tools=row(entry);button(tools,'İzle',()=>play(i,q),'action');button(tools,'Sil',async()=>{if(confirm('Bu indirme silinsin mi?')){await cache.delete(src);draw()}});
   }
-  if(!box.childElementCount){$('summary').textContent='Henüz bölüm indirmedin.';button(box,'Kozmos’u incele',()=>openTitle(original))}
+  downloadedTV(box,cache,keys);if(!box.childElementCount){$('summary').textContent='Henüz bölüm indirmedin.';button(box,'Kozmos’u incele',()=>openTitle(original))}
  }catch{$('summary').textContent='Bu tarayıcıda indirmeler açılamadı.'}
 }
 function play(i,q){
@@ -198,12 +207,103 @@ function play(i,q){
  el(detail,'small',q+'p · '+(blob?'Cihazdan oynatılıyor':'Çevrim içi'));
  });
 }
-draw();
+let manager,library=[],adminBtn;
+const entry=t=>[t.id,t.title,t.kind,t.cover,t.episodes.length+' bölüm',t.episodes.map(e=>e.id),t];
+async function initLibrary(){
+ try{library=await (await fetch('/tv-studio.json')).json();items.unshift(...library.map(entry));draw()}catch{}
+}
+async function setupAdmin(user){
+ manager?.clear();manager=null;adminBtn?.remove();if(!user)return;
+ try{
+ const doc=await F.getDoc(F.doc(F.getFirestore(),'yonetici',user));
+ if(uid!==user||!doc.exists())return;
+ const {studio}=await import('/studio.js?v=1');await catalogReady;
+ if(uid!==user)return;
+ manager=studio({uid,library,detail,el,row,button,reset,external,alive:()=>uid===user,openTitle:t=>openTitle(entry(t))});
+ adminBtn=button($('tv').querySelector('.tvhead'),'Stüdyo',()=>manager.show());adminBtn.id='studioBtn';
+ }catch{}
+}
+const assetPath=k=>k.startsWith('blob:')?k:'/'+k;
+const srcParts=s=>Array.isArray(s.src)?s.src:[s.src];
+async function readMedia(k,user,store=false){
+ const path=assetPath(k);
+ if(path.startsWith('blob:'))return (await fetch(path)).blob();
+ const cache=await storage(user);
+ const hit=await cache.match(path);if(hit)return hit.blob();
+ const r=await fetch(path);if(!r.ok)throw Error();
+ if(store)await cache.put(path,r.clone());return r.blob()
+}
+function custom(item,index){
+ const t=item[6],preview=t.cover.startsWith('blob:')||!library.some(v=>v===t),user=uid;
+ const bar=row(detail),seasons=el(bar,'select');seasons.ariaLabel='Sezon';
+ for(const n of new Set(t.episodes.map(x=>x.s)))seasons.add(new Option(n+'. sezon',n));
+ seasons.value=t.episodes[index].s;
+ const list=el(detail,'div');
+ const render=()=>{
+ list.replaceChildren();
+ const eps=t.episodes.filter(e=>e.s===+seasons.value);
+ const note=el(list,'p');
+ async function saveAll(entries,pref){
+ try{
+ let downloaded=0;
+ for(const e of entries){
+ if(uid!==user)return;
+ const s=e.sources.find(x=>x.label===pref)||e.sources[0];
+ for(const k of [...srcParts(s),...e.subs.map(x=>x.src)]){note.textContent=e.title+' indiriliyor…';await readMedia(k,user,true)}
+ downloaded++;note.textContent=downloaded+' bölüm hazır · İndirdiklerim'
+ }
+ }catch{note.textContent='İndirme tamamlanamadı. Bağlantını ve boş alanı kontrol et.'}
+ }
+ const picks=[];
+ for(const e of eps){
+ el(list,'h3',e.n+'. '+e.title);
+ const tools=row(list),sel=el(tools,'select');sel.ariaLabel='Ses ve kalite';
+ e.sources.forEach((s,i)=>sel.add(new Option(s.label,i)));picks.push(sel);
+ button(tools,'İzle',()=>watchCustom(item,t.episodes.indexOf(e),+sel.value,preview),'action');
+ if(!preview)button(tools,'Bölüm indir',()=>saveAll([e],e.sources[sel.value].label))
+ }
+ if(!preview)button(list,'Sezon indir',()=>saveAll(eps,eps[0].sources[picks[0].value].label));
+ else button(list,'Stüdyoya dön',()=>manager.show());
+ };
+ seasons.onchange=render;render()
+}
+let extraURLs=[];
+async function watchCustom(item,index,choice=0,preview=false){
+ if(!uid)return login();
+ const e=item[6].episodes[index],s=e.sources[choice]||e.sources[0],user=uid;
+ reset(item[1]+' · '+e.title);
+ const mine=rev,loading=el(detail,'p','Video yükleniyor…');
+ try{
+ const parts=[];for(const k of srcParts(s))parts.push(await readMedia(k,user));
+ if(mine!==rev||uid!==user)return;
+ const v=el(detail,'video');v.controls=true;v.playsInline=true;v.autoplay=true;
+ v.onloadedmetadata=()=>{if(!preview)v.currentTime=position(item,index)};
+ v.onerror=()=>{loading.hidden=false;loading.textContent='Video bu tarayıcıda oynatılamıyor.'};
+ if(!preview){flush=()=>{if(mine===rev)saveTime(item,index,v.currentTime,v.duration,choice,v.ended)};v.ontimeupdate=v.onended=flush}
+ for(const a of e.subs){
+ const b=await readMedia(a.src,user);if(mine!==rev)return;
+ const track=el(v,'track');track.kind='subtitles';track.label=a.label;track.srclang='und';track.default=a===e.subs[0];track.src=URL.createObjectURL(new Blob([b],{type:'text/vtt'}));extraURLs.push(track.src)
+ }
+ loading.hidden=true;
+ v.src=media=URL.createObjectURL(new Blob(parts,{type:(Array.isArray(s.src)?s.src[0]:s.src).includes('.webm')||parts[0].type==='video/webm'?'video/webm':'video/mp4'}));
+ button(row(detail),'Bölümler',()=>openTitle(item,index));
+ if(preview)button(row(detail),'Stüdyoya dön',()=>manager.show())
+ }catch{if(mine===rev)loading.textContent='Video açılamadı. İndirmeleri veya bağlantını kontrol et.'}
+}
+function downloadedTV(box,cache,keys){
+ for(const item of items.filter(t=>t[6]))item[6].episodes.forEach((e,i)=>e.sources.forEach((s,j)=>{
+ if(!srcParts(s).every(k=>keys.some(key=>new URL(key.url).pathname===assetPath(k))))return;
+ const ent=el(box,'div');art(ent,item);el(ent,'p',item[1]+' · '+e.title+' · '+s.label);
+ const tools=row(ent);button(tools,'İzle',()=>watchCustom(item,i,j),'action');button(tools,'Sil',async()=>{if(confirm('Bu indirme silinsin mi?')){for(const k of srcParts(s))await cache.delete(assetPath(k));draw()}})
+ }))
+}
+
+draw();const catalogReady=initLibrary();
 const F=await import('/site/fb.js');
 const auth=F.getAuth(F.getApps()[0]||F.initializeApp(window.KRYZE.firebase));
 F.onAuthStateChanged(auth,u=>{
  const next=u&&!u.isAnonymous?u.uid:'';
  if(next!==uid&&modal.open){stop();modal.close()}
- uid=next;$('account').textContent=uid?'Hesabım':'Giriş yap';
+ uid=next;setupAdmin(uid);$('account').textContent=uid?'Hesabım':'Giriş yap';
  if(uid&&pending){const next=pending;pending=null;openTitle(next)}if(uid&&!navigator.onLine)cat='İndirdiklerim';draw()
 });
