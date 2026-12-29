@@ -9,11 +9,64 @@ function stop(){extraURLs.forEach(x=>URL.revokeObjectURL(x));extraURLs=[];flush?
 modal.onclose=()=>{stop();paintRecent()};$('closeTV').onclick=()=>modal.close();
 function login(){if(modal.open)modal.close();$('giris').click()}
 $('account').onclick=login;
-const {items}=await (await fetch('/tv-list.json?v=2')).json();
+const {items,anime=[],platforms=[]}=await (await fetch('/tv-list.json?v=3')).json();
+const netflix=id=>'https://www.netflix.com/tr/title/'+id;
+// Keep studio entries in slot 6. Slot 7 maps official uploads to their own chapter times.
+function seriesEntry(show){
+ const episodes=[];
+ for(const season of show.seasons){
+   const labels=season.labels||[null];
+   labels.forEach((number,i)=>{
+     const id=season.ids?.[i]||season.id;
+     const label=number===null?'Sezon videosu':!Number.isFinite(Number(number))?number:number+'. bölüm';
+     episodes.push({id,label,season:season.name,start:season.starts?.[i]??0,end:season.starts?.[i+1]});
+   });
+ }
+ const ids=episodes.map(e=>e.id);
+ const region=show.source==='Muse Asia';
+ const info=region?'Muse Asia · Bölge sınırlı':show.source==='Spacetoon Türkiye'?'Türkçe dublaj':'İngilizce';
+ return ['yt-'+ids[0],show.title,'Anime','https://i.ytimg.com/vi/'+ids[0]+'/hqdefault.jpg',info,ids,null,{...show,region,episodes}];
+}
+items.unshift(...anime.map(seriesEntry));
+const quick=el($('tv'),'div',null,'tv-quick');
+$('summary').after(quick);
+for(const [label,term] of [['Tümü',''],['Türkçe','Türkçe'],['Pokémon','Pokémon'],['Muse Asia','Muse Asia']]){
+ const b=button(quick,label,()=>{$('findTV').value=term;draw()});
+ b.dataset.filter=clean(term);
+}
+const links=el($('tv'),'section',null,'tv-links');
+$('covers').before(links);
+function drawLinks(search){
+ links.hidden=true;links.replaceChildren();
+ if(cat!=='Anime')return;
+ const results=platforms.filter(([name],i)=>clean(name+(i<5?' Yedi Ölümcül Günah The Seven Deadly Sins Nanatsu no Taizai':'')).includes(search));
+ const morevna=clean('Morevna').includes(search);
+ if(!results.length&&!morevna)return;
+ links.hidden=false;
+ const menu=el(links,'details');menu.open=!!search;
+ el(menu,'summary','Resmî sitelerde izle · Netflix ve Morevna');
+ if(results.length){
+   el(menu,'small','Netflix Türkiye · Abonelik gerekebilir');
+   const r=row(menu);
+   for(const [name,id] of results)external(r,name,netflix(id));
+ }
+ if(morevna){
+   el(menu,'small','Morevna Project · Ücretsiz');
+   const r=row(menu);
+   external(r,'Morevna · 3. bölüm','https://morevnaproject.org/anime/episode-3-new/');
+   external(r,'Morevna · 4. bölüm','https://morevnaproject.org/anime/episode-4/');
+ }
+}
+function episodeName(item,i){
+ const ep=item[7]?.episodes[i];
+ if(ep)return ep.season+' · '+ep.label;
+ if(item[0]==='yR7FEqEG_Ho')return (5*i+1)+'–'+(i===9?51:5*i+5)+'. bölüm';
+ return item[5].length>1?(i+1)+'. bölüm':'Devam et';
+}
 
 const original=items.find(x=>x[0]==='uzay');
 $('lead').before($('genres').parentElement);
-const art=(p,item)=>{const img=el(p,'img');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{img.style.visibility='hidden'};img.src=item[3]};
+const art=(p,item)=>{const img=el(p,'img');img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>{img.classList.add('tv-art-fallback');img.removeAttribute('src')};img.src=item[3]};
 for(const opt of ['Anime','Dizi','Film','İndirdiklerim']){
  button($('genres'),opt,()=>{cat=opt;$('findTV').value='';draw()});
 }
@@ -40,7 +93,7 @@ function paintRecent(){
  for(const r of records){
  const item=items.find(x=>x[0]===r.id);
  const b=button(rail,'',()=>item[6]?watchCustom(item,r.i,r.q):item===original?play(r.i,r.q):openTitle(item,r.i));
- const name=item[6]?item[6].episodes[r.i].title:item===original?eps[r.i]:item[5].length===10?(5*r.i+1)+'–'+(r.i===9?51:5*r.i+5)+'. bölüm':item[5].length>1?r.i+1+'. bölüm':'Devam et';
+ const name=item[6]?item[6].episodes[r.i].title:item===original?eps[r.i]:episodeName(item,r.i);
  art(b,item[6]?item:item===original?[0,0,0,'/uzay'+(r.i+1)+'.webp']:[0,0,0,'https://i.ytimg.com/vi/'+item[5][r.i]+'/hqdefault.jpg']);
  const progress=el(b,'progress');progress.max=r.d;progress.value=r.t;
  el(b,'b',item[1]);el(b,'small',name+' · '+Math.floor(r.t/60)+':'+String(r.t%60).padStart(2,'0'));
@@ -66,7 +119,7 @@ function showcase(lead,list){
  sync();button(nav,'›',()=>{slide(1);tick()}).ariaLabel='Sonraki anime';tick()
 }
 let ytReady;
-function trackFrame(frame,item,index){
+function trackFrame(frame,item,index,note){
  if(item[2]==='Film')return;
  const mine=rev;
  if(!ytReady)ytReady=new Promise(resolve=>{
@@ -82,8 +135,19 @@ function trackFrame(frame,item,index){
  if(e.data===1){started=true;ended=false}
  if(e.data===0)ended=true;
  if(started)flush?.();
+ },onError:()=>{
+   if(mine!==rev)return;
+   note.hidden=false;
+   note.textContent='Yayın burada açılamadı. Bölge veya site içinde oynatma izni sınırlı olabilir. Resmî bağlantıyı dene.';
  }}});
- flush=()=>{if(started&&player?.getCurrentTime)saveTime(item,index,player.getCurrentTime(),player.getDuration(),null,ended)};
+ const ep=item[7]?.episodes[index];
+ flush=()=>{
+   if(!started||typeof player?.getCurrentTime!=='function')return;
+   const t=player.getCurrentTime(),start=ep?.start||0;
+   const end=ep?.end||player.getDuration();
+   if(!(end>start)||!Number.isFinite(t))return;
+   saveTime(item,index,Math.max(0,t-start),end-start,null,ended||t>=end);
+ };
  watchTick=setInterval(flush,2000);
  });
 }
@@ -101,9 +165,12 @@ function draw(){clearInterval(rotation);paintRecent();
  const box=$('covers'),lead=$('lead'),input=$('findTV');
  box.replaceChildren();lead.replaceChildren();lead.hidden=true;$('moreTV').hidden=true;
  input.hidden=cat==='İndirdiklerim';input.placeholder=cat+' ara';
+ quick.hidden=cat!=='Anime';
+ for(const b of quick.children)b.setAttribute('aria-pressed',String(search===b.dataset.filter));
+ drawLinks(search);
  if(input.hidden){downloads(box);return}
- const list=items.filter(t=>t[2]===cat&&clean(t[1]+' '+t[4]).includes(search));
- $('summary').textContent=list.length?({Anime:'Animeler',Film:'Filmler',Dizi:'Diziler'})[cat]+'  ·  '+list.length:'Sonuç bulunamadı';
+ const list=items.filter(t=>t[2]===cat&&clean([t[1],t[4],t[7]?.alias,t[7]?.source].join(' ')).includes(search));
+ $('summary').textContent=list.length?({Anime:'Animeler',Film:'Filmler',Dizi:'Diziler'})[cat]+'  ·  '+list.length:links.hidden?'Sonuç bulunamadı':'Resmî yayın bağlantıları';
  if(!search&&list.length)showcase(lead,list);
  for(const item of list){
   const card=button(box,'',()=>openTitle(item));art(card,item);el(card,'b',item[1]);el(card,'small',item[4]);
@@ -128,18 +195,50 @@ function openTitle(item,index=0){
  if(!uid){pending=item;return login()}
  reset(item[1]);
  if(item[6])return custom(item,index);if(item===original)return space();
- const ids=item[5],id=ids[index];
- const frame=el(detail,'iframe');frame.title=item[1];frame.allowFullscreen=true;
- frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
- frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin)+'&start='+position(item,index);trackFrame(frame,item,index);
- if(ids.length>1){
-  const controls=row(detail);
-  ids.forEach((_,n)=>{
-   const label=ids.length===10?(5*n+1)+'–'+(n===9?51:5*n+5):n+1+'. bölüm';
-   const b=button(controls,label,()=>openTitle(item,n));b.setAttribute('aria-pressed',String(n===index));
-  });
+ const ids=item[5],id=ids[index],show=item[7],ep=show?.episodes[index];
+ const offset=ep?.start||0;
+ const start=offset+position(item,index);
+ if(show){
+   const title=el(detail,'div',null,'tv-source');
+   el(title,'strong',episodeName(item,index));
+   el(title,'small',show.source+' · YouTube');
+   if(show.region)el(detail,'p','Bu yayın Türkiye’de açılmayabilir. Bölge ve altyazı seçeneklerini yayıncı belirler.','tv-region');
  }
- external(row(detail),'YouTube’da aç','https://www.youtube.com/watch?v='+id);
+ const frame=el(detail,'iframe');frame.title=item[1]+' · '+episodeName(item,index);frame.allowFullscreen=true;
+ frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+ const query=new URLSearchParams({autoplay:1,playsinline:1,rel:0,enablejsapi:1,origin:location.origin,start});
+ if(ep?.end)query.set('end',ep.end);
+ frame.src='https://www.youtube-nocookie.com/embed/'+id+'?'+query;
+ const note=el(detail,'p',null,'tv-region');note.setAttribute('role','status');note.hidden=true;
+ trackFrame(frame,item,index,note);
+ const actions=row(detail);
+ const watch='https://www.youtube.com/watch?v='+id;
+ external(actions,'YouTube’da aç',watch+(start?'&t='+start+'s':''));
+ if(show?.nf)external(actions,'Netflix Türkiye · Abonelik',netflix(show.nf));
+ if(show){
+   const seasons=el(detail,'select');seasons.ariaLabel='Sezon seç';
+   for(const season of show.seasons)seasons.add(new Option(season.name,season.name));
+   seasons.value=ep.season;seasons.hidden=seasons.length===1;
+   const choices=el(detail,'div',null,'tv-parts');
+   const pick=()=>{
+     choices.replaceChildren();
+     const list=show.episodes.map((entry,i)=>({...entry,i})).filter(entry=>entry.season===seasons.value);
+     if(list.length===1&&list[0].i===index)return;
+     for(const {label,i} of list){
+       const b=button(choices,label,()=>openTitle(item,i));
+       b.setAttribute('aria-pressed',String(i===index));
+       const t=position(item,i);
+       if(t)el(b,'small',Math.floor(t/60)+':'+String(t%60).padStart(2,'0'));
+     }
+   };
+   seasons.onchange=pick;pick();
+ }else if(ids.length>1){
+   const controls=row(detail);
+   ids.forEach((_,n)=>{
+     const b=button(controls,episodeName(item,n),()=>openTitle(item,n));b.setAttribute('aria-pressed',String(n===index));
+   });
+ }
+
 }
 const eps=['Yörünge','Tutulma'],qualities=[2160,1440,1080,720,144];
 const url=(n,q)=>'/uzay'+(n+1)+'-'+q+'.mp4',storage=user=>caches.open('kryze-tv-media-'+user);
