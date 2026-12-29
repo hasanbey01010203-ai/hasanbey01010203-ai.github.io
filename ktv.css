@@ -30,7 +30,7 @@ html:is([data-zone=start],[data-zone=tv]) body{background:#080c17;color:#f4f6ff;
 #showTV h2{padding-right:47px;overflow-wrap:anywhere}
 #tv .rowTV{margin:12px 0}#tv .rowTV>*{max-width:100%}
 #tv .episode{display:block;text-align:left;width:100%;margin-top:6px}
-#tv :is(video,iframe){width:100%;aspect-ratio:16/9;background:black;border:0;border-radius:12px}
+#tv :is(video){width:100%;aspect-ratio:16/9;background:black;border:0;border-radius:12px}
 #tv .intro{text-align:center;background:#211438;padding:34px 12px;border-radius:16px}
 #tv .intro strong{font-size:23px}
 #tv button:disabled{opacity:.6;cursor:wait}
@@ -40,7 +40,7 @@ html:is([data-zone=start],[data-zone=tv]) body{background:#080c17;color:#f4f6ff;
 #tv #genres button[aria-pressed=true],#tv .rowTV button[aria-pressed=true],#tv #lead button.action{background:#e1bbff;color:#1b0d2a}
 #tv .tvtools{flex-direction:row-reverse}
 #tv #genres{order:0}
-#detail iframe{display:block;clear:both}
+#detail video{display:block;clear:both}
 #tv #lead .tvslide>div{background:linear-gradient(90deg,#090a20fc,#1210219c 46%,transparent)}
 @media(max-width:660px){#tv .tvtools{flex-direction:column-reverse;align-items:stretch}#tv #genres button{flex:1;padding:8px 4px}#tv #genres{flex-wrap:nowrap}#tv #lead img{opacity:.88}#tv #covers>button{min-width:0}#tv #covers b{overflow-wrap:anywhere}}
 #lead .tvslide{position:relative;isolation:isolate}
@@ -158,7 +158,7 @@ html[data-zone=tv] body{background:radial-gradient(ellipse 80% 470px at 55% 0,#2
 #tv #detail select{width:100%;margin:4px 0;cursor:pointer}
 #tv .tv-art-fallback{background:radial-gradient(ellipse at 70% 25%,#764697,transparent 55%),linear-gradient(120deg,#201734,#2d3258)}
 #tv #lead h1{overflow-wrap:anywhere}
-#tv #detail iframe{min-height:0}
+#tv #detail video{min-height:0}
 #tv .tv-quick:not([hidden]){display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
 #tv .tv-quick button{font-size:13px;min-height:38px;padding:7px 12px;border-radius:20px}
 #tv .tv-quick button[aria-pressed=true]{background:#eadbff;color:#231237}
@@ -268,7 +268,7 @@ html:has(#showTV.tv-view[open]){overflow:hidden}
 #tv button.tv-back{padding:0;width:42px;min-height:42px;background:transparent;border:0}
 .tv-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(316px,29vw,408px);align-items:start;gap:20px;padding:0 var(--space) var(--space)}
 .tv-layout.tv-cinema{grid-template-columns:1fr}
-#tv .tv-layout iframe{aspect-ratio:16/9;max-height:64dvh;width:100%;background:#050508;border-radius:15px}
+#tv .tv-layout video{aspect-ratio:16/9;max-height:64dvh;width:100%;background:#050508;border-radius:15px}
 #tv .tv-layout .tv-season{margin:0 0 10px}
 #tv .tv-layout .tv-season h3{font-size:17px}
 #tv .tv-layout .tv-parts{max-height:min(56dvh,40vw);overflow:auto;scrollbar-color:#544a6d transparent;scrollbar-width:thin}
@@ -304,7 +304,7 @@ html:has(#showTV.tv-view[open]){overflow:hidden}
  #tv .tv-layout .tv-parts{max-height:none;overflow:visible}
  #tv .tv-layout .tv-chapter{grid-template-columns:clamp(106px,30vw,148px) 1fr}
  #tv .tv-stage{padding-bottom:4px}
- #tv .tv-stage iframe{position:sticky;top:0;z-index:1}
+ #tv .tv-stage video{position:sticky;top:0;z-index:1}
  #tv .tv-shelf{scroll-margin-top:12px}
 }
 @media(max-width:700px){
@@ -344,9 +344,15 @@ html:has(#showTV.tv-view[open]){overflow:hidden}
 }
 @media(max-width:929px) and (min-height:710px){
  #tv .tv-stage{display:contents}
- #tv .tv-stage iframe{box-shadow:0 -14px 0 14px var(--ink)}
+ #tv .tv-stage video{box-shadow:0 -14px 0 14px var(--ink)}
  #tv .tv-layout{gap:0}
  #tv .tv-shelf{margin-top:16px;padding-bottom:env(safe-area-inset-bottom)}
 }
-@media(max-width:929px) and (max-height:709px){#tv .tv-stage iframe{position:static}}
+@media(max-width:929px) and (max-height:709px){#tv .tv-stage video{position:static}}
 @media(prefers-reduced-motion:reduce){#tv .tv-btn,#tv .tv-thumb img{transition:none}}
+
+#tv .tv-credits{margin:20px 0;max-width:70ch;color:#c6c1d4}
+#tv .tv-credits summary{cursor:pointer;font-weight:650;min-height:36px}
+#tv .tv-credits p{white-space:pre-line;overflow-wrap:anywhere;font-size:13px;line-height:1.65}
+#tv .tv-stage video{object-fit:contain;background:#000;display:block}
+#tv .tv-stage video:fullscreen{width:100%;height:100%;max-height:none;border-radius:0}

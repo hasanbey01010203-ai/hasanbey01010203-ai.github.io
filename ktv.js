@@ -1,4 +1,4 @@
-import {story,episodeCopy} from './tv-rehber.js?v=1';
+import {story,episodeCopy} from './tv-rehber.js?v=2';
 const $=id=>document.getElementById(id),modal=$('showTV'),detail=$('detail');
 const el=(parent,tag,label,cls)=>{const n=document.createElement(tag);if(label!=null)n.textContent=label;if(cls)n.className=cls;parent.append(n);return n};
 const button=(parent,label,fn,cls)=>{const n=el(parent,'button',label,cls);n.onclick=fn;return n};
@@ -6,85 +6,39 @@ const row=p=>el(p,'div',null,'rowTV');
 const clean=t=>t.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i');
 const external=(p,label,url)=>{const a=el(p,'a',label,'action');a.href=url;a.target='_blank';a.rel='noopener noreferrer'};
 let uid='',cat='Anime',media='',timer,rev=0,busy=false;
-function stop(){modal.classList.remove('tv-view','tv-playing');modal.removeAttribute('aria-label');extraURLs.forEach(x=>URL.revokeObjectURL(x));extraURLs=[];flush?.();flush=null;clearInterval(watchTick);player?.destroy?.();player=null;rev++;clearTimeout(timer);detail.querySelector('video')?.pause();detail.replaceChildren();if(media)URL.revokeObjectURL(media);media=''}
+function stop(){modal.classList.remove('tv-view','tv-playing');modal.removeAttribute('aria-label');extraURLs.forEach(x=>URL.revokeObjectURL(x));extraURLs=[];flush?.();flush=null;rev++;clearTimeout(timer);detail.querySelector('video')?.pause();detail.replaceChildren();if(media)URL.revokeObjectURL(media);media=''}
 modal.onclose=()=>{if(!modal.open){stop();draw()}};$('closeTV').onclick=()=>modal.close();
 function login(){if(modal.open)modal.close();$('giris').click()}
 $('account').onclick=login;
-const {items,anime=[],platforms=[]}=await (await fetch('/tv-list.json?v=3')).json();
-const netflix=id=>'https://www.netflix.com/tr/title/'+id;
-// Keep studio entries in slot 6. Slot 7 maps official uploads to their own chapter times.
-function seriesEntry(show){
- const episodes=[];
- for(const season of show.seasons){
-   const labels=season.labels||[null];
-   labels.forEach((number,i)=>{
-     const id=season.ids?.[i]||season.id;
-     const label=number===null?'Sezon videosu':!Number.isFinite(Number(number))?number:number+'. bölüm';
-     episodes.push({id,label,season:season.name,start:season.starts?.[i]??0,end:season.starts?.[i+1]});
-   });
- }
- const ids=episodes.map(e=>e.id);
- const info=show.source==='Spacetoon Türkiye'?'Türkçe dublaj':show.source==='The Official Pokémon YouTube channel'?'İngilizce':show.source;
- return ['yt-'+ids[0],show.title,'Anime','https://i.ytimg.com/vi/'+ids[0]+'/hqdefault.jpg',info,ids,null,{...show,episodes}];
+// Only the local media identifier enters the URL, never a remote address.
+const {titles}=await (await fetch('/tv-list.json?v=4')).json();
+function fileFor(id,ext='mp4'){
+ if(!/^[a-z0-9-]+$/.test(id))throw Error('Geçersiz dosya adı');
+ return '/tv/'+id+'.'+ext;
 }
-items.unshift(...anime.map(seriesEntry));
-const quick=el($('tv'),'div',null,'tv-quick');
-$('summary').after(quick);
-for(const [label,term] of [['Tümü',''],['Türkçe','Türkçe'],['Pokémon','Pokémon'],['Muse Asia','Muse Asia']]){
- const b=button(quick,label,()=>{$('findTV').value=term;draw()});
- b.dataset.filter=clean(term);
-}
-const links=el($('tv'),'section',null,'tv-links');
-$('covers').after(links);
-function drawLinks(search){
- links.hidden=true;links.replaceChildren();
- if(cat!=='Anime')return;
- const results=platforms.filter(([name],i)=>clean(name+(i<5?' Yedi Ölümcül Günah The Seven Deadly Sins Nanatsu no Taizai':'')).includes(search));
- const morevna=clean('Morevna').includes(search);
- if(!results.length&&!morevna)return;
- links.hidden=false;
- if(search)$('covers').before(links);else $('covers').after(links);
- const menu=el(links,'details');menu.open=!!search;
- el(menu,'summary','Resmî sitelerde izle · Netflix ve Morevna');
- if(results.length){
-   el(menu,'small','Netflix Türkiye · Abonelik gerekebilir');
-   const r=row(menu);
-   for(const [name,id] of results)external(r,name,netflix(id));
- }
- if(morevna){
-   el(menu,'small','Morevna Project · Ücretsiz');
-   const r=row(menu);
-   external(r,'Morevna · 3. bölüm','https://morevnaproject.org/anime/episode-3-new/');
-   external(r,'Morevna · 4. bölüm','https://morevnaproject.org/anime/episode-4/');
- }
-}
+const items=titles.map(t=>{
+ const episodes=t.episodes.map(ep=>({...ep,season:'1. sezon',label:ep.n+'. bölüm'}));
+ const ids=episodes.map(ep=>ep.id);
+ return [t.id,t.title,t.kind,fileFor(t.cover,'webp'),t.info,ids,null,{...t,episodes}];
+});
+items.push(['uzay','Kozmos','Dizi','/uzay1.webp','2 bölüm · İndirilebilir',[]]);
 function episodeName(item,i){
  const ep=item[7]?.episodes[i];
- if(ep)return ep.season+' · '+ep.label;
- if(item[0]==='yR7FEqEG_Ho')return (5*i+1)+'–'+(i===9?51:5*i+5)+'. bölüm';
- return item[5].length>1?(i+1)+'. bölüm':'Devam et';
+ return ep?ep.season+' · '+ep.label:(i+1)+'. bölüm';
 }
-
 const original=items.find(x=>x[0]==='uzay');
 $('lead').before($('genres').parentElement);
 function art(parent,item,hero=false){
  const img=el(parent,'img');img.alt='';img.loading=hero?'eager':'lazy';img.referrerPolicy='no-referrer';
  const src=item[3];
- const large=hero&&src.startsWith('https://i.ytimg.com/')&&src.endsWith('/hqdefault.jpg');
- const fallback=()=>{img.onerror=null;img.classList.add('tv-art-fallback');img.removeAttribute('src')};
- img.onerror=fallback;
- if(large){
-   // Some uploads only provide standard artwork, or a 120px placeholder.
-   img.onerror=()=>{img.onerror=fallback;img.onload=null;img.src=src};
-   img.onload=()=>{if(img.naturalWidth<=120)img.onerror()};
-   img.src=src.replace('/hqdefault.jpg','/maxresdefault.jpg');
- }else img.src=src;
+ img.onerror=()=>{img.onerror=null;img.classList.add('tv-art-fallback');img.removeAttribute('src')};
+ img.src=src;
 };
 for(const opt of ['Anime','Dizi','Film','Listem','İndirdiklerim']){
  button($('genres'),opt,()=>{cat=opt;$('findTV').value='';draw()});
 }
 const recent=el($('tv'),'section');recent.id='recentTV';$('lead').after(recent);
-let rotation,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,player,watchTick,flush;
+let rotation,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,flush;
 const icons={
  pause:'M8 5v14M16 5v14',play:'M6 4l13 8-13 8z',check:'M4 12l5 5L20 6',plus:'M4 12h16M12 4v16',
  next:'M5 5l10 7-10 7zM19 5v14',previous:'M19 5L9 12l10 7zM5 5v14',
@@ -141,8 +95,7 @@ function watchlistButton(parent,item,compact=false){
 function movieInfo(item){
  const [genre]=story(item),s=item[7];
  if(!s)return [genre,item[4]].filter(Boolean).join(' · ');
- const count=s.seasons.some(x=>!x.labels)?s.seasons.length+' grup':s.episodes.length+' bölüm';
- return [genre,count,item[4]].join('  ·  ');
+ return [genre,item[2]==='Film'?'':s.episodes.length+' bölüm',item[4]].filter(Boolean).join('  ·  ');
 }
 function startingAt(item){
  const record=historyTV().find(r=>r.id===item[0]);
@@ -160,7 +113,7 @@ function thumb(parent,item,i,hero=false){
  picture.style.setProperty('--hue',(hue+(i||0)*37)+'deg');
  if(i!=null)picture.style.setProperty('--zoom',1+(i%4)*.18);
  const id=item[5][i];
- art(picture,id&&/^[\w-]{11}$/.test(id)&&!item[6]?[0,0,0,'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg']:item,hero);
+ art(picture,id&&item[7]?[0,0,0,fileFor(id,'webp')]:item,hero);
  return picture;
 }
 function card(parent,item,cls=''){
@@ -177,7 +130,7 @@ function historyTV(){
  try{return JSON.parse(localStorage.getItem(keyTV())||'[]').filter(r=>Number.isFinite(r?.t)&&r.d>r.t&&items.some(x=>x[0]===r.id&&Number.isInteger(r.i)&&r.i>=0&&r.i<(x===original?2:x[5].length)))}catch{return []}
 }
 function putHistory(records){
- try{if(uid)localStorage.setItem(keyTV(),JSON.stringify(records.slice(0,40)))}catch{}
+ try{if(uid)localStorage.setItem(keyTV(),JSON.stringify([...records.slice(0,40),...JSON.parse(localStorage.getItem(keyTV())||'[]').filter(r=>r?.id&&!items.some(x=>x[0]===r.id)).slice(0,40)]))}catch{}
 }
 function saveTime(item,i,t,d,q,ended=false){
  if(!uid||!(d>0)||!Number.isFinite(d)||(!ended&&!(t>=1)))return;
@@ -232,78 +185,13 @@ function showcase(lead,list){
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)wrap.animate([{opacity:.35},{opacity:1}],{duration:480});
  }
  slide(0);
- if(cat!=='Anime')return;
+ if(cat!=='Anime'||list.length<2)return;
  const nav=el(lead,'div',null,'tvnav');nav.ariaLabel='Öne çıkan animeler';
  const tick=()=>{clearInterval(rotation);rotation=setInterval(()=>{if(!paused&&!document.hidden&&!modal.open&&!lead.matches(':hover')&&!wrap.contains(document.activeElement))slide(1)},8500)};
  control(nav,'left','Önceki anime',()=>{slide(-1);tick()},'tv-round',true);
  const pause=button(nav,'',()=>{paused=!paused;sync();tick()},'tv-btn tv-round');
  function sync(){pause.replaceChildren();icon(pause,paused?'play':'pause');pause.ariaLabel=paused?'Geçişi başlat':'Geçişi durdur'}
  sync();control(nav,'right','Sonraki anime',()=>{slide(1);tick()},'tv-round',true);tick()
-}
-let ytReady;
-// YouTube IFrame API errors describe the player, not a viewer's country.
-function playbackError(code){
- switch(code){
-  case 2:return 'YouTube bu video bağlantısını geçerli bulmadı.';
-  case 5:return 'Tarayıcı videoyu oynatamadı.';
-  case 100:return 'Video bulunamadı veya gizli.';
-  case 101:case 150:return 'Yayıncı bu videonun başka sitelerde oynatılmasına izin vermiyor.';
-  case 153:return 'YouTube bu siteyi doğrulayamadı.';
-  default:return 'Video burada açılamadı.';
- }
-}
-function trackFrame(frame,item,index,note,links){
- const mine=rev;
- const tools=links.parentElement;
- if(!ytReady)ytReady=new Promise(resolve=>{
- if(window.YT?.Player)return resolve();
- window.onYouTubeIframeAPIReady=()=>resolve();
- const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s)
- });
- ytReady.then(()=>{
- if(rev!==mine||!frame.isConnected)return;
- let started=false,ended=false;
- function resetPrompt(){
-   clearTimeout(timer);
-   const prompt=detail.querySelector('.tv-nextPrompt');prompt.hidden=true;prompt.replaceChildren();
- }
- player=new YT.Player(frame,{events:{onStateChange:e=>{
- if(mine!==rev)return;
- if(e.data===1){
-  started=true;ended=false;resetPrompt();note.hidden=true;
-  if(links.parentElement!==tools)tools.append(links);
-  note.replaceChildren();
- }
- if(e.data===0)ended=true;
- if(started)flush?.();
- if(started&&ended)nextPrompt(item,index);
- },onError:e=>{
-   if(mine!==rev)return;
-   if(started&&!ended){
-     const t=position(item,index);
-     if(t){
-       const href=new URL(links.firstElementChild.href);
-       href.searchParams.set('t',((item[7]?.episodes[index]?.start||0)+t)+'s');
-       links.firstElementChild.href=href;
-     }
-   }
-   started=false;ended=false;resetPrompt();
-   note.replaceChildren();
-   el(note,'span',playbackError(e.data));
-   note.append(links);
-   if(![2,100,101,150].includes(e.data))button(note,'Tekrar dene',()=>watch(item,index),'tv-btn tv-soft');
-   note.hidden=false;
- }}});
- const ep=item[7]?.episodes[index];
- flush=()=>{
-   if(!started||typeof player?.getCurrentTime!=='function')return;
-   const t=player.getCurrentTime(),start=ep?.start||0;
-   const end=ep?.end||player.getDuration();
-   if(!(end>start)||!Number.isFinite(t))return;
-   saveTime(item,index,Math.max(0,t-start),end-start,null,ended||t>=end);
- };
- watchTick=setInterval(flush,2000);
- });
 }
 addEventListener('pagehide',()=>flush?.());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush?.()});
@@ -319,9 +207,6 @@ function draw(){clearInterval(rotation);paintRecent();
  const box=$('covers'),lead=$('lead'),input=$('findTV');
  box.replaceChildren();lead.replaceChildren();lead.hidden=true;$('moreTV').hidden=true;
  input.hidden=cat==='İndirdiklerim';input.placeholder=cat+' ara';
- quick.hidden=cat!=='Anime';
- for(const b of quick.children)b.setAttribute('aria-pressed',String(search===b.dataset.filter));
- drawLinks(search);
  if(input.hidden){downloads(box);return}
  const saved=readSet(shelfKey());
  const list=items.filter(t=>(cat==='Listem'?uid&&saved.has(t[0]):t[2]===cat)&&clean([t[1],t[4],t[7]?.alias,t[7]?.source,story(t)[0]].join(' ')).includes(search));
@@ -329,9 +214,21 @@ function draw(){clearInterval(rotation);paintRecent();
    $('summary').textContent=uid?'Listene henüz bir şey eklemedin.':'Listeni görmek için giriş yap.';
    button(box,uid?'Animelere göz at':'Giriş yap',uid?()=>$('genres').firstChild.click():login);return;
  }
- $('summary').textContent=list.length?({Anime:'Animeler',Film:'Filmler',Dizi:'Diziler',Listem:'Listem'})[cat]+'  ·  '+list.length:links.hidden?'Sonuç bulunamadı':'Resmî yayın bağlantıları';
+ $('summary').textContent=list.length?({Anime:'Animeler',Film:'Filmler',Dizi:'Diziler',Listem:'Listem'})[cat]+'  ·  '+list.length:'Sonuç bulunamadı';
  if(!search&&list.length&&cat!=='Listem')showcase(lead,cat==='Anime'?list.slice(0,8):list);
- for(const item of list)card(box,item);
+ // With a single series, use this row for playable episodes instead of repeating its poster.
+ if(!search&&cat==='Anime'&&list.length===1&&list[0][7]){
+   const title=list[0];
+   $('summary').textContent='Bölümler · '+title[5].length;
+   title[7].episodes.forEach((ep,i)=>{
+     const b=button(box,'',()=>watch(title,i),'tv-tile');
+     const pic=thumb(b,title,i);
+     icon(el(pic,'span',null,'tv-tilePlay'),'play');
+     const time=position(title,i);
+     el(b,'b',ep.label+' · '+ep.name);
+     el(b,'small',time?'Devam et · '+timeText(time):timeText(ep.duration));
+   });
+ }else for(const item of list)card(box,item);
 
 }
 $('findTV').oninput=draw;
@@ -420,7 +317,7 @@ function episodeMenu(parent,item,idx,watching,onSeasonChange){
      const watched=done.has(episodeKey(item,i));
      const rec=records.find(r=>r.id===item[0]&&r.i===i);
      const b=button(list,'',()=>{
-       if(isActive){detail.querySelector('iframe')?.focus();modal.scrollTop=0}
+       if(isActive){detail.querySelector('video')?.focus();modal.scrollTop=0}
        else watch(item,i);
      },'tv-chapter');
      if(isActive)b.setAttribute('aria-current','true');
@@ -435,8 +332,8 @@ function episodeMenu(parent,item,idx,watching,onSeasonChange){
      const info=el(b,'span',null,'tv-chapterText');
      const [title,desc]=episodeCopy(item,i);
      const hint=point(item,i);
-     const duration=episode?.end?timeText(episode.end-episode.start):'';
-     const caption=rec?'Devam et · '+timeText(rec.t):watched?'İzlendi':duration||item[7]?.source||'YouTube';
+     const duration=episode?.duration?timeText(episode.duration):'';
+     const caption=rec?'Devam et · '+timeText(rec.t):watched?'İzlendi':duration||item[7]?.source||'KRYZE TV';
      el(info,'small',isActive?'Seçili bölüm':title?hint:caption);
      el(info,'b',title||hint);
      if(desc&&!watching)el(info,'span',desc);
@@ -481,7 +378,7 @@ function openTitle(item,index=startingAt(item)){
  const play=control(actions,'play','',()=>watch(item,index),'tv-primary');
  function setStart(i){
    index=i;
-   eyebrow.textContent=[item[2],genre!==item[2]?genre:'',show?.seasons.length>1?seasonOf(item,i):''].filter(Boolean).join('  /  ');
+   eyebrow.textContent=[item[2],genre!==item[2]?genre:'',item[2]==='Film'?'':seasonOf(item,i)].filter(Boolean).join('  /  ');
    const saved=position(item,i);
    const again=readSet(doneKey()).has(episodeKey(item,i));
    const label=saved?'Devam et · '+timeText(saved):again?'Tekrar izle':item[2]==='Film'?'Filmi izle':i>0?'İzle · '+point(item,i):'İzlemeye başla';
@@ -492,7 +389,11 @@ function openTitle(item,index=startingAt(item)){
  watchlistButton(actions,item);
  const content=el(detail,'div',null,'tv-storyBody');
  episodeMenu(content,item,index,false,setStart);
- if(show?.nf)external(row(content),'Netflix Türkiye’de aç · Abonelik',netflix(show.nf));
+ if(show?.credits){
+  const credits=el(content,'details',null,'tv-credits');
+  el(credits,'summary','Yapım ve lisans bilgileri');
+  el(credits,'p',show.credits);
+ }
  const others=items.filter(x=>x!==item&&x[2]===item[2]&&!x[6]&&x!==original);
  const score=x=>Number(story(x)[0]===genre)*3+Number(x[7]?.source===show?.source);
  others.sort((a,b)=>score(b)-score(a));
@@ -504,25 +405,42 @@ function openTitle(item,index=startingAt(item)){
 }
 function watch(item,index=0,restart=false){
  if(!uid){pending=()=>watch(item,index,restart);return login()}
- const ids=item[5],id=ids[index],show=item[7],ep=show?.episodes[index];
+ const ids=item[5],id=ids[index],show=item[7];
  if(!id)return;
  activeIndex=index;
  heading(item,true);
  const layout=el(detail,'div',null,'tv-layout');
  const playerArea=el(layout,'section',null,'tv-stage');
- const offset=ep?.start||0;
- const start=offset+(restart?0:position(item,index));
- const frame=el(playerArea,'iframe');
- frame.title=item[1]+(item[2]==='Film'?'':' · '+episodeName(item,index));frame.allowFullscreen=true;
- frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
- const query=new URLSearchParams({autoplay:1,playsinline:1,rel:0,enablejsapi:1,origin:location.origin,start});
- if(ep?.end)query.set('end',ep.end);
- frame.src='https://www.youtube-nocookie.com/embed/'+id+'?'+query;
+ const mine=rev,user=uid,src=fileFor(id);
+ const video=el(playerArea,'video');
+ video.setAttribute('aria-label',item[1]+' · '+point(item,index));
+ video.controls=true;video.playsInline=true;video.autoplay=true;
+ video.poster=fileFor(id,'webp');
+ const current=()=>mine===rev&&uid===user;
+ const start=restart?0:position(item,index);
+ const clearNext=()=>{clearTimeout(timer);prompt.replaceChildren();prompt.hidden=true};
+ video.onloadedmetadata=()=>{if(current()&&start&&start<video.duration)video.currentTime=start};
+ flush=()=>{if(current()&&video.readyState>0)saveTime(item,index,video.currentTime,video.duration,null,video.ended)};
+ video.onpause=()=>{if(current())flush?.()};
+ let last=-1;
+ video.ontimeupdate=()=>{
+   if(!current()||video.ended)return;
+   const slot=Math.floor(video.currentTime/3);
+   if(slot!==last){last=slot;flush?.()}
+ };
+ video.onended=()=>{if(current()){flush?.();nextPrompt(item,index)}};
+ video.onplay=()=>{if(current())clearNext()};
+ video.onerror=()=>{
+   if(!current())return;
+   note.hidden=false;note.replaceChildren();
+   el(note,'span',navigator.onLine?'Video açılamadı.':'İnternet bağlantısı yok. İndirilen bir bölüm seçebilirsin.');
+   button(note,'Tekrar dene',()=>watch(item,index),'tv-btn tv-soft');
+ };
  const prompt=el(playerArea,'div',null,'tv-nextPrompt');prompt.hidden=true;
  const note=el(playerArea,'div',null,'tv-playbackError');note.setAttribute('role','status');note.hidden=true;
  const bar=el(playerArea,'div',null,'tv-transport');
  const caption=el(bar,'div');
- el(caption,'small',[show?.source||'YouTube',show?.seasons.length>1?ep.season:''].filter(Boolean).join(' · '));
+ el(caption,'small',[show?.source||'KRYZE TV',show?.info].filter(Boolean).join(' · '));
  el(caption,'h3',item[2]==='Film'?item[1]:[point(item,index),episodeCopy(item,index)[0]].filter(Boolean).join(' · '));
  const controls=el(bar,'div',null,'tv-playerButtons');
  if(index>0)control(controls,'previous','Önceki bölüm',()=>watch(item,index-1),'tv-soft',true);
@@ -535,12 +453,34 @@ function watch(item,index=0,restart=false){
    el(label,'span','Otomatik geçiş');
    check.onchange=()=>{try{localStorage.setItem(autoKey(),check.checked?'1':'0')}catch{check.checked=false}};
  }
- const source='https://www.youtube.com/watch?v='+id;
- const links=el(tools,'div',null,'tv-watchLinks');
- external(links,'YouTube’da aç',source+(start?'&t='+start+'s':''));
- if(show?.nf)external(links,'Netflix Türkiye',netflix(show.nf));
- links.querySelectorAll('a').forEach(a=>icon(a,'link'));
- trackFrame(frame,item,index,note,links);
+ const download=button(tools,'Cihaza indir',async()=>{
+   download.disabled=true;download.textContent='İndiriliyor…';
+   try{
+     const cache=await storage(user);
+     if(!await cache.match(src)){
+       const res=await fetch(src);
+       if(!current())return;
+       if(res.status!==200||!res.headers.get('Content-Type')?.startsWith('video/'))throw Error();
+       await cache.put(src,res);
+     }
+     if(current())download.textContent='İndirildi';
+   }catch{download.disabled=false;download.textContent='İndirme başarısız · Tekrar dene'}
+ },'tv-btn tv-soft');
+ // Let the browser request byte ranges. Only a saved, offline copy needs a Blob.
+ async function load(){
+   let saved;
+   try{saved=await (await storage(user)).match(src)}catch{}
+   if(!current())return;
+   if(saved){
+    try{
+     const blob=await saved.blob();
+     if(!current())return;
+     media=URL.createObjectURL(blob);download.textContent='İndirildi';download.disabled=true;
+    }catch{}
+   }
+   if(current())video.src=media||src;
+ }
+ load();
  episodeMenu(layout,item,index,true);
  if(item[2]==='Film')layout.classList.add('tv-cinema');
 }
@@ -588,6 +528,15 @@ async function downloads(box){
    const entry=el(box,'div');art(entry,[0,0,0,'/uzay'+(i+1)+'.webp']);el(entry,'p','Kozmos · '+eps[i]+' · '+q+'p');
    const tools=row(entry);button(tools,'İzle',()=>play(i,q),'action');button(tools,'Sil',async()=>{if(confirm('Bu indirme silinsin mi?')){await cache.delete(src);draw()}});
   }
+  for(const item of items.filter(t=>t[7]))item[5].forEach((id,i)=>{
+    const path=fileFor(id);
+    if(!keys.some(k=>new URL(k.url).pathname===path))return;
+    const card=el(box,'div');thumb(card,item,i);
+    el(card,'p',item[1]+(item[2]==='Film'?'':' · '+point(item,i)));
+    const tools=row(card);
+    button(tools,'İzle',()=>watch(item,i),'action');
+    button(tools,'Sil',async()=>{if(confirm('Cihazdaki kopya silinsin mi?')){await cache.delete(path);draw()}});
+  });
   downloadedTV(box,cache,keys);if(!box.childElementCount){$('summary').textContent='Henüz bölüm indirmedin.';button(box,'Kozmos’u incele',()=>openTitle(original))}
  }catch{$('summary').textContent='Bu tarayıcıda indirmeler açılamadı.'}
 }
@@ -607,9 +556,9 @@ function play(i,q){
  });
 }
 let manager,library=[],adminBtn;
-const entry=t=>[t.id,t.title,t.kind,t.cover,t.episodes.length+' bölüm',t.episodes.map(e=>e.id),t];
+const entry=t=>[t.id,t.title,t.kind,assetPath(t.cover),t.episodes.length+' bölüm',t.episodes.map(e=>e.id),t];
 async function initLibrary(){
- try{library=await (await fetch('/tv-studio.json')).json();items.unshift(...library.map(entry));draw()}catch{}
+ try{library=await (await fetch('/tv-studio.json')).json();items.unshift(...library.filter(t=>['Anime','Dizi','Film'].includes(t.kind)&&!t.cartoon&&t.episodes?.length).map(entry));draw()}catch{}
 }
 async function setupAdmin(user){
  manager?.clear();manager=null;adminBtn?.remove();if(!user)return;
@@ -622,7 +571,11 @@ async function setupAdmin(user){
  adminBtn=button($('tv').querySelector('.tvhead'),'Stüdyo',()=>manager.show());adminBtn.id='studioBtn';
  }catch{}
 }
-const assetPath=k=>k.startsWith('blob:')?k:'/'+k;
+function assetPath(k){
+ const url=new URL(k,location.origin+'/');
+ if(url.origin!==location.origin)throw Error('Site dışı dosya');
+ return url.protocol==='blob:'?url.href:url.pathname;
+}
 const srcParts=s=>Array.isArray(s.src)?s.src:[s.src];
 async function readMedia(k,user,store=false){
  const path=assetPath(k);
