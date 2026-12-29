@@ -24,9 +24,8 @@ function seriesEntry(show){
    });
  }
  const ids=episodes.map(e=>e.id);
- const region=show.source==='Muse Asia';
- const info=region?'Muse Asia · Bölge sınırlı':show.source==='Spacetoon Türkiye'?'Türkçe dublaj':'İngilizce';
- return ['yt-'+ids[0],show.title,'Anime','https://i.ytimg.com/vi/'+ids[0]+'/hqdefault.jpg',info,ids,null,{...show,region,episodes}];
+ const info=show.source==='Spacetoon Türkiye'?'Türkçe dublaj':show.source==='The Official Pokémon YouTube channel'?'İngilizce':show.source;
+ return ['yt-'+ids[0],show.title,'Anime','https://i.ytimg.com/vi/'+ids[0]+'/hqdefault.jpg',info,ids,null,{...show,episodes}];
 }
 items.unshift(...anime.map(seriesEntry));
 const quick=el($('tv'),'div',null,'tv-quick');
@@ -143,7 +142,7 @@ function movieInfo(item){
  const [genre]=story(item),s=item[7];
  if(!s)return [genre,item[4]].filter(Boolean).join(' · ');
  const count=s.seasons.some(x=>!x.labels)?s.seasons.length+' grup':s.episodes.length+' bölüm';
- return [genre,count,s.region?'Bölge sınırlı':item[4]].join('  ·  ');
+ return [genre,count,item[4]].join('  ·  ');
 }
 function startingAt(item){
  const record=historyTV().find(r=>r.id===item[0]);
@@ -242,8 +241,20 @@ function showcase(lead,list){
  sync();control(nav,'right','Sonraki anime',()=>{slide(1);tick()},'tv-round',true);tick()
 }
 let ytReady;
-function trackFrame(frame,item,index,note){
+// YouTube IFrame API errors describe the player, not a viewer's country.
+function playbackError(code){
+ switch(code){
+  case 2:return 'YouTube bu video bağlantısını geçerli bulmadı.';
+  case 5:return 'Tarayıcı videoyu oynatamadı.';
+  case 100:return 'Video bulunamadı veya gizli.';
+  case 101:case 150:return 'Yayıncı bu videonun başka sitelerde oynatılmasına izin vermiyor.';
+  case 153:return 'YouTube bu siteyi doğrulayamadı.';
+  default:return 'Video burada açılamadı.';
+ }
+}
+function trackFrame(frame,item,index,note,links){
  const mine=rev;
+ const tools=links.parentElement;
  if(!ytReady)ytReady=new Promise(resolve=>{
  if(window.YT?.Player)return resolve();
  window.onYouTubeIframeAPIReady=()=>resolve();
@@ -252,19 +263,36 @@ function trackFrame(frame,item,index,note){
  ytReady.then(()=>{
  if(rev!==mine||!frame.isConnected)return;
  let started=false,ended=false;
+ function resetPrompt(){
+   clearTimeout(timer);
+   const prompt=detail.querySelector('.tv-nextPrompt');prompt.hidden=true;prompt.replaceChildren();
+ }
  player=new YT.Player(frame,{events:{onStateChange:e=>{
  if(mine!==rev)return;
  if(e.data===1){
-  started=true;ended=false;clearTimeout(timer);note.hidden=true;
-  const prompt=detail.querySelector('.tv-nextPrompt');prompt.hidden=true;prompt.replaceChildren();
+  started=true;ended=false;resetPrompt();note.hidden=true;
+  if(links.parentElement!==tools)tools.append(links);
+  note.replaceChildren();
  }
  if(e.data===0)ended=true;
  if(started)flush?.();
  if(started&&ended)nextPrompt(item,index);
- },onError:()=>{
+ },onError:e=>{
    if(mine!==rev)return;
+   if(started&&!ended){
+     const t=position(item,index);
+     if(t){
+       const href=new URL(links.firstElementChild.href);
+       href.searchParams.set('t',((item[7]?.episodes[index]?.start||0)+t)+'s');
+       links.firstElementChild.href=href;
+     }
+   }
+   started=false;ended=false;resetPrompt();
+   note.replaceChildren();
+   el(note,'span',playbackError(e.data));
+   note.append(links);
+   if(![2,100,101,150].includes(e.data))button(note,'Tekrar dene',()=>watch(item,index),'tv-btn tv-soft');
    note.hidden=false;
-   note.textContent='Yayın burada açılamadı. Bölge veya site içinde oynatma izni sınırlı olabilir. Resmî bağlantıyı dene.';
  }}});
  const ep=item[7]?.episodes[index];
  flush=()=>{
@@ -409,7 +437,7 @@ function episodeMenu(parent,item,idx,watching,onSeasonChange){
      const hint=point(item,i);
      const duration=episode?.end?timeText(episode.end-episode.start):'';
      const caption=rec?'Devam et · '+timeText(rec.t):watched?'İzlendi':duration||item[7]?.source||'YouTube';
-     el(info,'small',isActive?'Şimdi oynatılıyor':title?hint:caption);
+     el(info,'small',isActive?'Seçili bölüm':title?hint:caption);
      el(info,'b',title||hint);
      if(desc&&!watching)el(info,'span',desc);
      if(isActive&&title)el(info,'em',hint);
@@ -447,7 +475,7 @@ function openTitle(item,index=startingAt(item)){
  const eyebrow=el(copy,'small','','tv-eyebrow');
  title.hidden=false;copy.append(title);
  const show=item[7];
- el(copy,'div',show?[show.source,show.region?'Bölge sınırlı':item[4]].join('  ·  '):item[4],'tv-byline');
+ el(copy,'div',show&&show.source!==item[4]?[show.source,item[4]].join('  ·  '):item[4],'tv-byline');
  if(synopsis)el(copy,'p',synopsis);
  const actions=el(copy,'div',null,'tv-heroActions');
  const play=control(actions,'play','',()=>watch(item,index),'tv-primary');
@@ -462,7 +490,6 @@ function openTitle(item,index=startingAt(item)){
  }
  setStart(index);
  watchlistButton(actions,item);
- if(show?.region)el(copy,'small','Yayın Türkiye’de açılmayabilir.','tv-restriction');
  const content=el(detail,'div',null,'tv-storyBody');
  episodeMenu(content,item,index,false,setStart);
  if(show?.nf)external(row(content),'Netflix Türkiye’de aç · Abonelik',netflix(show.nf));
@@ -492,8 +519,7 @@ function watch(item,index=0,restart=false){
  if(ep?.end)query.set('end',ep.end);
  frame.src='https://www.youtube-nocookie.com/embed/'+id+'?'+query;
  const prompt=el(playerArea,'div',null,'tv-nextPrompt');prompt.hidden=true;
- const note=el(playerArea,'p',null,'tv-region');note.setAttribute('role','status');note.hidden=true;
- trackFrame(frame,item,index,note);
+ const note=el(playerArea,'div',null,'tv-playbackError');note.setAttribute('role','status');note.hidden=true;
  const bar=el(playerArea,'div',null,'tv-transport');
  const caption=el(bar,'div');
  el(caption,'small',[show?.source||'YouTube',show?.seasons.length>1?ep.season:''].filter(Boolean).join(' · '));
@@ -510,10 +536,11 @@ function watch(item,index=0,restart=false){
    check.onchange=()=>{try{localStorage.setItem(autoKey(),check.checked?'1':'0')}catch{check.checked=false}};
  }
  const source='https://www.youtube.com/watch?v='+id;
- external(tools,'YouTube',source+(start?'&t='+start+'s':''));
- if(show?.nf)external(tools,'Netflix Türkiye',netflix(show.nf));
- tools.querySelectorAll('a').forEach(a=>icon(a,'link'));
- if(show?.region)el(playerArea,'small','Bu yayın Türkiye’de açılmayabilir.','tv-restriction');
+ const links=el(tools,'div',null,'tv-watchLinks');
+ external(links,'YouTube’da aç',source+(start?'&t='+start+'s':''));
+ if(show?.nf)external(links,'Netflix Türkiye',netflix(show.nf));
+ links.querySelectorAll('a').forEach(a=>icon(a,'link'));
+ trackFrame(frame,item,index,note,links);
  episodeMenu(layout,item,index,true);
  if(item[2]==='Film')layout.classList.add('tv-cinema');
 }

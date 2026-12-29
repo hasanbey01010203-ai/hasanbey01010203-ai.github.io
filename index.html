@@ -72,7 +72,7 @@
 @media(max-width:360px){#app-bar img{display:none}}
 @media(display-mode:standalone){#app-bar{display:none}}
 </style>
-<link rel="stylesheet" href="/ktv.css?v=8">
+<link rel="stylesheet" href="/ktv.css?v=9">
 <script>
 document.documentElement.dataset.zone='start';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/kryze-worker.js').catch(()=>{});
@@ -149,7 +149,7 @@ const root=document.documentElement,game=document.querySelector('#gamesGo'),tv=d
 game.onclick=()=>{root.dataset.zone="games";game.blur();scrollTo(0,0)};
 tv.onclick=()=>{root.dataset.zone="tv";document.title='Kryze TV';scrollTo(0,0);
  document.querySelector('#tvInstall').append(document.querySelector('#app-bar'));
- import('/ktv.js?v=8').catch(()=>{document.querySelector('#summary').textContent="TV açılamadı. İnternete bağlanıp yeniden dene."})};
+ import('/ktv.js?v=9').catch(()=>{document.querySelector('#summary').textContent="TV açılamadı. İnternete bağlanıp yeniden dene."})};
 if(new URLSearchParams(location.search).get('vitrin')==='yeni')tv.click();else if(performance.getEntriesByType('navigation')[0]?.type!=='reload'&&(location.hash||location.search.includes('giris')||document.referrer.startsWith(location.origin+'/')&&new URL(document.referrer).pathname!=='/'))game.click();
 })();
 </script></body>
