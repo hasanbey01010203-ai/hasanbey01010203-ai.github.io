@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#191748"/><stop offset=".36" stop-color="#984782"/><stop offset=".64" stop-color="#fa9472"/><stop offset="1" stop-color="#32204e"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#ffda8c"/><stop offset=".36" stop-color="#ff994d" stop-opacity=".72"/><stop offset="1" stop-color="#ff9e48" stop-opacity="0"/></radialGradient>
+ <linearGradient id="orb" x2="0" y2="1"><stop stop-color="#fffce4"/><stop offset="1" stop-color="#ffd18e"/></linearGradient>
+ <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#562858"/><stop offset="1" stop-color="#d56779"/></linearGradient>
+ <g id="roof"><path fill="#48203f" d="M-34 0h68v22h-68z"/><path fill="#ffad6c" d="M-31 5h61v7h-61z"/><path fill="#291938" d="M-35 4v12h3V4zm9 0v12h3V4zm12 0v12h3V4zm12 0v12h3V4zm12 0v12h3V4zm12 0v12h3V4zm9 0v12h3V4zM-64 -12Q-49 -1 0 -32Q49 -1 64 -12L50 -2L37 3H-37L-50 -2Z"/></g>
+ <g id="temple"><path d="M-34 0h68v-115h-68zM0 -217l-5 63h10z" fill="#291638"/><use href="#roof" transform="translate(0 -18) scale(1.22)"/><use href="#roof" transform="translate(0 -50) scale(1.08)"/><use href="#roof" transform="translate(0 -79)"/><use href="#roof" transform="translate(0 -107) scale(.92)"/><use href="#roof" transform="translate(0 -134) scale(.81 1.25)"/></g>
+ <path id="tree" d="M0 0l-2 -19 -21 1 13 -11 -10 1 15 -17 -10 4 11 -18 -6 2 9 -27 9 28 -5 -3 10 19 -8 -5 14 17 -9 -1 11 12 -19 -2 1 19Z"/>
+ <g id="ridge"><use href="#tree"/><use href="#tree" transform="translate(20 0) scale(.65 1.22)"/><use href="#tree" transform="translate(36 0) scale(.7)"/><use href="#tree" x="53"/><use href="#tree" transform="translate(68 0) scale(.4 .64)"/></g>
+ <pattern id="stars" width="223" height="112" patternUnits="userSpaceOnUse"><path d="M13 26h2m66 10h1m24 31h2m49 -53h2m-5 84h1m55 -18h2M37 74h1" stroke="#ffefa5" stroke-width="1.5"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h960v540H0z"/><path fill="url(#stars)" opacity=".65" d="M0 0h960v236H0z"/>
+<circle cx="654" cy="203" r="299" fill="url(#sun)"/><circle cx="654" cy="203" r="103" fill="url(#orb)"/>
+<path fill="#ffc088" opacity=".66" d="M493 242h260l-59 -4 -42 -1 -55 -9 -56 9zM589 207l-115 -19 -42 9 -125 10zM688 157h250l-56 -13 -36 4 -32 -12 -59 14zM593 126l40 -6 52 6z"/>
+<path fill="#aa5571" d="M0 273l180 -60 76 39 147 -93 29 25 25 11 75 72 35 -10 37 17 78 -38 56 23 188 -82 34 -18v381H0z"/>
+<path fill="#ffc28a" opacity=".6" d="M316 214l87 -55 29 25 25 11 27 29 -53 -28 19 18 -46 -31 -10 16 -6 -12z"/>
+<path fill="url(#mist)" d="M0 160l59 46 56 -5 87 46 22 -9 60 30 51 -10 56 14 51 42 71 -31 93 30 136 -62 45 -3 40 -34 44 -3 89 -51v380H0z"/>
+<g fill="#522755"><use href="#ridge" transform="translate(772 251) scale(.65)"/><use href="#ridge" transform="translate(830 249) scale(.8)"/><use href="#temple" transform="translate(541 315) scale(.34)"/></g>
+<path d="M0 270l99 16 35 -8 46 4 66 38 134 -26 59 33 20 -13 85 -9 50 24 112 -57 54 -21 102 -21 98 -61v371H0z" fill="#49204e"/>
+<use href="#temple" transform="translate(745 288) scale(.98)"/>
+<g fill="#2c173c"><use href="#ridge" transform="translate(655 328) scale(.65)"/><use href="#ridge" transform="translate(798 292) scale(.73)"/><use href="#ridge" transform="translate(850 291) scale(1.28)"/><use href="#ridge" transform="translate(150 312) scale(1.38)"/></g>
+<path d="M0 301l68 -59 134 64 128 42 85 31 50 -7 38 9 81 -29 28 5 86 -58 14 -24 123 1 66 -61 59 -7v332H0z" fill="#281435"/>
+<path d="M960 319l-105 -2 -73 33 -52 11 -147 64 -99 -5 -139 49 -197 -25 -148 -65v161h960z" fill="#140f29"/>
+<g fill="#130f28"><use href="#ridge" transform="translate(844 362) scale(1.68 1.49)"/><use href="#ridge" transform="translate(772 403) scale(.84)"/><use href="#ridge" transform="translate(47 421) scale(2.7)"/></g>
+<g fill="none" stroke="#451c3c" stroke-width="3"><path d="M538 150q11 -3 18 5 5 -7 13 -9m-72 19q7 -1 10 3 4 -4 9 -5m64 28q10 -2 17 6 3 -7 12 -8"/></g>
+<path d="M120 0l215 45 -180 -23 75 29 -117 -28 -113 35V0zm840 0v31l-85 38 -41 8 64 -31 -112 13 96 -23z" fill="#170f28"/>
+</svg>
