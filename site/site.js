@@ -54,12 +54,12 @@ function preview(frame,o){
   const v=el('video');
   v.muted=v.defaultMuted=v.loop=v.playsInline=true;
   v.setAttribute('aria-hidden','true');
-  v.dataset.clip=(o.id==='apex'?'/apex.mp4?v=2':'/site/kesit/'+o.img+'.mp4');
-  v.poster=(o.id==='apex'?'/apex.webp?v=2':'/site/img/'+o.img+'.webp');
+  v.dataset.clip=(o.yerel?'/'+o.img+'.mp4':o.id==='apex'?'/apex.mp4?v=3':'/site/kesit/'+o.img+'.mp4');
+  v.poster=(o.yerel?'/'+o.img+'.webp':o.id==='apex'?'/apex.webp?v=3':'/site/img/'+o.img+'.webp');
   v.preload='none';
   v.onerror=()=>{
-    if(!v.isConnected||v.src.endsWith((o.id==='apex'?'/apex.mp4?v=2':'/site/film/'+o.img+'.mp4')))return;
-    v.dataset.clip=(o.id==='apex'?'/apex.mp4?v=2':'/site/film/'+o.img+'.mp4');
+    if(!v.isConnected||v.src.endsWith((o.yerel?'/'+o.img+'.mp4':o.id==='apex'?'/apex.mp4?v=3':'/site/film/'+o.img+'.mp4')))return;
+    v.dataset.clip=(o.yerel?'/'+o.img+'.mp4':o.id==='apex'?'/apex.mp4?v=3':'/site/film/'+o.img+'.mp4');
     v.removeAttribute('src');
     updateCard(v);
   };
@@ -73,7 +73,7 @@ const who=()=>window.KryzeSave.uid(),book=()=>read('kryze-kitap:'+who(),{}),favo
   const saved=read('kryze-fav:'+who(),[]);return new Set(Array.isArray(saved)?saved:[]);
 };
 const clean=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const group={apex:'Sürüş',ulke:'Strateji',satranc:'Strateji',moto:'Sürüş',ucak:'Sürüş','kripto-garaj':'Simülasyon',hirt:'Simülasyon',abyssal:'Macera',honey:'Macera','blood-mirror':'Macera'};
+const group={'siber-arena':'Dövüş','futbolcu-dle':'Spor',apex:'Sürüş',ulke:'Strateji',satranc:'Strateji',moto:'Sürüş',ucak:'Sürüş','kripto-garaj':'Simülasyon',hirt:'Simülasyon',abyssal:'Macera',honey:'Macera','blood-mirror':'Macera'};
 const category=o=>group[o.id]||'Mini oyun';
 let trends=new Map();
 const find=$('#ara'),filter=$('#kategori'),order=$('#sirala');
@@ -85,7 +85,7 @@ const bag=o=>{const a=el('a');a.href=o.url;a.dataset.oyun=o.id;return a};
 function cover(o,first=false){
  const i=el('img');i.alt='';i.width=640;i.height=360;
  if(first)i.fetchPriority='high';else i.loading='lazy';
- i.src=(o.id==='apex'?'/apex.webp?v=2':'/site/img/'+o.img+'.webp');return i;
+ i.src=(o.yerel?'/'+o.img+'.webp':o.id==='apex'?'/apex.webp?v=3':'/site/img/'+o.img+'.webp');return i;
 }
 function controls(o){
  const tools=el('div','kart-arac'),star=el('button'),details=el('button');
@@ -100,8 +100,8 @@ function controls(o){
  details.ariaLabel=o.ad+' ayrıntılar';
  details.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>';
  details.onclick=()=>{
-   const hints={
-     apex:'GAZ’a ya da W’ye basılı tut. Direksiyonu oklarla kontrol et, virajdan önce frenle. Dururken ekranı sürükleyerek aracını incele. Farklı yarışlar ve garaj için duraklat. Online odalarda arkadaşlarınla aynı pisti paylaşırsın, sıralaman sana özeldir.',
+   const hints={'siber-arena':'Yaklaş, vur ve güçlü saldırılara karşı blok yap. Kostümler bu cihazda oyun parasıyla açılır.','futbolcu-dle':'Bir isim yaz ve listeden seç. Yeşil alanlar eşleşir. Oklar doğru değerin yönünü gösterir.','oyun-merkezi':'Üstten oyun seç. İki kişilik modda oyuncu düğmesiyle sıra değiştir.',
+     apex:'GAZ’a ya da W’ye basılı tut. Oklarla yön ver, virajdan önce frenle. Rakiplerin içinden geçebilirsin. Dururken ekranı sürükleyerek aracını incele. Farklı yarışlar ve garaj için duraklat. Online odalarda arkadaşlarınla aynı pisti paylaşırsın, sıralaman sana özeldir.',
      ulke:'Haritada bir başlangıç noktası seç ve ilk şehrini kur.',
      'anime-dle':'İlk tahminini yaz, ardından renkli ipuçlarıyla seçenekleri daralt.',
      'yildiz-avcisi':'Gemiyi sürükle veya A ve D ile yönlendir. Kırmızı meteorlardan kaç.',
@@ -116,7 +116,7 @@ function controls(o){
      satranc:'İlk maçında kolay bir bot seç. Önce merkezdeki bir piyonu oyna.'
    };
    const a=bag(o),v=el('video','detay-film'),history=book()[o.id];
-   v.src=(o.id==='apex'?'/apex.mp4?v=2':'/site/film/'+o.img+'.mp4');v.controls=v.playsInline=v.muted=true;v.preload='none';v.poster=cover(o).src;
+   v.src=(o.yerel?'/'+o.img+'.mp4':o.id==='apex'?'/apex.mp4?v=3':'/site/film/'+o.img+'.mp4');v.controls=v.playsInline=v.muted=true;v.preload='none';v.poster=cover(o).src;
    a.textContent='Oyna';a.className='dg an';a.onclick=()=>pen.close();
    const d=pencere(o.ad,v,el('p','',o.yazi),el('p','s',o.tur+' · '+o.yapimci),
      el('h3','','İlk adım'),el('p','',hints[o.id]||o.yazi),el('h3','','Güncellemeler'),el('p','',gun(o.tarih)+' · '+o.yeni),el('p','s','İlk yayın · '+gun(cik(o))));
@@ -177,7 +177,7 @@ function reel(box,games){
    if(!video){
      const v=video=el('video');
      v.muted=v.playsInline=true;v.setAttribute('aria-hidden','true');
-     v.src=(current.id==='apex'?'/apex.mp4?v=2':'/site/film/'+current.img+'.mp4');
+     v.src=(current.yerel?'/'+current.img+'.mp4':current.id==='apex'?'/apex.mp4?v=3':'/site/film/'+current.img+'.mp4');
      v.ontimeupdate=()=>{if(v===video&&v.duration)progress.value=v.currentTime/v.duration};
      v.onended=()=>{if(video===v)sync()};
      v.onerror=()=>{if(video===v)sync()};
