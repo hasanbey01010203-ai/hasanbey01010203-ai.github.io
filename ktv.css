@@ -35,3 +35,11 @@ html:is([data-zone=start],[data-zone=tv]) body{background:#080c17;color:#f4f6ff;
 #tv .intro strong{font-size:23px}
 #tv button:disabled{opacity:.6;cursor:wait}
 @media(max-width:660px){#choose{flex-direction:column;gap:14px}#choose button{width:min(100%,392px);min-height:32dvh}#choose svg{width:53px;margin-bottom:4px}#tv #covers{grid-template-columns:1fr 1fr;gap:12px 9px}#tv #genres button{padding:9px;font-size:12px}#genres{gap:5px}#tv #findTV{width:100%}#tv dialog{padding:15px}#lead img{width:100%;opacity:.6}#lead h1{max-width:7em}}
+
+#tv #lead{cursor:pointer}
+#tv #genres button[aria-pressed=true],#tv .rowTV button[aria-pressed=true],#tv #lead button.action{background:#e1bbff;color:#1b0d2a}
+#tv .tvtools{flex-direction:row-reverse}
+#tv #genres{order:0}
+#detail iframe{display:block;clear:both}
+#tv #lead>div{background:linear-gradient(90deg,#090a20fc,#1210219c 46%,transparent)}
+@media(max-width:660px){#tv .tvtools{flex-direction:column-reverse;align-items:stretch}#tv #genres button{flex:1;padding:8px 4px}#tv #genres{flex-wrap:nowrap}#tv #lead img{opacity:.88}#tv #covers>button{min-width:0}#tv #covers b{overflow-wrap:anywhere}}
