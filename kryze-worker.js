@@ -1,5 +1,5 @@
-const cacheName='kryze-shell-tv6';
-const paths=['/','/ktv.css?v=6','/ktv.js?v=6','/tv-list.json?v=2','/tv-studio.json','/studio.js?v=1','/tv-zip.js','/site/stil.css?v=film5','/site/maskot.css?v=portre4','/site/maskot.js?v=portre4','/site/fb.js','/site/site.js?v=nine1','/cihaz.js?v=nine1','/ayar.js?v=k3','/site/magaza.js?v=k3','/abyssal/goods.js?v=2','/kryze.webmanifest','/kryze-192.png','/kryze-512.png','/uzay1.webp','/uzay2.webp'];
+const cacheName='kryze-shell-tv7';
+const paths=['/','/ktv.css?v=6','/ktv.js?v=6','/tv-list.json?v=2','/tv-studio.json','/studio.js?v=1','/tv-zip.js','/site/stil.css?v=film5','/site/maskot.css?v=portre4','/site/maskot.js?v=portre4','/site/fb.js','/site/site.js?v=apex1','/cihaz.js?v=nine1','/ayar.js?v=apex1','/site/magaza.js?v=k3','/abyssal/goods.js?v=2','/kryze.webmanifest','/kryze-192.png','/kryze-512.png','/uzay1.webp','/uzay2.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(paths)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
