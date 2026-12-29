@@ -51,7 +51,7 @@ function showcase(lead,list){
  const wrap=el(lead,'section',null,'tvslide');
  function slide(step){
  n=(n+step+list.length)%list.length;const hero=list[n];wrap.replaceChildren();art(wrap,hero);
- const splash=el(wrap,'div');if(previewStyle)el(splash,'small',cat==='Anime'?'ÖNE ÇIKAN ANİME':cat==='Dizi'?'ÖNE ÇIKAN DİZİ':'ÖNE ÇIKAN FİLM');el(splash,'b',hero[4]);el(splash,'h1',hero[1]);
+ const splash=el(wrap,'div');el(splash,'small',cat==='Anime'?'ÖNE ÇIKAN ANİME':cat==='Dizi'?'ÖNE ÇIKAN DİZİ':'ÖNE ÇIKAN FİLM');el(splash,'b',hero[4]);el(splash,'h1',hero[1]);
  button(splash,'İzle',()=>openTitle(hero),'action');
  wrap.onclick=e=>{if(!e.target.closest('button'))openTitle(hero)};
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)wrap.animate([{opacity:.28,transform:'translateX(12px)'},{opacity:1,transform:'none'}],{duration:550,easing:'ease-out'});
@@ -90,14 +90,10 @@ function trackFrame(frame,item,index){
 addEventListener('pagehide',()=>flush?.());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush?.()});
 
-const previewStyle=new URLSearchParams(location.search).get('vitrin')==='yeni';
-if(previewStyle){
- const css=el(document.head,'link');css.rel='stylesheet';css.href='/tv-look.css?v=1';
 const tvHead=$('tv').querySelector('.tvhead');
 tvHead.insertBefore($('tvInstall'),$('account'));
 $('app-install').setAttribute('aria-label','Kryze’yi indir');
 $('genres').parentElement.classList.add('switchTV');
-}
 
 function draw(){clearInterval(rotation);paintRecent();
  const search=clean($('findTV').value.trim());
