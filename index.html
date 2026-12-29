@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kryze: tarayıcıda oyunlar</title>
+<title>Kryze • Oyun ve TV</title>
 <meta name="description" content="Kryze oyunları: balıkçılık, korku, uçuş, motosiklet, macera, açık dünya ve satranç. Tarayıcıda oyna veya ana ekranına ekle.">
 <meta name="theme-color" content="#0c2427">
 <meta property="og:title" content="Kryze"><meta property="og:description" content="Tarayıcıda oyna veya ana ekranına ekle."><meta property="og:image" content="https://hasanbey01010203-ai.github.io/site/img/abyssal.webp">
@@ -72,8 +72,24 @@
 @media(max-width:360px){#app-bar img{display:none}}
 @media(display-mode:standalone){#app-bar{display:none}}
 </style>
-</head>
+<link rel="stylesheet" href="/ktv.css">
+<script>
+document.documentElement.dataset.zone='start';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/kryze-worker.js').catch(()=>{});
+</script></head>
 <body>
+<div id="choose">
+<button id="gamesGo"><svg viewBox="0 0 48 48"><path d="M15 13h18q6 0 8 9l3 12q-1 9-9 3l-6-6H19l-6 6q-8 6-9-3l3-12q2-9 8-9Z"/><path d="M12 22h10m-5-5v10m14-4h.4m4-4h.4"/></svg><b>Kryze Games</b>Oyun için geldim</button>
+<button id="tvGo"><svg viewBox="0 0 48 48"><rect x="4" y="9" width="40" height="29" rx="6"/><path d="M20 17v13l11-6.5Z M16 43h16"/></svg><b>Kryze TV</b>Film, dizi ve anime için geldim</button>
+</div>
+<div id="tv">
+<div class="tvhead"><strong>KRYZE <i>TV</i></strong><button id="account">Giriş yap</button></div>
+<div id="tvInstall"></div>
+<div id="lead"></div>
+<div class="tvtools"><input id="findTV" type="search" placeholder="Film, dizi veya anime ara" aria-label="Katalogda ara"><div id="genres"></div></div>
+<p id="summary" role="status">Katalog açılıyor…</p><div id="covers"></div><button id="moreTV" hidden>Daha fazla göster</button>
+<dialog id="showTV"><button id="closeTV" aria-label="Kapat">×</button><div id="detail"></div></dialog>
+</div>
 <header class="ust">
 <button id="maskot-ac" hidden aria-label="Maskot seç" aria-haspopup="dialog" aria-controls="maskotlar"><span class="ms-resim" aria-hidden="true"></span></button>
 <a class="logo" href="#oyunlar">KRYZE</a>
@@ -127,5 +143,14 @@
 <dialog id="pen"></dialog>
 <div id="mes" role="status"></div>
 <script src="/cihaz.js?v=nine1" data-site></script><script src="/ayar.js?v=k3"></script><script type="module" src="/site/site.js?v=nine1"></script>
-</body>
+<script>
+(()=>{
+const root=document.documentElement,game=document.querySelector('#gamesGo'),tv=document.querySelector('#tvGo');
+game.onclick=()=>{root.dataset.zone="games";game.blur();scrollTo(0,0)};
+tv.onclick=()=>{root.dataset.zone="tv";document.title='Kryze TV';scrollTo(0,0);
+ document.querySelector('#tvInstall').append(document.querySelector('#app-bar'));
+ import('/ktv.js').catch(()=>{document.querySelector('#summary').textContent="TV açılamadı. İnternete bağlanıp yeniden dene."})};
+if(performance.getEntriesByType('navigation')[0]?.type!=='reload'&&(location.hash||location.search.includes('giris')||document.referrer.startsWith(location.origin+'/')&&new URL(document.referrer).pathname!=='/'))game.click();
+})();
+</script></body>
 </html>

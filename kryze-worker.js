@@ -1,0 +1,11 @@
+const cacheName='kryze-shell-tv1';
+const paths=['/','/ktv.css','/ktv.js','/tv-list.json','/site/stil.css?v=film5','/site/maskot.css?v=portre4','/site/maskot.js?v=portre4','/site/fb.js','/site/site.js?v=nine1','/cihaz.js?v=nine1','/ayar.js?v=k3','/site/magaza.js?v=k3','/abyssal/goods.js?v=2','/kryze.webmanifest','/kryze-192.png','/kryze-512.png','/uzay1.webp','/uzay2.webp'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(paths)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{
+ const url=new URL(e.request.url);
+ if(url.origin!==location.origin||e.request.method!=='GET')return;
+ const key=['/','/index.html'].includes(url.pathname)?'/':url.pathname+url.search;
+ if(!paths.includes(key))return;
+ e.respondWith((async()=>{const c=await caches.open(cacheName);try{const r=await fetch(e.request);if(r.ok)await c.put(key,r.clone()).catch(()=>{});return r}catch{return (await c.match(key))||Response.error()}})())
+});
