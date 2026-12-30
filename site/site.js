@@ -15,7 +15,11 @@ let F, db, au, ben = null, yonetici = false, sec = '', kapat = [];
 const HR=matchMedia('(prefers-reduced-motion:reduce)');
 const cardToggle=el('button','klip-dugme');
 $('#oyun-bas').after(cardToggle);
-let cardsPaused=HR.matches;
+let cardsPaused=HR.matches||!!navigator.connection?.saveData;
+try{
+  const pref=localStorage.getItem('kryze-grid-pause');
+  if(pref!==null)cardsPaused=pref==='1';
+}catch{}
 const onScreen=new Set();
 function updateCard(v){
   if(cardsPaused||document.hidden||document.querySelector('dialog[open]')||!onScreen.has(v)){
@@ -34,7 +38,11 @@ function syncCards(){
   cardToggle.textContent=cardsPaused?'▶ Kesitleri oynat':'Ⅱ Kesitleri duraklat';
   onScreen.forEach(updateCard);
 }
-cardToggle.onclick=()=>{cardsPaused=!cardsPaused;syncCards()};
+cardToggle.onclick=()=>{
+  cardsPaused=!cardsPaused;
+  try{localStorage.setItem('kryze-grid-pause',cardsPaused?'1':'0')}catch{}
+  syncCards();
+};
 document.addEventListener('visibilitychange',syncCards);
 new MutationObserver(syncCards).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 const cardObserver=new IntersectionObserver(entries=>{
@@ -70,12 +78,23 @@ function preview(frame,o){
 syncCards();
 const cik=o=>o.cikis||o.tarih,OY=[...K.oyunlar].sort((a,b)=>cik(b).localeCompare(cik(a)));
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
-const who=()=>window.KryzeSave.uid(),book=()=>read('kryze-kitap:'+who(),{}),favorites=()=>{
+const who=()=>window.KryzeSave.uid(),book=()=>{
+  const data=read('kryze-kitap:'+who(),{});
+  return Object.fromEntries(Object.entries(data).filter(([,v])=>Number.isFinite(v?.time)&&v.time>0));
+},favorites=()=>{
   const saved=read('kryze-fav:'+who(),[]);return new Set(Array.isArray(saved)?saved:[]);
 };
 const clean=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const group={'siber-arena':'Dövüş','futbolcu-dle':'Spor',apex:'Sürüş',ulke:'Strateji',satranc:'Strateji',moto:'Sürüş',ucak:'Sürüş','kripto-garaj':'Simülasyon',hirt:'Simülasyon',abyssal:'Macera',honey:'Macera','blood-mirror':'Macera'};
 const category=o=>group[o.id]||'Mini oyun';
+const tags={
+ apex:'araba otomobil yarış pist',moto:'motosiklet motor yarış',ucak:'uçak uçuş pilot',
+ abyssal:'balık olta tekne',ulke:'ülke harita savaş',honey:'bal arı',hirt:'simülatör',
+ 'blood-mirror':'korku','kripto-garaj':'bitcoin madencilik','futbolcu-dle':'futbol tahmin',
+ 'anime-dle':'anime tahmin','oyun-merkezi':'kart solitaire mayın tarlası penaltı'
+};
+const words=text=>clean(text).replace(/[^a-z0-9]+/g,' ').trim();
+const keywords=new Map(OY.map(o=>[o.id,words([o.ad,o.tur,category(o),o.yapimci,o.yazi,o.yeni,tags[o.id]].join(' '))]));
 let trends=new Map();
 const find=$('#ara'),filter=$('#kategori'),order=$('#sirala');
 for(const g of new Set(OY.map(category)))filter.add(new Option(g,g));
@@ -91,18 +110,20 @@ function cover(o,first=false){
 function controls(o){
  const tools=el('div','kart-arac'),star=el('button'),details=el('button');
  star.innerHTML='<svg viewBox="0 0 24 24"><path d="m12 3 3 6 6.6.8-4.8 4.7 1.2 6.6-6-3.2-6 3.2 1.2-6.6L2.4 9.8 9 9z"/></svg>';
- star.ariaLabel=o.ad+' favori';star.setAttribute('aria-pressed',favorites().has(o.id));
+ star.dataset.favorite=o.id;star.ariaLabel=o.ad+' favori';star.setAttribute('aria-pressed',favorites().has(o.id));
  star.onclick=()=>{
    const f=favorites();if(f.has(o.id))f.delete(o.id);else f.add(o.id);
    try{localStorage.setItem('kryze-fav:'+who(),JSON.stringify([...f]))}catch{return mes('Favoriler bu cihazda saklanamadı.')}
-   star.setAttribute('aria-pressed',f.has(o.id));
+   for(const b of document.querySelectorAll('[data-favorite]')){
+     if(b.dataset.favorite===o.id)b.setAttribute('aria-pressed',String(f.has(o.id)));
+   }
    if(order.value==='fav')list();
  };
  details.ariaLabel=o.ad+' ayrıntılar';
  details.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>';
  details.onclick=()=>{
    const hints={'siber-arena':'Yaklaş, vur ve güçlü saldırılara karşı blok yap. Kostümler bu cihazda oyun parasıyla açılır.','futbolcu-dle':'Bir isim yaz ve listeden seç. Yeşil alanlar eşleşir. Oklar doğru değerin yönünü gösterir.','oyun-merkezi':'Üstten oyun seç. İki kişilik modda oyuncu düğmesiyle sıra değiştir.',
-     apex:'GAZ’a ya da W’ye basılı tut. Oklarla yön ver, virajdan önce frenle. Rakiplerin içinden geçebilirsin. Dururken ekranı sürükleyerek aracını incele. Farklı yarışlar ve garaj için duraklat. Online odalarda arkadaşlarınla aynı pisti paylaşırsın, sıralaman sana özeldir.',
+     apex:'GAZ’a ya da W’ye basılı tut. Oklarla yön ver, virajdan önce frenle. Rakiplerin içinden geçebilirsin. Dururken ekranı sürükleyerek aracını incele. Başlamadan önce pistini ve aracını seçebilirsin. Online odalarda arkadaşlarınla aynı pisti paylaşırsın, sıralaman sana özeldir.',
      ulke:'Haritada bir başlangıç noktası seç ve ilk şehrini kur.',
      'anime-dle':'İlk tahminini yaz, ardından renkli ipuçlarıyla seçenekleri daralt.',
      'yildiz-avcisi':'Gemiyi sürükle veya A ve D ile yönlendir. Kırmızı meteorlardan kaç.',
@@ -128,15 +149,22 @@ function controls(o){
 }
 function list(){
  clearCards();
- const history=book(),f=favorites(),mode=order.value,term=clean(find.value.trim());
+ const history=book(),f=favorites(),mode=order.value,term=words(find.value);
+ const terms=term.split(' ');
+ const newest=mode==='new'?new Set(OY.filter(visible).slice(0,5)):null;
  const selected=term||filter.value||mode;
  const hero=$('#bas');
  hero.hidden=!!selected||!hero.firstElementChild;
  if(selected)hero.querySelectorAll('video').forEach(v=>v.pause());
- const games=OY.filter(o=>visible(o)&&(mode!=='discuss'||trends.has(o.id))&&(!filter.value||filter.value===category(o))&&clean([o.ad,o.tur,o.yapimci,o.yazi].join(' ')).includes(term)&&(mode!=='fav'||f.has(o.id))&&(!['recent','popular'].includes(mode)||history[o.id]));
+ const games=OY.filter(o=>visible(o)&&(mode!=='discuss'||trends.has(o.id))&&(!filter.value||filter.value===category(o))&&(!newest||newest.has(o))&&terms.every(t=>keywords.get(o.id).includes(t))&&(mode!=='fav'||f.has(o.id))&&(!['recent','popular'].includes(mode)||history[o.id]));
  const rank=o=>mode==='discuss'?trends.get(o.id):history[o.id]?.[mode==='recent'?'time':'count']||0;
  if(mode==='recent'||mode==='popular'||mode==='discuss')games.sort((a,b)=>rank(b)-rank(a));
  $('#oyun-bas').textContent=selected?'Oyunlar · '+games.length:'Tüm oyunlar';
+ const resume=$('#dev');
+ resume.hidden=!!selected||!resume.dataset.oyun;
+ cardToggle.hidden=!games.length;
+ $('#bos').textContent=term||filter.value?'Eşleşen oyun yok. Başka bir kelime veya tür dene.':
+   ({fav:'Henüz favorin yok. Bir oyunu eklemek için yıldızına dokun.',recent:'Henüz oyun açmadın. Oynadıkların burada görünecek.',popular:'Oyunları açtıkça en çok oynadıkların burada görünecek.',discuss:'Şu anda yorum alan bir oyun görünmüyor.'})[mode]||'Bu seçimde oyun yok.';
  $('#bos').hidden=!!games.length;$('#temizle').hidden=!selected;
  $('#liste').replaceChildren(...games.map((o,i)=>{
    const card=el('article','oy'),a=bag(o),frame=el('span','r');
@@ -246,17 +274,17 @@ function oyCiz(){
  if(!o)return;
  reel(box,OY.filter(visible));
  const h=book(),last=OY.filter(g=>visible(g)&&h[g.id]).sort((a,b)=>h[b.id].time-h[a.id].time)[0],d=$('#dev');
- d.hidden=!last;if(last){d.href=last.url;d.dataset.oyun=last.id;d.replaceChildren(cover(last),el('span','',last.ad+' · Devam et'))}
+ d.hidden=!last;if(!last){delete d.dataset.oyun;d.removeAttribute('href');d.replaceChildren()}if(last){d.href=last.url;d.dataset.oyun=last.id;d.replaceChildren(cover(last),el('span','',last.ad+' · Devam et'))}
  list();
 }
 find.oninput=filter.onchange=order.onchange=list;
 $('#temizle').onclick=()=>{find.value=filter.value=order.value='';list();find.focus()};
 addEventListener('pageshow',e=>{if(e.persisted)oyCiz()});
-addEventListener('storage',e=>{if(e.key==='kryze-uid'||e.key?.startsWith('kryze-fav:'))oyCiz()});
+addEventListener('storage',e=>{if(e.key==='kryze-uid'||e.key?.startsWith('kryze-fav:')||e.key==='kryze-kitap:'+who())oyCiz()});
 oyCiz();
 const yakCiz = L => { $('#yakinda').hidden = !L.length; $('#yl').replaceChildren(...L.map(q => { const l = el('li'); l.append(el('h3', '', q.ad), el('span', 's', q.y), el('span', 's', q.oyun)); if (yonetici && q.id) { const s = el('button', 'sil', 'Sil'); s.onclick = () => F.deleteDoc(F.doc(db, 'yakinda', q.id)); l.append(s); } return l; })); }; yakCiz(K.yakinda);
 // üst menüde açık bölüm; bölümü index.html içindeki kısa kod seçer
-const bolum = () => { for (const a of document.querySelectorAll('nav [data-b]')) if (a.dataset.b === document.documentElement.dataset.s) { a.setAttribute('aria-current', 'page'); document.title = a.dataset.b === 'oyunlar' ? 'Kryze: tarayıcıda oyunlar' : a.textContent + ' | Kryze'; } else a.removeAttribute('aria-current'); }; addEventListener('bolum', bolum); bolum();
+const bolum = () => { if(document.documentElement.dataset.zone!=='games'){document.title=document.documentElement.dataset.zone==='tv'?'Kryze TV':'Kryze • Oyun ve TV';return} for (const a of document.querySelectorAll('nav [data-b]')) if (a.dataset.b === document.documentElement.dataset.s) { a.setAttribute('aria-current', 'page'); document.title = a.dataset.b === 'oyunlar' ? 'Kryze: tarayıcıda oyunlar' : a.textContent + ' | Kryze'; } else a.removeAttribute('aria-current'); }; addEventListener('bolum', bolum); bolum();
 // VIP türleri ayar.js içinden gelir; 0 üyeliksiz
 const VT = [{ ad: '', oy: 1, istek: 0 }, ...K.vipler];
 K.vipler.forEach((t, i) => { const a = el('article'), u = el('ul'), b = el('button', 'dg an', 'TL puanla al'); a.style.setProperty('--r', t.renk); for (const x of [`Günlük oyun ${t.oy} oy sayılır`, '30 günlük üyelik', ...(t.istek ? [`Kendi oyun isteğini yaz, ayda ${t.istek} tane`] : []), ...t.ozel]) u.append(el('li', '', x)); b.dataset.al = i + 1; b.setAttribute('aria-label', t.ad + ' TL puanla al'); a.append(el('h3', '', t.ad), el('p', 'fi', parseInt(t.fiyat)+' TL puan'), u, b); $('#vk5').append(a); });
@@ -449,7 +477,33 @@ let YO = [], IS = [], YK = [], hz = 0, oyum = '', oyU = '';
 const satir = (q, t) => { const l = el('li'); if (ben && (yonetici || q.uid === au.currentUser?.uid)) { const s = el('button', 'sil', 'Sil'); s.onclick = () => F.deleteDoc(F.doc(db, t, q.id)).catch(e => mes(hata(e))); l.append(s); if (yonetici && q.uid !== au.currentUser?.uid) { const b = el('button', 'sil', 'Banla'); b.setAttribute('aria-label', `${q.ad} adlı üyeyi banla`); b.onclick = () => banSec(q.ad); l.append(b); } } const u = el('div'), n = el('b', '', q.ad); if (q.vip > 2 && VT[q.vip]) n.style.color = VT[q.vip].renk; if (q.vip > 3 && t === 'yorum') { l.className = 'cz'; l.style.setProperty('--r', VT[q.vip]?.renk); } u.append(n, rozet(q.vip), el('span', 's', (t === 'yorum' && !sec ? (OY.find(o => o.id === q.oyun)?.ad || 'Genel') + ', ' : '') + (q.t ? gun(q.t.toDate()) : 'şimdi'))); l.append(u, el('p', '', q.y)); if (t === 'yorum') { if (q.durum) u.append(el('b', 'du d' + q.durum, q.durum > 1 ? 'Yapıldı' : 'Sırada')); if (yonetici) for (const [n, y] of [[1, 'Sıraya al'], [2, 'Yapıldı'], [0, 'İşareti kaldır']]) if ((q.durum || 0) !== n) { const b = el('button', 'lnk', y); b.style.marginRight = '14px'; b.onclick = () => F.updateDoc(F.doc(db, 'yorum', q.id), { durum: n }).catch(e => mes(hata(e))); l.append(b); } } return l; };
 const zaman = q => q.t?.toMillis() ?? Date.now(), yeniB = q => +(q.uid === au?.currentUser?.uid && Date.now() - zaman(q) < 36e5); // yazan kendi yeni yorumunu en üstte görür
 function yorumCiz() {
-  $('#ys').replaceChildren(...[{ id: '', ad: 'Hepsi' }, ...OY].map(o => { const b = el('button', '', o.ad); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(o.id === sec)); b.onclick = () => { sec = o.id; yorumCiz(); }; return b; }));
+  // Gelen yorumlar ekrandaki seçim ve klavye odağını değiştirmesin.
+  const tabs=$('#ys');
+  if(!tabs.childElementCount){
+    tabs.ariaLabel='Yorumları oyuna göre süz';
+    for(const o of [{id:'',ad:'Hepsi'},...OY]){
+      const button=el('button','',o.ad);
+      button.type='button';button.setAttribute('role','tab');button.dataset.game=o.id;
+      button.onclick=()=>{
+        sec=o.id;yorumCiz();
+        if(tabs.scrollWidth>tabs.clientWidth){
+          const r=button.getBoundingClientRect(),t=tabs.getBoundingClientRect();
+          tabs.scrollLeft+=r.x+r.width/2-t.x-t.width/2;
+        }
+      };
+      tabs.append(button);
+    }
+    tabs.onkeydown=e=>{
+      const i=Array.from(tabs.children).indexOf(e.target),n=tabs.children.length;
+      const to={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,End:n-1,Home:0}[e.key];
+      if(!Number.isInteger(to))return;
+      e.preventDefault();tabs.children[to].focus({preventScroll:true});tabs.children[to].click();
+    };
+  }
+  for(const tab of tabs.children){
+    const active=tab.dataset.game===sec;
+    tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;
+  }
   const ta = $('#yf textarea'), b = $('#yf button'); ta.disabled = !ben || banli(ben); b.disabled = false; b.textContent = !K.firebase ? 'Yakında' : ben ? 'Gönder' : 'Giriş yap'; if (!K.firebase) b.disabled = true; ta.placeholder = !K.firebase ? 'Yorum yazma yakında açılıyor.' : banli(ben) ? 'Hesabın banlı, yorum yazamazsın.' : !ben ? 'Yorum yazmak için giriş yap.' : sec ? `${OY.find(o => o.id === sec).ad} için ne gerekiyor?` : 'Ne gerekiyor, ne eklensin?';
   const L = YO.filter(q => (!sec || q.oyun === sec)).sort((a, b) => yeniB(b) - yeniB(a) || b.vip - a.vip || zaman(b) - zaman(a)); $('#yo').replaceChildren(...L.map(q => satir(q, 'yorum'))); if (K.firebase && !L.length) $('#yo').append(el('li', 's', 'Henüz yorum yok. İlkini sen yaz.'));
 }
