@@ -14,7 +14,7 @@
   // ortak Roblox tarzı görünüş: oyunun kendi stilinden sonra gelsin diye en sona eklenir
   const stil = () => { if (site || document.querySelector('link[data-rb]')) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/site/roblox.css'; l.dataset.rb = ''; (document.head || document.documentElement).append(l); };
   if (!site) document.documentElement.dataset.rb = { 'hasan-cicek-satranc': 'satranc', 'cicek-moto': 'moto', 'hirt-simulator': 'hirt', 'ucak-atolyesi': 'ucak', 'honey-legends-simulator': 'honey' }[location.pathname.split('/')[1]] || location.pathname.split('/')[1];
-  const SADE = OTO || location.pathname.split('/')[1] === 'black-ridge'; // bu oyunun kendi sade görünüşü var
+  const SADE = OTO || ['black-ridge','milyarder'].includes(location.pathname.split('/')[1]); // bu oyunun kendi sade görünüşü var
   if (SADE) { /* ortak stil eklenmez */ } else if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', stil); } else stil();
   // banlı hesap: işareti site/ban.js yazar, ban bitince ya da yönetici kaldırınca kendiliğinden açılır
   const ban = () => { try { const b = JSON.parse(oku('kryze-ban')); return b && (!b.bit || b.bit > Date.now()) ? b : null; } catch { return null; } };
@@ -214,7 +214,7 @@
   if (oku('kryze-uid') && /^https?:/.test(location.protocol)) setTimeout(() => import('/site/ban.js').then(m => m.izle()).catch(() => {}), 5000);
   const game=OYUN[YOL(location.href)],user=uid();
   // Son oynananlar, bulut kaydı kullanmayan oyunları da kapsar.
-  const recentId=game||new Map([['apex.html','apex'],['siber-arena.html','siber-arena'],
+  const recentId=game||new Map([['milyarder','milyarder'],['apex.html','apex'],['siber-arena.html','siber-arena'],
     ['oyun-merkezi.html','oyun-merkezi'],['futbolcu-dle.html','futbolcu-dle']]).get(YOL(location.href));
   function remember(){
     if(typeof recentId!=='string')return;

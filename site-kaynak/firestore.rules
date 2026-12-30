@@ -129,7 +129,7 @@ service cloud.firestore {
       return giris() && k().ad is string && !banli(k());
     }
     function oyunKimligi(id) {
-      return id in ['black-ridge','apex','ulke','anime-dle','yildiz-avcisi','yilan','kripto-garaj','abyssal',
+      return id in ['milyarder','black-ridge','apex','ulke','anime-dle','yildiz-avcisi','yilan','kripto-garaj','abyssal',
         'moto','blood-mirror','ucak','honey','hirt','satranc','oyun-merkezi','siber-arena','futbolcu-dle'];
     }
     match /clubLinks/{id} {
@@ -146,7 +146,7 @@ service cloud.firestore {
         return v.t == request.time && (
           (!old.accepted && request.auth.uid == old.to && v.accepted == true && keys.hasOnly(['accepted','t']))
           || (old.accepted && keys.hasOnly(['host','game','code','t']) && v.host == request.auth.uid
-            && v.game in ['black-ridge','apex','honey','moto','ucak','abyssal','kripto-garaj']
+            && v.game in ['milyarder','black-ridge','apex','honey','moto','ucak','abyssal','kripto-garaj']
             && v.code.matches('^([A-Z0-9]{5}|Y[A-Z0-9]{8})$')));
       }
       allow read, delete: if taraf(resource.data);

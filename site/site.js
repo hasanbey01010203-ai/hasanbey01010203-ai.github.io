@@ -88,9 +88,9 @@ const who=()=>window.KryzeSave.uid(),book=()=>{
   const saved=read('kryze-fav:'+who(),[]);return new Set(Array.isArray(saved)?saved:[]);
 };
 const clean=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const group={'siber-arena':'Dövüş','futbolcu-dle':'Spor',apex:'Sürüş',ulke:'Strateji',satranc:'Strateji',moto:'Sürüş',ucak:'Sürüş','kripto-garaj':'Simülasyon',hirt:'Simülasyon',abyssal:'Macera',honey:'Macera','blood-mirror':'Macera','black-ridge':'Macera'};
+const group={milyarder:'Simülasyon','siber-arena':'Dövüş','futbolcu-dle':'Spor',apex:'Sürüş',ulke:'Strateji',satranc:'Strateji',moto:'Sürüş',ucak:'Sürüş','kripto-garaj':'Simülasyon',hirt:'Simülasyon',abyssal:'Macera',honey:'Macera','blood-mirror':'Macera','black-ridge':'Macera'};
 const category=o=>group[o.id]||'Mini oyun';
-const tags={
+const tags={milyarder:'tycoon para işletme zengin patron simitçi market şirket',
  apex:'araba otomobil yarış pist',moto:'motosiklet motor yarış',ucak:'uçak uçuş pilot',
  abyssal:'balık olta tekne',ulke:'ülke harita savaş',honey:'bal arı',hirt:'simülatör',
  'blood-mirror':'korku','black-ridge':'korku hayatta kalma orman araba açık dünya','kripto-garaj':'bitcoin madencilik','futbolcu-dle':'futbol tahmin',
@@ -125,7 +125,7 @@ function controls(o){
  details.ariaLabel=o.ad+' ayrıntılar';
  details.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>';
  details.onclick=()=>{
-   const hints={'siber-arena':'Yaklaş, vur ve güçlü saldırılara karşı blok yap. Kostümler bu cihazda oyun parasıyla açılır.','futbolcu-dle':'Bir isim yaz ve listeden seç. Yeşil alanlar eşleşir. Oklar doğru değerin yönünü gösterir.','oyun-merkezi':'Üstten oyun seç. İki kişilik modda oyuncu düğmesiyle sıra değiştir.',
+   const hints={milyarder:'50 ₺ ile simit arabanı aç. Altın bölgede satıp iki kat kazan. Çalışan al, Şehir menüsünden yeni dükkânlara git. Oyun parası ayrıdır. Kayıtlar bu cihazda saklanır.','siber-arena':'Yaklaş, vur ve güçlü saldırılara karşı blok yap. Kostümler bu cihazda oyun parasıyla açılır.','futbolcu-dle':'Bir isim yaz ve listeden seç. Yeşil alanlar eşleşir. Oklar doğru değerin yönünü gösterir.','oyun-merkezi':'Üstten oyun seç. İki kişilik modda oyuncu düğmesiyle sıra değiştir.',
      apex:'GAZ’a ya da W’ye basılı tut. Oklarla yön ver, virajdan önce frenle. Rakiplerin içinden geçebilirsin. Dururken ekranı sürükleyerek aracını incele. Başlamadan önce pistini ve aracını seçebilirsin. Online odalarda arkadaşlarınla aynı pisti paylaşırsın, sıralaman sana özeldir.',
      ulke:'Haritada bir başlangıç noktası seç ve ilk şehrini kur.',
      'anime-dle':'İlk tahminini yaz, ardından renkli ipuçlarıyla seçenekleri daralt.',

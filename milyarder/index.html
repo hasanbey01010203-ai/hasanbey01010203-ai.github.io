@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#162a45">
+<title>Sıfırdan Milyarder · KRYZE</title>
+<script src="/cihaz.js?v=mily1"></script>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./oyun.css">
+</head>
+<body>
+<canvas id="sea" aria-label="Sahil caddesi"></canvas>
+<main id="hud" hidden>
+ <button id="wallet" data-menu="stats"><i data-svg="coin"></i><span><b id="money"></b><small id="rate"></small></span></button>
+ <button id="goal" data-menu="goal"><i data-svg="flag"></i><span><small id="step"></small><b id="mission"></b><progress id="progress" value="0" max="1"></progress></span><i data-svg="right"></i></button>
+ <div id="toolbar"><button id="mute" aria-label="Ses" data-svg="sound"></button><button data-menu="help" aria-label="Nasıl oynanır" data-svg="help"></button><button data-menu="exit" data-svg="home" aria-label="Ana sayfa"></button></div>
+ <div id="special" hidden></div>
+ <div id="stick" hidden><b></b></div>
+ <nav id="dock"></nav>
+ <div id="control">
+  <div id="track" hidden><em></em><b></b></div>
+  <button id="act"></button>
+ </div>
+ <div id="toast" hidden role="status"></div>
+ <div id="issue" hidden>Kayıt yapılamadı</div>
+</main>
+<dialog id="sheet">
+ <div id="heading"><h2></h2><button data-close aria-label="Kapat" data-svg="x"></button></div>
+ <div id="content"></div>
+</dialog>
+<div id="splash"><div><small>K R Y Z E</small><h1>Sıfırdan<br><strong>Milyarder</strong></h1><p>Sahil hazırlanıyor…</p><progress></progress></div></div>
+<script type="module">
+if(window.KRYZE_C)import('./oyun.js').catch(e=>{
+ console.error(e)
+ document.querySelector('#splash').innerHTML='<div><h2>Sahil açılamadı</h2><p>Bağlantını ve WebGL 2 desteğini kontrol et.</p><a href="">Tekrar dene</a> · <a href="/">KRYZE</a></div>'
+})
+</script>
+</body>
+</html>
