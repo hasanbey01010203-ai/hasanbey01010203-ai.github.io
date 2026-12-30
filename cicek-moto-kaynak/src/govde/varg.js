@@ -91,6 +91,13 @@ export function varg(m) {
   y.ekle('salincak', kutu([.17, .055, .06], [0, .402, .44], [0, 0, 0], .3), 'alu');
   y.ekle('salincak', cubuk([-.112, rR, 0], [.112, rR, 0], .012), 'celik');
   y.ekle('salincak', kutu([.012, .030, .060], [.110, rR, -.005]), kir, { ayna: true });
+  // Salıncakla taşınan zincir plakaları ve kablo muhafazası.
+  for (let i=0;i<29;i++) {
+    const t=i/29, h=(rR+.104)*(1-t)+(my+.018)*t, z=.575*t;
+    y.ekle('salincak',cubuk([.066,h,z],[.077,h,z],.0055,.0055,6),'celik');
+    y.ekle('salincak',cubuk([.074,h,z],[.074,h,z+.015],.0035,.0035,6),'altin');
+  }
+  y.ekle('sasi',boru([[.1,.824,.912],[.153,.789,.92],[.168,.631,.844],[.154,.516,.782]],.008),'turuncu');
   const zx = .066;
   y.ekle('salincak', boru([[zx, my + .018, .575], [zx, rR + .104, .0]], .007, { k: 6 }), ['#b08a3c', .4, .9]);
   y.ekle('salincak', boru([[zx, my - .042, .575], [zx, .33, .30], [zx, rR - .104, .0]], .007, { k: 6 }), ['#b08a3c', .4, .9]);

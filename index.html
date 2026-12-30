@@ -3,38 +3,155 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kryze: tarayıcıda oyunlar</title>
-<meta name="description" content="Kryze oyunları: balıkçılık, korku, uçuş, motosiklet, macera, açık dünya ve satranç. Tarayıcıda oyna, indirme yok.">
+<title>Kryze • Oyun ve TV</title>
+<meta name="description" content="Kryze oyunları: balıkçılık, korku, uçuş, motosiklet, macera, açık dünya ve satranç. Tarayıcıda oyna veya ana ekranına ekle.">
 <meta name="theme-color" content="#0c2427">
-<meta property="og:title" content="Kryze"><meta property="og:description" content="Tarayıcıda oyna, indirme yok."><meta property="og:image" content="https://hasanbey01010203-ai.github.io/site/img/abyssal.webp">
+<meta property="og:title" content="Kryze"><meta property="og:description" content="Tarayıcıda oyna veya ana ekranına ekle."><meta property="og:image" content="https://hasanbey01010203-ai.github.io/site/img/abyssal.webp">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23f0c33c'/><path d='M9 6h5v8l7-8h6l-8 9 8 11h-6l-7-10v10H9z' fill='%23111'/></svg>">
+<link rel="preload" href="/siber-arena.webp" as="image" fetchpriority="high">
 <link rel="preload" href="/site/a1.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 // Adresteki # hangi bölümün görüneceğini seçer (stil.css). Sayfa çizilmeden önce çalışır ki bölüm sonradan atlamasın.
 (function () { var B = { vip: 'vip', kf: 'vip', magaza: 'magaza', istekler: 'istekler', yorumlar: 'yorumlar', yonetim: 'yonetim' }, K = document.documentElement, i = 1; function sec() { K.dataset.s = B[location.hash.slice(1)] || (!location.hash && /[?&]abyssal=/.test(location.search) ? 'magaza' : 'oyunlar'); if (!i) scrollTo(0, 0); i = 0; dispatchEvent(new Event('bolum')); } sec(); addEventListener('hashchange', sec); })();
 </script>
-<link rel="stylesheet" href="/site/stil.css">
-</head>
+<link rel="stylesheet" href="/site/stil.css?v=ban1">
+<link rel="stylesheet" href="/site/maskot.css?v=portre4">
+<script src="/site/maskot.js?v=portre4" defer></script>
+<link rel="manifest" href="/kryze.webmanifest">
+<link rel="apple-touch-icon" href="/kryze-192.png">
+<meta name="apple-mobile-web-app-title" content="Kryze">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+(() => {
+  let promptEvent, installed=false;
+  const display=matchMedia('(display-mode: standalone)');
+  const refresh=()=>{
+    const bar=document.getElementById('app-bar');
+    if(bar)bar.hidden=installed||display.matches||!!navigator.standalone;
+  };
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;refresh()});
+  addEventListener('appinstalled',()=>{
+    installed=true;promptEvent=null;refresh();
+    document.getElementById('app-help')?.close();
+    const msg=document.getElementById('app-status');
+    if(msg){msg.textContent='Kryze yüklendi.';setTimeout(()=>msg.textContent='',5000)}
+  });
+  display.addEventListener?.('change',refresh);
+  addEventListener('DOMContentLoaded',()=>{
+    refresh();
+    const btn=document.getElementById('app-install'), modal=document.getElementById('app-help');
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    const android=/Android/.test(navigator.userAgent);
+    const steps=ios?['Kryze’yi Safari’de aç.','Paylaş menüsünden “Ana Ekrana Ekle”yi seç.','Varsa “Web Uygulaması Olarak Aç”ı etkinleştir ve “Ekle”ye dokun.']:
+      android?['Kryze’yi Chrome’da aç.','Üç nokta menüsünden “Ana ekrana ekle” veya “Yükle ve kısayol oluştur” seçeneğine dokun.','“Yükle”yi seç. Bu seçenek yoksa “Kısayol oluştur” ile ana ekrana ekle.']:
+      ['Siteyi Chrome veya Edge’de aç.','Adres çubuğunda yükleme simgesi görünüyorsa tıkla ve yüklemeyi onayla.','Simge yoksa tarayıcı menüsünden kısayol oluşturabilir veya sayfayı yer imlerine ekleyebilirsin.'];
+    for(const step of steps){const li=document.createElement('li');li.textContent=step;modal.querySelector('ol').append(li)}
+    btn.onclick=async()=>{
+      if(!promptEvent){modal.showModal();return}
+      const ev=promptEvent;promptEvent=null;btn.disabled=true;
+      try{await ev.prompt();await ev.userChoice}
+      catch{if(!installed)modal.showModal()}
+      finally{btn.disabled=false}
+    };
+  });
+})();
+</script>
+<style>
+#app-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--k);border:1px solid var(--c);padding:9px 12px;border-radius:15px;margin:4px 0 12px;font-size:14px}
+#app-bar[hidden]{display:none}
+#app-bar span,#app-install{display:flex;align-items:center;gap:10px}
+#app-bar img,#app-help img{border-radius:9px}
+#app-install{flex:none;font-size:14px;font-weight:700;padding:10px 15px;min-height:44px;border-radius:24px;background:var(--v);color:var(--z);cursor:pointer}
+#app-install:hover{filter:brightness(1.1)}
+#app-help ol{padding-left:22px;line-height:1.45}
+#app-help li{margin-bottom:10px}
+#app-help p{margin:14px 0;font-size:14px}
+#app-help img{margin-bottom:14px}
+#app-status:not(:empty){display:block;text-align:center;padding:10px}
+@media(max-width:520px){#app-bar{font-size:12px;padding:7px 9px}#app-bar span{gap:7px}#app-install{font-size:13px;padding:9px 12px;gap:5px}}
+@media(max-width:360px){#app-bar img{display:none}}
+@media(display-mode:standalone){#app-bar{display:none}}
+</style>
+<link rel="stylesheet" href="/ktv.css?v=10">
+<script>
+document.documentElement.dataset.zone='start';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/kryze-worker.js').catch(()=>{});
+</script></head>
 <body>
-<header class="ust"><a class="logo" href="#oyunlar">KRYZE</a><nav aria-label="Bölümler"><a href="#oyunlar" data-b="oyunlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 4.9 6l-.4 2.2a2.5 2.5 0 0 1-4.3 1.2L15.5 15h-7l-1.7 2.4a2.5 2.5 0 0 1-4.3-1.2L2.1 14A5 5 0 0 1 7 8zM7.5 10.3v3M6 11.8h3M16.5 11.8h.01"/></svg><span>Oyunlar</span></a><a href="#vip" data-b="vip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M4 15 3 7l5 3.5L12 5l4 5.5L21 7l-1 8z"/></svg><span>VIP</span></a><a href="#magaza" data-b="magaza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg><span>Mağaza</span></a><a href="#istekler" data-b="istekler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3zM9.5 19.5h5"/></svg><span>İstekler</span></a><a href="#yorumlar" data-b="yorumlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-4.5 3.5V16H4z"/></svg><span>Yorumlar</span></a><a href="#yonetim" data-b="yonetim" id="yt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Yönetim</span></a></nav><a id="pu" href="#magaza" hidden></a><button id="giris" class="dg">Giriş yap</button></header>
+<div id="choose">
+<button id="gamesGo"><svg viewBox="0 0 48 48"><path d="M15 13h18q6 0 8 9l3 12q-1 9-9 3l-6-6H19l-6 6q-8 6-9-3l3-12q2-9 8-9Z"/><path d="M12 22h10m-5-5v10m14-4h.4m4-4h.4"/></svg><b>Kryze Games</b>Oyun için geldim</button>
+<button id="tvGo"><svg viewBox="0 0 48 48"><rect x="4" y="9" width="40" height="29" rx="6"/><path d="M20 17v13l11-6.5Z M16 43h16"/></svg><b>Kryze TV</b>Film, dizi ve anime için geldim</button>
+</div>
+<div id="tv">
+<div class="tvhead"><strong>KRYZE <i>TV</i></strong><button id="account">Giriş yap</button></div>
+<div id="tvInstall"></div>
+<div id="lead"></div>
+<div class="tvtools"><input id="findTV" type="search" placeholder="Film, dizi veya anime ara" aria-label="Katalogda ara"><div id="genres"></div></div>
+<p id="summary" role="status">Katalog açılıyor…</p><div id="covers"></div><button id="moreTV" hidden>Daha fazla göster</button>
+<dialog id="showTV"><button id="closeTV" aria-label="Kapat">×</button><div id="detail"></div></dialog>
+</div>
+<header class="ust">
+<button id="maskot-ac" hidden aria-label="Maskot seç" aria-haspopup="dialog" aria-controls="maskotlar"><span class="ms-resim" aria-hidden="true"></span></button>
+<a class="logo" href="#oyunlar">KRYZE</a>
+<!-- Frieren ve Fern portreleri: https://frieren-anime.jp/character/ -->
+<img class="frieren" src="/site/img/frieren.png" alt="Frieren" width="50" height="50">
+<nav aria-label="Bölümler"><a href="#oyunlar" data-b="oyunlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 4.9 6l-.4 2.2a2.5 2.5 0 0 1-4.3 1.2L15.5 15h-7l-1.7 2.4a2.5 2.5 0 0 1-4.3-1.2L2.1 14A5 5 0 0 1 7 8zM7.5 10.3v3M6 11.8h3M16.5 11.8h.01"/></svg><span>Oyunlar</span></a><a href="#vip" data-b="vip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M4 15 3 7l5 3.5L12 5l4 5.5L21 7l-1 8z"/></svg><span>VIP</span></a><a href="#magaza" data-b="magaza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></svg><span>Mağaza</span></a><a href="#istekler" data-b="istekler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3zM9.5 19.5h5"/></svg><span>İstekler</span></a><a href="#yorumlar" data-b="yorumlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-4.5 3.5V16H4z"/></svg><span>Yorumlar</span></a><a href="#yonetim" data-b="yonetim" id="yt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Yönetim</span></a></nav><a id="pu" href="#magaza" hidden></a><button id="giris" class="dg">Giriş yap</button></header>
 <main>
+<div id="app-bar" hidden>
+<span><img width="34" height="34" src="/kryze-192.png" alt="">Ana ekrandan oyna</span>
+<button id="app-install" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Kryze’yi İndir</button>
+</div>
+<div id="app-status" role="status"></div>
+<dialog id="app-help" aria-labelledby="app-title">
+<img width="46" height="46" src="/kryze-192.png" alt="">
+<h2 id="app-title">Kryze’yi cihazına ekle</h2>
+<ol></ol><p>Oyunlar için internet bağlantısı gerekir.</p>
+<form method="dialog"><button class="dg an">Tamam</button></form>
+</dialog>
+
+<div id="network" role="status" hidden>Bağlantıyı kontrol et. <button class="lnk">Tekrar dene</button></div>
 <div id="ban" role="alert" hidden></div>
-<p id="duy" role="status" hidden></p>
-<div data-s="oyunlar"><section id="bas"></section>
-<section id="liste-b"><div class="bs"><h2>Diğer oyunlar</h2><a id="dev" hidden></a></div><div class="izg" id="liste"></div></section>
-<section id="yakinda"><h2>Yakında gelecekler</h2><ul id="yl"></ul></section></div>
-<div data-s="vip"><section id="vip"><div class="bs"><div><h1>VIP üyelikler</h1><p class="ac">Oyunların hepsi herkese ücretsiz. VIP, bir sonraki oyunun ne olacağında söz sahibi olmak isteyenler için.</p></div>
-<form id="kf"><label for="kk">VIP kodun mu var?</label><div><input id="kk" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX"><button class="dg an">Kodu kullan</button></div><p class="ht" id="kh" role="status"></p></form></div>
+<p id="duy"  role="status" hidden></p>
+<div data-s="oyunlar"><section id="bas"><div class="iskelet" role="status">Oyunlar yükleniyor…</div></section>
+<section id="liste-b"><div class="bs oyun-baslik"><div><h2 id="oyun-bas">Diğer oyunlar</h2><a id="dev" hidden></a></div><img src="/site/img/fern.png" alt="Fern" width="88" height="88"></div><div class="bul" role="search">
+<input id="ara" type="search" placeholder="Oyun veya yapımcı ara" aria-label="Oyun veya yapımcı ara" maxlength="60">
+<select id="kategori" aria-label="Kategori"><option value="">Tüm türler</option></select>
+<select id="sirala" aria-label="Koleksiyon"><option value="">Keşfet</option><option value="fav">Favorilerim</option><option value="recent">Son oynadıklarım</option><option value="popular">En çok açtıklarım</option><option value="discuss">En çok konuşulanlar</option><option value="new">Yeniler</option></select>
+</div><p id="bos" role="status" hidden>Bu seçimde oyun yok.</p><button class="lnk" id="temizle" hidden>Filtreleri temizle</button><div class="izg" id="liste"></div></section>
+<section id="yakinda" hidden><h2>Yakında gelecekler</h2><ul id="yl"></ul></section></div>
+<div data-s="vip"><section id="vip"><div class="bs"><div><h1>VIP üyelikler</h1><p class="ac">TL puanla 30 günlük üyelik al. Aynı paketi yeniden aldığında kalan sürene 30 gün eklenir.</p><p class="ye" id="vip-bakiye"></p></div>
+<form id="kf"><label for="kk">TL puan nasıl alınır?</label><p class="ac">Giriş yap ve geçerli VIP kodunu buraya yaz. Paket fiyatı kadar TL puan hesabına eklenir.</p><div><input id="kk" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX"><button class="dg an">Kodu kullan</button></div><p class="ht" id="kh" role="status"></p></form></div>
 <div class="vk" id="vk5"></div>
 <div id="efs" hidden><h2>Kryze efsaneleri</h2><p id="ef"></p></div></section></div>
-<div data-s="magaza"><section id="magaza"><div class="bs"><div><h1>Mağaza</h1><p class="ac">VIP alınca ödediğin fiyat kadar TL puan hesabına gelir. Puanı istediğin oyunda harca. Oyunda ne kadar ilerlediysen 1 TL o kadar çok şey verir.</p></div><p id="mgp"></p></div><ul id="mgl"></ul></section></div>
+<div data-s="magaza"><section id="magaza"><div class="bs"><div><h1>Mağaza</h1><p class="ac">VIP kodu kullanarak paket fiyatı kadar TL puan kazanırsın. Puanlarını oyunlarda veya VIP üyeliklerinde harcayabilirsin. <a href="#vip" style="color:inherit;text-decoration:underline">VIP kodunu kullan</a></p></div><p id="mgp"></p></div><ul id="mgl"></ul></section></div>
 <div data-s="istekler"><section id="istekler" class="iki"><div><h1>Oyun istekleri</h1><p class="ac" id="oh"></p><form id="if" hidden><textarea maxlength="500" rows="4" aria-label="İsteğin" placeholder="Nasıl bir oyun ya da güncelleme istersin?"></textarea><div><span class="s" id="ih"></span><button class="dg an">İsteği gönder</button></div></form><p class="s" id="iv">İstek yazmak VIP+ ve üstü üyelere açık. <a href="#vip">VIP türlerine bak</a></p></div><ul id="il"></ul></section></div>
 <div data-s="yorumlar"><section id="yorumlar" class="iki"><div><h1>Yorumlar</h1><p class="ac">Oyunlarda ne eksik, ne eklensin, ne bozuk? Yaz, gönder; herkes hemen görür. Yapılanların yanına işaret koyuyoruz.</p><form id="yf"><textarea maxlength="400" rows="4" aria-label="Yorumun"></textarea><div><span class="s" id="yh"></span><button class="dg an">Gönder</button></div></form></div><div><div class="sek" id="ys" role="tablist"></div><ul id="yo"></ul></div></section></div>
 <div data-s="yonetim"><section id="yonetim" hidden></section><p class="ac yk">Bu bölüm yalnız site yöneticisine açık. Yöneticiysen giriş yap, birkaç saniye içinde açılır.</p></div>
 </main>
-<footer><span>© 2026 Kryze</span><span>Yapan: Hasan Çiçek</span></footer>
+<footer><span>© 2026 Kryze</span><button id="maskot-geri" hidden aria-controls="maskotlar" aria-haspopup="dialog">Maskot seç</button><span>Yapan: Hasan Çiçek</span></footer>
+<dialog id="maskotlar" aria-labelledby="ms-baslik" aria-describedby="ms-aciklama">
+  <div class="ms-ust">
+    <h2 id="ms-baslik">Maskotunu seç</h2>
+    <button id="ms-kapat" aria-label="Kapat" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19L19 5"/></svg></button>
+  </div>
+  <p id="ms-aciklama">Bir karakter seç. Sitenin renkleri de onunla değişsin.</p>
+  <div id="ms-liste" role="group" aria-label="Karakterler"></div>
+  <div class="ms-alt">
+    <button id="ms-oto" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3c6 0 6 10 12 10h3m-4-4 4 4-4 4M3 17h3c2 0 3-1 4-2m4-6c1-1 2-2 4-2h3m-4-4 4 4-4 4"/></svg>Bölüme göre değişsin</button>
+    <button id="ms-gizle">Gizle</button>
+  </div>
+</dialog>
 <dialog id="pen"></dialog>
 <div id="mes" role="status"></div>
-<script src="/cihaz.js" data-site></script><script src="/ayar.js"></script><script type="module" src="/site/site.js"></script>
-</body>
+<script src="/cihaz.js?v=ban1" data-site></script><script src="/ayar.js?v=apex4"></script><script type="module" src="/site/site.js?v=ban1"></script>
+<script>
+(()=>{
+const root=document.documentElement,game=document.querySelector('#gamesGo'),tv=document.querySelector('#tvGo');
+game.onclick=()=>{root.dataset.zone="games";game.blur();scrollTo(0,0)};
+tv.onclick=()=>{root.dataset.zone="tv";document.title='Kryze TV';scrollTo(0,0);
+ document.querySelector('#tvInstall').append(document.querySelector('#app-bar'));
+ import('/ktv.js?v=10').catch(()=>{document.querySelector('#summary').textContent="TV açılamadı. İnternete bağlanıp yeniden dene."})};
+if(new URLSearchParams(location.search).get('vitrin')==='yeni')tv.click();else if(performance.getEntriesByType('navigation')[0]?.type!=='reload'&&(location.hash||location.search.includes('giris')||document.referrer.startsWith(location.origin+'/')&&new URL(document.referrer).pathname!=='/'))game.click();
+})();
+</script></body>
 </html>

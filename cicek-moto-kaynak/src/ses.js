@@ -22,15 +22,23 @@ export class Ses {
     if (this.motor) { for (const s of this.motor.kaynak) { s.stop(); s.disconnect(); } this.motor.cikis.disconnect(); }
     const cikis = c.createGain(); cikis.connect(this.ana); this.motor = { m, cikis, kaynak: [], kat: [] };
     const calan = (buf, hedef) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; const g = c.createGain(); g.gain.value = 0; s.connect(g); g.connect(hedef); s.start(); this.motor.kaynak.push(s); return { s, g }; };
-    if (m.tip === 'benzin') { const lp = this.motor.lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3000; lp.connect(cikis); for (const d of KADEME) if (d < m.kesici * 1.15) this.motor.kat.push({ d, yuk: calan(this.tekSilindir(m, d, 1), lp), bos: calan(this.tekSilindir(m, d, 0), lp) }); }
+    if (m.tip === 'benzin') { const lp = this.motor.lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3000; lp.connect(cikis); for (const d of KADEME) if (d < m.kesici * 1.15) this.motor.kat.push({ d, yuk: calan(this.yanma(m, d, 1), lp), bos: calan(this.yanma(m, d, 0), lp) }); }
     else { this.motor.inv = calan(this.elektrik(m, 0), cikis); this.motor.dis = calan(this.elektrik(m, 1), cikis); }
   }
-  /** Tek silindir 4 zamanlı: iki turda bir patlama -> egzoz borusu yankısı -> gövde tınısı. */
-  tekSilindir(m, devir, yuk) {
+  /** Dört zamanlı motor: iki turda bir patlama -> egzoz borusu yankısı -> gövde tınısı. */
+  yanma(m, devir, yuk) {
     const c = this.ctx, sr = c.sampleRate, P = Math.round(sr * 120 / devir), adet = Math.max(6, Math.round(sr * .9 / P)), L = P * adet, kay = new Float32Array(L), o = new Float32Array(L), S = m.ses; let t = 1234 + devir + yuk; const r = () => { t = (t * 16807) % 2147483647; return t / 2147483647; };
     for (let i = 0; i < adet; i++) { // patlama + emme + mekanik tıkırtı
       const g = 1 + (r() - .5) * (yuk ? .16 : .42), kz = Math.floor((r() - .5) * P * (yuk ? .008 : .025)), un = Math.min(P * .30, sr * .0065), ekle = (bas, uz, fn) => { for (let k = 0; k < uz; k++) kay[(i * P + bas + k + L) % L] += fn(k / uz); };
       ekle(kz, un, (x) => g * (yuk ? 1 : .42) * Math.sin(Math.PI * Math.min(1, x * 3.2)) * Math.exp(-x * 4.5) * (1 + (r() - .5) * .9 * S.sertlik)); ekle(kz + un * .8 | 0, un * 1.6, (x) => -g * .30 * Math.sin(Math.PI * x)); if (yuk) ekle(P * .52 | 0, P * .16, (x) => (r() - .5) * .22 * Math.sin(Math.PI * x)); for (const q of [.12, .37, .62, .87]) ekle(P * q | 0, sr * .0012, (x) => (r() - .5) * .30 * (1 - x));
+    }
+    // Sıralı dörtte eşit, 270 derece çiftte asimetrik ateşleme aralığı.
+    if (S.tur === 'dort' || S.tur === 'cift') {
+      const pulse = kay.slice(), phase = S.tur === 'dort' ? [.25,.5,.75] : [.375];
+      for (const t of phase) {
+        const delta = Math.round(t * P);
+        for (let i = 0; i < L; i++) kay[i] += pulse[(i + L - delta) % L] * .92;
+      }
     }
     // Boru: geri dönen basınç dalgası; döngü kusursuz olsun diye üç tur çevrilir
     const D = Math.max(8, Math.round(sr * 2 * S.boru / 480)), hat = new Float32Array(D); let hi = 0, lp = 0, b1 = 0, b2 = 0, a1 = 0, a2 = 0, dc = 0; const w = 2 * Math.PI * S.govdeHz / sr, w2 = 2 * Math.PI * 760 / sr;
@@ -65,7 +73,7 @@ export class Ses {
   /** Uzaktaki sürücünün motoru: tek döngü, uzaklıkla kısılır. u: sahibi, ses düğümleri u.ses içinde durur. */
   uzak(u, m, oran, yuk, uz, yan, korna, ac) {
     if (!this.ctx || this.ctx.state !== 'running') return; const c = this.ctx, T = c.currentTime;
-    if (!u.ses) { if (uz > 110 || !ac) return; const B = this.uzakBuf ||= {}, benzin = m.tip === 'benzin', s = c.createBufferSource(), lp = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : null; s.buffer = B[m.id] ||= benzin ? this.tekSilindir(m, 4000, 1) : this.elektrik(m, 1); s.loop = true; lp.type = 'lowpass'; g.gain.value = 0; s.connect(lp); lp.connect(g); if (p) { g.connect(p); p.connect(this.ana); } else g.connect(this.ana); s.start(); u.ses = { s, lp, g, p, son: p || g, taban: benzin ? 4000 : 6000 }; }
+    if (!u.ses) { if (uz > 110 || !ac) return; const B = this.uzakBuf ||= {}, benzin = m.tip === 'benzin', s = c.createBufferSource(), lp = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : null; s.buffer = B[m.id] ||= benzin ? this.yanma(m, 4000, 1) : this.elektrik(m, 1); s.loop = true; lp.type = 'lowpass'; g.gain.value = 0; s.connect(lp); lp.connect(g); if (p) { g.connect(p); p.connect(this.ana); } else g.connect(this.ana); s.start(); u.ses = { s, lp, g, p, son: p || g, taban: benzin ? 4000 : 6000 }; }
     const q = u.ses, k = ac ? 1 / (1 + (uz / 7) ** 2) : 0; q.s.playbackRate.setTargetAtTime(Math.max(.05, Math.min(3, oran * m.kesici / q.taban)), T, .06); q.lp.frequency.setTargetAtTime(Math.max(400, 5200 - uz * 45), T, .1); q.g.gain.setTargetAtTime(k * (m.tip === 'benzin' ? .22 + .3 * yuk : .12 * Math.min(1, oran * 8)), T, .08); q.p?.pan.setTargetAtTime(yan * .8, T, .08);
     if (korna && k > .004 && !q.kr) { const g = c.createGain(); g.gain.value = .10 * Math.sqrt(k); g.connect(q.p || this.ana); q.kr = [g, ...[415, 520].map(f => { const o = c.createOscillator(); o.type = 'square'; o.frequency.value = f; o.connect(g); o.start(); return o; })]; } else if (!korna && q.kr) { q.kr[1].stop(); q.kr[2].stop(); q.kr[0].disconnect(); q.kr = null; }
   }

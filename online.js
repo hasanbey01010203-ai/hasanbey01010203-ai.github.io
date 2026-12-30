@@ -71,7 +71,7 @@
         };
         conn.on('data', m => {
           if (!m || this.bitti) return;
-          conn.son = simdi();
+          conn.son = simdi(); if(m.t==='echo')return this.echo(m);
           if (m.t === 'dolu') return finish(new Error('Oda dolu.'));
           if (m.t === 'kapa') return this.koptu();
           if (m.t === 'l' && !this.h && Array.isArray(m.L) && m.L.length<=this.sinir) {
@@ -100,7 +100,12 @@
       p.on('error', e => { if (a) { if (this.p === p && this.host && e.type === 'unavailable-id') this.koptu(); return; } { a = 1; clearTimeout(z); p.destroy(); if (e.type === 'unavailable-id') ok(false); else no(Object.assign(new Error(e.type === 'browser-incompatible' ? 'Bu tarayıcı online oyunu desteklemiyor.' : 'Sunucuya ulaşılamadı. İnternetini kontrol et.'), { kes: e.type === 'browser-incompatible' })); } });
       p.on('disconnected', () => { if (!this.bitti && this.p === p) setTimeout(() => { try { if (!p.destroyed) p.reconnect(); } catch { /* yok */ } }, 1500); });
       p.on('connection', c => { this.karsila(c); setTimeout(() => { if (!c.open && this.host && !this.bitti) this.yedekAc(); }, 4500); }); }); }
-    karsila(c) { let n = 0, nz = simdi(); c.on('data', m => { const t = simdi(); if (t - nz > 1000) { nz = t; n = 0; } if (++n > 40 || !m || typeof m !== 'object') return; c.son = t; if (m.t === 'n') return; if (buyuk(m)) return;
+    karsila(c) { let n = 0, nz = simdi(); c.on('data', m => { const t = simdi(); if (t - nz > 1000) { nz = t; n = 0; } if (++n > 40 || !m || typeof m !== 'object') return; c.son = t; if (m.t === 'n') {
+          if(c.kim && Number.isFinite(m.sent) && (!c.lastEcho || t-c.lastEcho>900)){
+            c.lastEcho=t; c.send({t:'echo',sent:m.sent});
+          }
+          return;
+        } if (buyuk(m)) return;
         if (m.t === 'kapa') { c.open = false; return this.at(c); } if (m.t === 'h') { if (c.kim) { if (c.yedek) c.send({ t: 'l', L: [[this.ben, this.v], ...[...this.L].filter(q => q[0] !== c.kim)] }); return; } if (this.b.size >= this.sinir - 1) { c.send({ t: 'dolu' }); setTimeout(() => c.close(), 500); return; } const i = String(m.i).slice(0, 12); if (i === this.ben) return; const es = this.b.get(i); if (es) { es.kim = ''; es.close(); } c.kim = i; this.b.set(i, c); this.L.set(i, m.v ?? null); c.send({ t: 'l', L: [[this.ben, this.v], ...this.L] }); this.yay({ t: 'p', i, v: m.v ?? null }, i); this.duyur(); }
         else if (!c.kim) return; else if (m.t === 'p') { this.L.set(c.kim, m.v); this.yay({ t: 'p', i: c.kim, v: m.v }, c.kim); this.duyur(); } else if (m.t === 'm') { this.yay({ t: 'm', i: c.kim, v: m.v }, c.kim); this.mf.forEach(f => f(c.kim, m.v)); } });
         const k = () => this.at(c); c.on('close', k); c.on('error', k); }
@@ -109,7 +114,7 @@
     yedekKapat() { this.y?.kapat(); this.y = null; }
     at(c) { if (!c.kim || this.b.get(c.kim) !== c) return; this.b.delete(c.kim); this.L.delete(c.kim); this.yay({ t: 'x', i: c.kim }); this.duyur(); }
     konuk() { return new Promise((ok, no) => { const p = new Peer(AG()); let a = 0, y, ys, yz; const birak = () => { clearTimeout(z); clearTimeout(yz); clearInterval(ys); }, son = e => { if (a) return; a = 1; birak(); y?.kapat(); p.destroy(); no(e); }, z = setTimeout(() => son(new Error('Arkadaşına ulaşılamadı. Oyunu ekranda açık mı? İkiniz de açıkken yeniden dene.')), 19000);
-      const kur = c => { c.on('data', m => { c.son = simdi(); if (!m || m.t === 'n') return; if (m.t === 'dolu') return son(Object.assign(new Error('Oda dolu.'), { kes: 1, dolu: 1 })); if (m.t === 'kapa') { c.open = false; if (this.h === c) this.koptu(); return; }
+      const kur = c => { c.on('data', m => { c.son = simdi(); if(m?.t==='echo')return this.echo(m); if (!m || m.t === 'n') return; if (m.t === 'dolu') return son(Object.assign(new Error('Oda dolu.'), { kes: 1, dolu: 1 })); if (m.t === 'kapa') { c.open = false; if (this.h === c) this.koptu(); return; }
         if (m.t === 'l') { if (a) return; a = 1; birak(); if (!c.yedek) y?.kapat(); if (this.bitti) { y?.kapat(); p.destroy(); return ok(); } this.p = p; this.h = c; this.host = 0; this.y = c.yedek ? y : null; this.L = new Map(m.L.filter(q => q[0] !== this.ben)); this.duyur(); ok(); } else if (m.i === this.ben) return; else if (m.t === 'p') { this.L.set(m.i, m.v); this.duyur(); } else if (m.t === 'x') { this.L.delete(m.i); this.duyur(); } else if (m.t === 'm') this.mf.forEach(f => f(m.i, m.v)); });
         const k = () => { if (this.h === c) this.koptu(); }; c.on('close', k); c.on('error', k); };
       p.on('error', e => { if (!y) son(new Error(e.type === 'peer-unavailable' ? 'Oda bulunamadı.' : 'Odaya bağlanılamadı.')); });
@@ -120,7 +125,12 @@
     // odayı taşıyan gitti: kalanlardan ilk davranan yeniden kurar
     async koptu() { if (this.bitti || this.yb) return;
       if (this.relayOnly) { this.leave(); this.kf.forEach(f=>f()); return; } this.yb = 1; this.h = null; this.host = 0; this.yedekKapat(); try { this.p?.destroy(); } catch { /* yok */ } this.b.clear(); this.L.clear(); this.duyur(); await bekle(200 + Math.random() * 1500); try { await this.bagla(); this.presence(this.v); } catch { if (!this.bitti) { this.leave(); this.kf.forEach(f => f()); } } this.yb = 0; }
-    yokla() { const n = simdi(), uy = this.yn && n - this.yn > 9000; this.yn = n; if (this.host) { for (const c of [...this.b.values()]) { if (uy) c.son = n; if (n - (c.son ||= n) > 16000) { try { c.close(); } catch { /* yok */ } this.at(c); } else if (c.open) c.send({ t: 'n' }); } } else if (this.h) { if (uy) this.h.son = n; if (n - (this.h.son ||= n) > 16000) this.koptu(); else if (this.h.open) this.h.send({ t: 'n' }); } }
+    echo(m){
+      if(m.sent!==this.lastPing || !Number.isFinite(m.sent))return;
+      this.rtt=Math.round(simdi()-m.sent);
+      this.lastPing=null;
+    }
+    yokla() { const n = simdi(), uy = this.yn && n - this.yn > 9000; this.yn = n; if (this.host) { for (const c of [...this.b.values()]) { if (uy) c.son = n; if (n - (c.son ||= n) > 16000) { try { c.close(); } catch { /* yok */ } this.at(c); } else if (c.open) c.send({ t: 'n' }); } } else if (this.h) { if (uy) this.h.son = n; if (n - (this.h.son ||= n) > 16000) this.koptu(); else if (this.h.open) this.h.send({ t: 'n',sent:this.lastPing=n }); } }
     yay(m, haric) { for (const [i, c] of this.b) if (i !== haric && c.open) c.send(m); }
     duyur() { if (this.dz) return; this.dz = 1; queueMicrotask(() => { this.dz = 0; const c = { peers: this.peers() }; this.f.forEach(f => f(c)); }); }
     async presence(v) { this.v = v; if (this.host) this.yay({ t: 'p', i: this.ben, v }); else if (this.h?.open) this.h.send({ t: 'p', v }); }
@@ -151,10 +161,10 @@
       const S = {
         get acik() { return !!oda; }, get ben() { return oda ? oda.ben : ''; }, get kisiler() { return K; }, kod: () => kd,
         async gir(k, acik, creating = false) {
-          if (oda || bekliyor) return; bekliyor = 1; let r; try { if (acik) { for (let i = 1; ; i++) try { r = await Oda.gir(`${A.oyun}-herkes-${i}`, 8); kd = 'HERKES'; break; } catch (e) { if (!e.dolu || i > 9) throw e; } } else { kd = k.toUpperCase().replace(/[^A-Z0-9]/g, ''); const relay=A.oyun==='abyssal' && /^Y[A-Z0-9]{8}$/.test(kd);
-            if (A.oyun==='abyssal' ? (!relay && kd.length !== 5) : kd.length < 4)
-              throw new Error(A.oyun==='abyssal' ? 'Normal kod 5, yedek oda kodu 9 karakter.' : 'Kod 5 harf ya da rakam.');
-            r = await Oda.gir(`${A.oyun}-${kd}`, 8, relay ? (creating ? 'relay-host' : 'relay-guest') : (A.oyun==='abyssal'&&!creating?'join':''));
+          if (oda || bekliyor) return; bekliyor = 1; let r; try { if (acik) { for (let i = 1; ; i++) try { r = await Oda.gir(`${A.oyun}-herkes-${i}`, 8); kd = 'HERKES'; break; } catch (e) { if (!e.dolu || i > 9) throw e; } } else { kd = k.toUpperCase().replace(/[^A-Z0-9]/g, ''); const relay=/^Y[A-Z0-9]{8}$/.test(kd);
+            if (!relay && kd.length !== 5)
+              throw new Error('Normal kod 5, yedek oda kodu 9 karakter.');
+            r = await Oda.gir(`${A.oyun}-${kd}`, 8, relay ? (creating ? 'relay-host' : 'relay-guest') : (!creating?'join':''));
              } } finally { bekliyor = 0; }
           oda = r; await r.presence(sun()); D.classList.add('a');
           off = [r.onPeers(c => {
@@ -175,11 +185,11 @@
         pencere() {
           A.once?.(); if (document.pointerLockElement) document.exitPointerLock(); let d = S.pen; if (!d) { d = S.pen = E('dialog'); d.id = 'kop'; for (const t of ['keydown', 'keyup', 'keypress', 'pointerdown', 'mousedown', 'touchstart']) d.addEventListener(t, e => e.stopPropagation()); d.addEventListener('click', e => { if (e.target === d) d.close(); }); d.addEventListener('close', () => A.sonra?.()); document.body.append(d); }
           const b = (y, f, c) => { const x = E('button', c, y); x.type = 'button'; x.onclick = f; return x; }, kap = b('Kapat', () => d.close()), ht = E('p', 'ht');
-          if (oda) { const ul = E('ul'); ul.append(E('li', '', adim() + ' (sen)'), ...[...K.values()].map(k => { const l = E('li', '', k.ad + (A.bilgi?.(k) ? ', ' + A.bilgi(k) : '')); if (A.eylem) { l.className = 'ey'; l.append(b(A.eylem[0], () => { d.close(); A.eylem[1](k); })); } return l; })); const sz = E('div', 'sz'); (A.sozler || []).forEach((y, i) => sz.append(b(y, () => { S.soz(i); d.close(); }))); const L = [E('h2', '', kd === 'HERKES' ? 'Herkese açık oda' : 'Oda kodu')]; if (kd !== 'HERKES') { L.push(E('div', 'kd', kd), E('p', '', 'Arkadaşın aynı oyunda Online düğmesine basıp bu kodu yazsın. Kodu gönderdikten sonra oyuna geri dön, ekran açık kalsın.')); } const alt = E('div', 's'); if (kd !== 'HERKES') alt.append(b('Bağlantıyı kopyala', async e => { const u = new URL(location.href); u.search = ''; u.searchParams.set('oda', kd); try { await navigator.clipboard.writeText(u.href); e.target.textContent = 'Kopyalandı'; } catch { e.target.textContent = 'Kopyalanamadı'; } })); alt.append(b('Odadan çık', () => { S.cik(); S.pencere(); })); d.replaceChildren(...L, ul, sz, alt, kap); }
+          if (oda) { const ul = E('ul'); ul.append(E('li', '', adim() + ' (sen)'), ...[...K.values()].map(k => { const l = E('li', '', k.ad + (A.bilgi?.(k) ? ', ' + A.bilgi(k) : '')); if (A.eylem) { l.className = 'ey'; l.append(b(A.eylem[0], () => { d.close(); A.eylem[1](k); })); } return l; })); const sz = E('div', 'sz'); (A.sozler || []).forEach((y, i) => sz.append(b(y, () => { S.soz(i); d.close(); }))); const L = [E('h2', '', kd === 'HERKES' ? 'Herkese açık oda' : 'Oda kodu')]; if (kd !== 'HERKES') { L.push(E('div', 'kd', kd), E('p', '', 'Arkadaşın aynı oyunda Online düğmesine basıp bu kodu yazsın. Kodu gönderdikten sonra oyuna geri dön, ekran açık kalsın.')); } const alt = E('div', 's'); if (kd !== 'HERKES') alt.append(b('Bağlantıyı kopyala', async e => { const u = new URL(location.href); u.search = ''; u.searchParams.set('oda', kd); try { await navigator.clipboard.writeText(u.href); e.target.textContent = 'Kopyalandı'; } catch { e.target.textContent = 'Kopyalanamadı'; } })); alt.append(b('Odadan çık', () => { S.cik(); S.pencere(); })); if(!oda.host&&Number.isFinite(oda.rtt))L.push(E('p','','Oda gecikmesi · '+oda.rtt+' ms')); d.replaceChildren(...L, ul, sz, alt, kap); }
           else {
-            const h = KryzeOnline.hesapAdi(), i = E('input'); i.maxLength = A.oyun==='abyssal'?9:5; i.placeholder = 'Kod'; i.autocapitalize = 'characters'; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Oda kodu'); i.value = new URLSearchParams(location.search).get('oda')?.slice(0, i.maxLength) || ''; const kilit = async (f, y) => { const B = [...d.querySelectorAll('button')]; B.forEach(x => (x.disabled = true)); ht.textContent = ''; const t = y.textContent; y.textContent = 'Bağlanıyor'; const bz = setTimeout(() => { ht.textContent = 'Biraz uzun sürüyor. Arkadaşının oyunu ekranda açık kalsın.'; }, 6000); try { await f(); clearTimeout(bz); S.pencere(); } catch (e) { clearTimeout(bz); ht.textContent = e.message; B.forEach(x => (x.disabled = false)); y.textContent = t; } };
+            const h = KryzeOnline.hesapAdi(), i = E('input'); i.maxLength = 9; i.placeholder = 'Kod'; i.autocapitalize = 'characters'; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Oda kodu'); i.value = new URLSearchParams(location.search).get('oda')?.slice(0, i.maxLength) || ''; const kilit = async (f, y) => { const B = [...d.querySelectorAll('button')]; B.forEach(x => (x.disabled = true)); ht.textContent = ''; const t = y.textContent; y.textContent = 'Bağlanıyor'; const bz = setTimeout(() => { ht.textContent = 'Biraz uzun sürüyor. Arkadaşının oyunu ekranda açık kalsın.'; }, 6000); try { await f(); clearTimeout(bz); S.pencere(); } catch (e) { clearTimeout(bz); ht.textContent = e.message; B.forEach(x => (x.disabled = false)); y.textContent = t; } };
             const g = b('Gir', () => kilit(() => S.gir(i.value), g)), o = b('Oda kur', () => kilit(() => S.gir(kod(5), false, true), o), 'an'), a = b('Herkesle oyna', () => kilit(() => S.gir('', 1), a)), s1 = E('div', 's'), s2 = E('div', 's'); s1.append(o, a);
-            if (A.oyun==='abyssal') {
+            {
               const alt = b('Yedek oda kur',()=>kilit(()=>S.gir('Y'+kod(8),false,true), alt));
               const unavailable = !window.RTCPeerConnection;
               if (unavailable) s1.replaceChildren();

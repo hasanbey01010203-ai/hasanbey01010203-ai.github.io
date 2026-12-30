@@ -1,7 +1,7 @@
 // Oyun içi TL puan mağazası. Oyun hazır olunca window.KRYZE_DUKKAN tanımlar:
 // { kayit(): canlı kayıt, bitti(id): satın alınanı uygula ve kaydet, acik(): düğme görünsün mü, yer: css, once()/sonra(): açılınca/kapanınca, resim(id): resim adresi ya da '' }
 const bekle = () => new Promise(r => { const t = setInterval(() => { if (window.KRYZE_DUKKAN) { clearInterval(t); r(window.KRYZE_DUKKAN); } }, 500); });
-const [D, MG, { OYUN }] = await Promise.all([bekle(), import('./magaza.js?v=3'), import('./bulut.js')]), oyun = OYUN[location.pathname.split('/')[1]];
+const [D, MG, { OYUN }] = await Promise.all([bekle(), import('./magaza.js?v=k3'), import('./bulut.js?v=k3')]), oyun = OYUN[location.pathname.split('/')[1]];
 const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const S = { // kart resimleri: tek renk çizimler
   pet: 'M32 20c9 0 15 6 15 14s-6 14-15 14-15-6-15-14 6-14 15-14zM24 14c-3-6-8-7-10-4M40 14c3-6 8-7 10-4M18 30C8 22 4 28 8 34s9 4 10 3M46 30c10-8 14-2 10 4s-9 4-10 3',
@@ -53,16 +53,16 @@ function badge(profile) {
 let F, db, au, uid = '', tl = 0, dur = 'yuk', kes, not = '', iyi = 0, mesgul = 0, emin = '';
 const goster = () => { yer(); d.hidden = !(D.acik?.() ?? true) || p.open; }; setInterval(goster, 400); goster();
 async function hesap() {
-  if (F) return; F = await import('./fb.js'); await import('/ayar.js'); const K = window.KRYZE; if (!K.firebase) { dur = 'yok'; return; } await import('./bulut.js'); const app = F.getApps()[0] || F.initializeApp(K.firebase); au = F.getAuth(app); db = F.getFirestore(app);
+  if (F) return; F = await import('./fb.js'); await import('/ayar.js'); const K = window.KRYZE; if (!K.firebase) { dur = 'yok'; return; } await import('./bulut.js?v=k3'); const app = F.getApps()[0] || F.initializeApp(K.firebase); au = F.getAuth(app); db = F.getFirestore(app);
   if (/^(localhost|127\.)/.test(location.hostname) && new URLSearchParams(location.search).has('deneme') && !au.emulatorConfig) { F.connectAuthEmulator(au, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8088); }
-  F.onAuthStateChanged(au, u => { kes?.(); kes = null; uid = u?.uid || ''; badge(null); emin = ''; tl = 0; dur = u ? 'yuk' : 'cik'; ciz_(); if (u) kes = F.onSnapshot(F.doc(db, 'kullanici', u.uid), s => { const profile = s.data(); tl = profile?.tl || 0; badge(profile); dur = 'ac'; ciz_(); }, () => { badge(null); dur = 'hata'; ciz_(); }); });
+  F.onAuthStateChanged(au, u => { kes?.(); kes = null; uid = u?.uid || ''; badge(null); emin = ''; tl = 0; dur = u ? 'yuk' : 'cik'; ciz_(); if (u) kes = F.onSnapshot(F.doc(db, 'kullanici', u.uid), s => { if(au.currentUser?.uid!==u.uid)return; const profile = s.data(); tl = profile?.tl || 0; badge(profile); dur = 'ac'; ciz_(); }, () => { badge(null); dur = 'hata'; ciz_(); }); });
 }
 const hata = e => { console.warn(e.code || e); return e.tr || (e.code === 'permission-denied' ? 'Mağaza daha açılmadı. Puanın eksilmedi.' : navigator.onLine === false ? 'İnternet bağlantısı yok.' : 'Olmadı, biraz sonra yeniden dene.'); };
 async function al(x) {
   if (mesgul) return; const k = x.urun || 'tl' + x.tl; delete x.yokAd; if (emin !== k) { emin = k; not = ''; return ciz_(); } emin = ''; mesgul = 1; not = 'Alınıyor…'; iyi = 1; ciz_();
   try { const n = await MG.al({ F, db, uid, oyun, canli: D, ...x }); not = `${n} artık senin!`; iyi = 1; delete ADET[k]; } catch (e) { not = hata(e); iyi = 0; } mesgul = 0; ciz_(); if (iyi && p.open) kutla(k);
 }
-const dugme = (x, ucret, yok, ad) => { const k = x.urun || 'tl' + x.tl, b = E('button', 'k-fy' + (emin === k ? ' k-em' : ''), yok ? x.yokAd || 'Sende var' : ad || ''); if (yok) b.classList.add('k-var'); else { const f = E('small'); f.innerHTML = PARA; const price = ucret + (oyun === 'abyssal' ? ' TL puan' : ' TL'); f.append(emin === k ? 'Onayla · '+price : price); if (ad && emin !== k) b.append(f); else { b.textContent = ''; b.append(...f.childNodes); } } b.type = 'button'; b.dataset.k = k; b.disabled = yok || mesgul || dur !== 'ac' || ucret > tl; b.onclick = () => al(x); return b; };
+const dugme = (x, ucret, yok, ad) => { const k = x.urun || 'tl' + x.tl, b = E('button', 'k-fy' + (emin === k ? ' k-em' : ''), yok ? x.yokAd || 'Sende var' : ad || ''); if (yok) b.classList.add('k-var'); else { const f = E('small'); f.innerHTML = PARA; const price = ucret + (oyun === 'abyssal' ? ' TL puan' : ' TL'); f.append(emin === k ? 'Onayla · '+price : price); if (ad && emin !== k) b.append(f); else { b.textContent = ''; b.append(...f.childNodes); } } b.type = 'button'; b.dataset.k = k; b.disabled = yok || mesgul || dur !== 'ac' || ucret > tl; b.onclick = () => al({...x,quoted:ucret}); return b; };
 const ADET = {}; // ürün -> seçilen adet
 function adetKutu(u) {
   const s = E('div', 'k-ad'), i = E('input'), tus = (y, ad, f) => { const b = E('button', '', y); b.type = 'button'; b.setAttribute('aria-label', `${u.ad}: ${ad}`); b.disabled = !!mesgul; b.onclick = () => { i.value = f(MG.adetli(u, i.value)); yaz(); }; return b; }; let al_;
@@ -77,7 +77,7 @@ let ilk = 1;
 function ciz_() {
   if (!p.open) return; const Q = MG.canliDurum(oyun, D.kayit()), eski = p.querySelector('.k-ic')?.scrollTop || 0, od = document.activeElement?.dataset?.k, us = E('div', 'k-us'), pu = E('span', 'k-pu'), x = E('button', 'k-x', '✕'), ic = E('div', 'k-ic' + (ilk ? ' k-ilk' : '')), se = E('div', 'k-se'), ht = E('p', 'k-ht' + (iyi ? ' k-ok' : ''), not); ht.setAttribute('role', 'status');
   pu.innerHTML = PARA; pu.append(dur === 'ac' ? tl.toLocaleString('tr-TR') + ' TL' : dur === 'yuk' ? '…' : '0 TL'); x.type = 'button'; x.setAttribute('aria-label', 'Kapat'); x.onclick = () => p.close(); us.append(E('h2', '', 'TL Mağaza'), pu); if (+pu0 !== tl) { if (pu0 !== '') pu.classList.add('k-em'); pu0 = tl; } const bol = (ad, ...e) => { const h = E('h3', '', ad), b = E('button', '', ad.split(' ')[0] === 'Yalnız' ? 'Özel' : ad.split(' ').pop() === 'parası' ? 'Para' : ad); b.type = 'button'; b.onclick = () => ic.scrollTo({ top: h.offsetTop - 10, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); se.append(b); h.b = b; ic.append(h, ...e); };
-  if (oyun==='abyssal' && dur==='yuk') ic.append(E('p','', 'TL puan bakiyesi kontrol ediliyor…'));
+  if (dur==='yuk') ic.append(E('p','', 'TL puan bakiyesi kontrol ediliyor…'));
   if (dur === 'cik' || dur === 'yok') { const g = E('div', 'k-gr'), a = E('a', '', 'Hesabına gir'); a.href = '/?giris=1'; a.target = '_blank'; g.append(E('p', '', 'TL puan harcamak için sitedeki hesabına gir. Girince buraya dön, oyunun yerinde durur.'), a); ic.append(g); }
   else if (dur === 'ac' && !tl) { const g = E('div', 'k-gr'), a = E('a', '', 'VIP’lere bak'); a.href = '/#vip'; a.target = '_blank'; g.append(E('p', '', 'TL puanın yok. VIP kodu kullanınca fiyatı kadar TL puan gelir.'), a); ic.append(g); }
   if (oyun === 'abyssal') {

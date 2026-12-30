@@ -42,7 +42,7 @@ if (site)
 async function start() {
   const s = read();
   const low =
-    cfg.quality === "auto" ? site.cihaz === "mobil" : cfg.quality === "low";
+    cfg.quality === "auto" ? site.guc === 0 || (site.guc !== 2 && site.cihaz === "mobil") : cfg.quality === "low";
   const renderer = new T.WebGLRenderer({
     canvas: $("#view"),
     antialias: !low,

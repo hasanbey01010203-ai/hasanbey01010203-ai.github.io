@@ -1,3 +1,6 @@
+import { radar } from './pist.js';
+import { Sprint } from './sprint.js';
+import { Studyo } from './studyo.js';
 import * as THREE from 'three';
 import { MOTORLAR, motorHazirla } from './motorlar.js';
 import { Fizik, ADIM } from './fizik.js';
@@ -26,16 +29,37 @@ function kur() {
   catch { $('#yukleniyor').innerHTML = '<p>Bu tarayıcı WebGL2 açamıyor. Tarayıcını güncelle ya da ayarlardan donanım hızlandırmayı aç.</p>'; return; }
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .92; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
   const dunya = new Dunya(r), A = dunya.arazi, sahne = dunya.sahne, kam = new Kamera(), ses = new Ses(), efekt = new Efekt(sahne, A);
+  document.body.classList.toggle('touch', TELEFON);
+  const mapFrame=radar(A);
   kam.tur = kayit.ayar.kamera % KAMERALAR.length;
-  let m, m3, surucu, f, durum = 'menu', don = [0, 0], biriken = 0, zaman = 0, bak = 0, onceki = null, simdi = {}, menuAci = .6, sallan = 0, zipla = 0, ziplaV = 0, kaza = null;
+  let m, m3, surucu, f, durum = 'menu', don = [0, 0], biriken = 0, zaman = 0, bak = 0, onceki = null, simdi = {}, sallan = 0, zipla = 0, ziplaV = 0, kaza = null;
   const motorKok = new THREE.Group(); motorKok.rotation.order = 'YXZ'; sahne.add(motorKok);
+  let preview = false;
+  const studyo = new Studyo(r,tuval);
+  $('#pilot').onclick = () => { preview=!preview; $('#pilot').setAttribute('aria-pressed',preview); };
+  function bikeInfo(s) {
+    const index = MOTORLAR.indexOf(s);
+    $('#bikeName').textContent=s.ad; $('#bikeName').classList.toggle('long',s.ad.length>14);
+    $('#serial').textContent=String(index+1).padStart(2,'0')+' / '+String(MOTORLAR.length).padStart(2,'0');
+    $('#class').textContent=({rs900:'SUPERSPORT',s650:'NAKED',varg:'MOTOKROS',cg125:'KLASİK',raptor:'SPORT ATV'})[s.id];
+    $('#power').innerHTML=[[Math.round(m.bg),'BG'],[m.kg,'KG'],[Math.round(m.hiz),'KM/SA']].map(([v,k])=>'<div>'+v+'<small>'+k+'</small></div>').join('');
+  }
+  function cycle(d){
+    const index=MOTORLAR.findIndex(q=>q.id===m.id);
+    motorSec(MOTORLAR[(index+d+MOTORLAR.length)%MOTORLAR.length].id);
+  }
+  $('#nextBike').onclick=()=>cycle(1); $('#prevBike').onclick=()=>cycle(-1);
+  addEventListener('keydown',e=>{
+    if(TELEFON||durum!=='menu'||e.repeat||document.querySelector('dialog[open]'))return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();cycle(e.key==='ArrowLeft'?-1:1)}
+  });
   let boyutK = null;
   const kalite = new Kalite((k, oto) => { boyutK = k; boyutla(); dunya.golge(k.golge); efekt.oran = k.toz; kam.k.far = Math.max(1000, k.uzak); sahne.fog.far = Math.min(900, k.uzak * 1.1); kam.k.updateProjectionMatrix(); if (oto && durum === 'sur') bildir('Akıcılık için görüntü: ' + k.ad); });
-  function boyutla() { if (!boyutK) return; const w = innerWidth, h = innerHeight; r.setPixelRatio(Math.min(devicePixelRatio || 1, boyutK.oran * (TELEFON ? 1 : 1))); r.setSize(w, h, false); kam.k.aspect = w / h; kam.k.updateProjectionMatrix(); efekt.olcek.value = h * r.getPixelRatio() * .9; }
+  function boyutla() { if (!boyutK) return; studyo.lastKey=''; const w = innerWidth, h = innerHeight; r.setPixelRatio(Math.min(devicePixelRatio || 1, boyutK.oran * (TELEFON ? 1 : 1))); r.setSize(w, h, false); kam.k.aspect = w / h; kam.k.updateProjectionMatrix(); efekt.olcek.value = h * r.getPixelRatio() * .9; }
   addEventListener('resize', boyutla); addEventListener('orientationchange', () => setTimeout(boyutla, 250));
 
   function motorSec(id) {
-    const s = MOTORLAR.find(q => q.id === id) || MOTORLAR[0]; m = motorHazirla(gelistir(s, kayit.gelis[s.id], kayit.boya[s.id], kayit.tlz)); kayit.motor = s.id; kaydet(kayit);
+    const s = MOTORLAR.find(q => q.id === id) || MOTORLAR[0]; m = motorHazirla(gelistir(s, kayit.gelis[s.id], kayit.boya[s.id], kayit.tlz)); kayit.motor = s.id; kaydet(kayit); bikeInfo(s);
     if (m3) m3.sil(); if (surucu) surucu.sil(); m3 = new Motor3D(m, dunya.aniso, kayit.aks[m.id]); motorKok.add(m3.kok); surucu = new Surucu(m3.olcu.kask); m3.kok.add(surucu.kok);
     // Modelin kökü yerde, arka aksın altında; fizik merkezi ağırlık merkezi
     m3.kok.position.set(0, -m.agirlikY, -m.agirlikZ);
@@ -54,7 +78,7 @@ function kur() {
     $('#gelListe').innerHTML = GELISTIRME.map(q => { const n = seviye(g, q.id), f = FIYAT[n]; return `<li><span>${q.ad} <i>${'●'.repeat(n)}${'○'.repeat(FIYAT.length - n)}</i><small>${n ? q.etki(n) : 'Fabrika ayarı'}</small></span><button data-gel="${q.id}" ${!f || kayit.para < f ? 'disabled' : ''}>${f ? tl(f) : 'En üst'}</button></li>`; }).join('');
     $('#boyaListe').innerHTML = [...BOYALAR, ...(kayit.tlz.altin ? [ALTIN] : [])].map(r => `<button data-boya="${r}" style="background:${r}" aria-label="Boya ${r}" aria-pressed="${r === b}"></button>`).join('');
   }
-  function tazele(mesaj) { const id = m.id, s = MOTORLAR.find(q => q.id === id); kaydet(kayit); paraYaz(); m = motorHazirla(gelistir(s, kayit.gelis[id], kayit.boya[id], kayit.tlz)); f.motorSec(m); koy(A[$('#yerler [aria-pressed=true]')?.dataset.yer] || A.basla); ayarUygula(); modelYenile(); garajYaz(); aksesuarYaz(); ses.para(); $('#garajNot').textContent = mesaj; }
+  function tazele(mesaj) { const id = m.id, s = MOTORLAR.find(q => q.id === id); kaydet(kayit); paraYaz(); m = motorHazirla(gelistir(s, kayit.gelis[id], kayit.boya[id], kayit.tlz)); f.motorSec(m); bikeInfo(s); koy(A[$('#yerler [aria-pressed=true]')?.dataset.yer] || A.basla); ayarUygula(); modelYenile(); garajYaz(); aksesuarYaz(); ses.para(); $('#garajNot').textContent = mesaj; }
   $('#gelListe').addEventListener('click', (e) => { const k = e.target.closest('[data-gel]'); if (!k) return; const g = kayit.gelis[m.id] ||= {}, n = seviye(g, k.dataset.gel), p = FIYAT[n]; if (!p || kayit.para < p) return; kayit.para -= p; g[k.dataset.gel] = n + 1; tazele('Takıldı, motorun güçlendi.'); });
   $('#boyaListe').addEventListener('click', (e) => { const k = e.target.closest('[data-boya]'); if (!k || k.getAttribute('aria-pressed') === 'true') return; if (k.dataset.boya === ALTIN) { kayit.boya[m.id] = ALTIN; return tazele('Altın boya takıldı.'); } if (kayit.para < BOYA_FIYAT) { $('#garajNot').textContent = `Boya ${BOYA_FIYAT} ₺, biraz daha para kazan.`; return; } kayit.para -= BOYA_FIYAT; kayit.boya[m.id] = k.dataset.boya; tazele('Yeni boya hayırlı olsun.'); });
   $('#aksAc').onclick = () => { garajYaz(); $('#garajNot').textContent = ''; aksesuarYaz(); $('#aksesuarlar').showModal(); }; $('#aksKapat').onclick = () => $('#aksesuarlar').close();
@@ -69,7 +93,7 @@ function kur() {
     if (ad === 'korna') { korna = !!v && durum === 'sur'; ses.korna(korna); return; }
     if (durum !== 'sur') return;
     if (ad === 'kamera') { kam.tur = (kam.tur + 1) % KAMERALAR.length; kayit.ayar.kamera = kam.tur; kaydet(kayit); kam.otur(f); bildir('Kamera: ' + KAMERALAR[kam.tur]); }
-    if (ad === 'kaldir' && !yaris.kilit) kalk();
+    if (ad === 'kaldir' && !yaris.kilit) { if(sprint.active)sprint.begin();else kalk(); }
     if (ad === 'vitesUst') { f.otomatik = false; f.vitesDegistir(1); } if (ad === 'vitesAlt') { f.otomatik = false; f.vitesDegistir(-1); }
   });
   girdi.dokunmatik($('#dokunmatik'));
@@ -78,7 +102,14 @@ function kur() {
   let korna = false;
   const paraEkle = (n) => { kayit.para += n; kaydet(kayit); paraYaz(); ses.para(); }, hayalet = new Hayalet(sahne, dunya.aniso);
   const gorevler = new Gorevler({ sahne, A, kayit, kaydet, para: paraEkle, bildir, ses, durum: () => durum, f: () => f });
-  const yaris = new Yaris({ A, f: () => f, koy: (b) => koy(b), online: () => online, bildir, ses, durum: () => durum, sur: () => { if (durum === 'dur') devam(); if ($('#yarisSec').open) $('#yarisSec').close(); }, para: paraEkle, kayit, gorev: (t, d) => gorevler.olay(t, d), hayalet, hayaletKur: (yer) => { hayalet.basla(yer); hayalet.model(MOTORLAR, motorHazirla); } });
+  const sprint=new Sprint({sahne,A,f:()=>f,para:paraEkle,koy,kayit,sur,pause:duraklat,menu:()=>$('#menuye').click()});
+  const dragChoice=$('[data-yer="drag"]');
+  if(window.KRYZE_C?.mod==='cok'){
+    dragChoice.hidden=true;
+    dragChoice.disabled=true;
+  }
+  const isSprint=()=>!dragChoice.disabled && dragChoice.getAttribute('aria-pressed')==='true';
+  const yaris = new Yaris({ A, f: () => f, koy: (b) => koy(b), online: () => online, bildir, ses, durum: () => durum, sur: () => { sprint.clear(); if (durum === 'dur') devam(); if ($('#yarisSec').open) $('#yarisSec').close(); }, para: paraEkle, kayit, gorev: (t, d) => gorevler.olay(t, d), hayalet, hayaletKur: (yer) => { hayalet.basla(yer); hayalet.model(MOTORLAR, motorHazirla); } });
   const online = onlineKur({ sahne, A, kam: kam.k, ses, aniso: dunya.aniso, f: () => f, m: () => m, kayit, durum: () => durum, yaris, korna: () => korna, golge: () => boyutK.golge > 512, uzaklik: () => Math.min(boyutK.uzak, 600), birak: () => girdi.sifirla() });
   const birlikte = () => !!(online && online.acik);
   $('#yarisBtn').onclick = () => { if (yaris.suruyor) { yaris.birak(); bildir('Yarıştan çıktın'); return; } girdi.sifirla(); const b = birlikte(); $('#yarisAciklama').textContent = b ? 'Odada sürüşte olan herkes başlangıç çizgisine gelir.' : 'Tek başına: altın, gümüş ve bronz süreye karşı yarış. Bir kere bitirince kendi hayaletinle yarışırsın.'; $('#yarisSec').showModal(); };
@@ -88,7 +119,8 @@ function kur() {
   function goster(d) { durum = d; document.body.dataset.durum = d; girdi.acik = d === 'sur'; if (d !== 'sur') girdi.sifirla(); if (online) online.goster(d === 'sur' || d === 'dur'); $('#menu').inert = d !== 'menu'; $('#durak').inert = d !== 'dur'; }
   function sur() {
     ses.baslat(); goster('sur'); onceSon = 0; kalite.sifirla(); koy(A[$('#yerler [aria-pressed=true]')?.dataset.yer] || A.basla); kam.otur(f);
-    if (TELEFON && document.fullscreenEnabled && !document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+    if (TELEFON && document.fullscreenEnabled && !document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+    if(isSprint()){sprint.begin();return;}
     bildir(TELEFON ? 'Ön kaldır: GAZ + sol çubuğu aşağı çek' : 'W A S D sür · W + Q ön kaldır · Boşluk arka fren', 5000);
   }
   function duraklat() { goster('dur'); korna = false; ses.korna(false); if (!birlikte()) ses.duraklat(); $('#devam').focus({ preventScroll: true }); }
@@ -98,10 +130,10 @@ function kur() {
   addEventListener('pagehide', () => { if (durum === 'sur') duraklat(); }); addEventListener('blur', () => { if (durum === 'sur' && !document.hidden && TELEFON) duraklat(); });
   tuval.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (durum === 'sur') duraklat(); }); tuval.addEventListener('webglcontextrestored', () => location.reload());
 
-  $('#motorlar').innerHTML = MOTORLAR.map(q => `<button class="kart" data-id="${q.id}"><strong>${q.ad}</strong><span class="olcu"><b>${q.bg}</b> bg<b>${q.kg}</b> kg<b>${q.hiz}</b> km/sa</span><span class="not">${q.not}</span></button>`).join('');
+  $('#motorlar').innerHTML = MOTORLAR.map(q=>`<button class="kart" data-id="${q.id}" aria-label="${q.ad}" title="${q.ad}">${q.kisa || q.ad}</button>`).join('');
   $('#motorlar').addEventListener('click', (e) => { const k = e.target.closest('.kart'); if (k && k.dataset.id !== m.id) motorSec(k.dataset.id); });
-  $('#yerler').addEventListener('click', (e) => { const k = e.target.closest('button'); if (!k) return; document.querySelectorAll('#yerler button').forEach(b => b.setAttribute('aria-pressed', b === k)); koy(A[k.dataset.yer]); });
-  $('#sur').onclick = sur; $('#devam').onclick = devam; $('#bastan').onclick = () => { yaris.birak(); dunya.koniKur(); koy(A[$('#yerler [aria-pressed=true]').dataset.yer]); devam(); }; $('#menuye').onclick = () => { yaris.birak(); ses.duraklat(); koy(A.basla); goster('menu'); };
+  $('#yerler').addEventListener('click', (e) => { const k = e.target.closest('button'); if (!k) return; document.querySelectorAll('#yerler button').forEach(b => b.setAttribute('aria-pressed', b === k)); koy(A[k.dataset.yer] || A.basla); });
+  $('#sur').onclick = sur; $('#devam').onclick = devam; $('#bastan').onclick = () => { yaris.birak(); if(isSprint()){sprint.begin();devam();return;} dunya.koniKur(); koy(A[$('#yerler [aria-pressed=true]').dataset.yer]||A.basla); devam(); }; $('#menuye').onclick = () => { sprint.clear(); yaris.birak(); ses.duraklat(); koy(A.basla); goster('menu'); };
   $('#durBtn').onclick = duraklat; $('#kamBtn').onclick = () => girdi.olay('kamera'); $('#kaldirBtn').onclick = () => girdi.olay('kaldir'); $('#vUst').onclick = () => girdi.olay('vitesUst'); $('#vAlt').onclick = () => girdi.olay('vitesAlt');
   document.querySelectorAll('[data-ayar]').forEach(e => { const a = e.dataset.ayar; if (e.type === 'checkbox') e.checked = kayit.ayar[a]; else e.value = kayit.ayar[a]; e.addEventListener('input', () => { const v = e.type === 'checkbox' ? e.checked : e.value; kayit.ayar[a] = v; document.querySelectorAll(`[data-ayar="${a}"]`).forEach(q => { if (q !== e) q.type === 'checkbox' ? q.checked = v : q.value = v; }); if (a === 'kalite') kalite.sec(v); ayarUygula(); kaydet(kayit); }); });
   for (const e of document.querySelectorAll('.ayarAc')) e.onclick = () => { const p = $('#ayarlar'); p.showModal(); }; $('#ayarKapat').onclick = () => $('#ayarlar').close();
@@ -136,8 +168,9 @@ function kur() {
     const ac = birlikte(); if (yaz.ac !== ac) { yaz.ac = ac; document.body.classList.toggle('birlikte', ac); }
     if (durum === 'dur' && !ac) return;
     if (durum !== 'menu') { // birlikte oynarken duraklatma dünyayı durdurmaz, motor frenle durur
-      girdi.guncelle(dt, f); yaris.adim(dt); if (durum === 'sur') { gorevler.adim(dt); guvenAdim(dt); } if (durum === 'dur' || yaris.kilit) Object.assign(f.girdi, { gaz: 0, onFren: .6, arkaFren: 1, kilit: true, geri: false, yon: 0, govde: 0 }); biriken = Math.min(biriken + dt, .1);
-      while (biriken >= ADIM) { biriken -= ADIM; onceki = simdi; f.adim(); don[0] += f.w[0] * ADIM; don[1] += f.w[1] * ADIM; kopyala(); }
+      girdi.guncelle(dt, f); yaris.adim(dt); if (durum === 'sur' && !sprint.active) { gorevler.adim(dt); guvenAdim(dt); } if (durum === 'dur' || yaris.kilit) Object.assign(f.girdi, { gaz: 0, onFren: .6, arkaFren: 1, kilit: true, geri: false, yon: 0, govde: 0 }); biriken = Math.min(biriken + dt, .1);
+      while (biriken >= ADIM) { biriken -= ADIM; onceki = simdi; if(sprint.active)sprint.before(); f.adim(); if(durum==='sur'&&sprint.active)sprint.step(); don[0] += f.w[0] * ADIM; don[1] += f.w[1] * ADIM; kopyala(); }
+      sprint.draw(dt); mapFrame(f,zaman);
       const kv = dunya.koniAdim(f, dt); if (kv) ses.vur(.4 + kv / 25, 'koni'); olaylar(); if (kaza) kazaAdim(dt); ses.guncelle(f); efekt.guncelle(dt, f, m); gosterge(); if (durum === 'sur') kalite.kare(ham); if (f.hiz * 3.6 > kayit.rekor.hiz) kayit.rekor.hiz = f.hiz * 3.6;
     } else { for (let i = 0; i < 2; i++) f.adim(); f.olaylar.length = 0; kopyala(); onceki = simdi; }
     if (online) online.kare(dt); ciz(dt);
@@ -152,15 +185,20 @@ function kur() {
       surucu.guncelle(m3, dt, { ayakta: ay, on: f.girdi.govde * .9 + (bc ? .5 : 0) - f.ivmeIleri * .015, yan: m.dort ? Math.max(-1, Math.min(1, f.ivmeYan * .13)) : (mx && kaba ? -.8 : .9) * Math.max(-1, Math.min(1, f.yatis * 1.3)), egil: !mx && hz > 20 ? Math.min(1, (hz - 20) / 9) : 0, bas: Math.max(-.5, Math.min(.5, f.kivrim * 4 + f.direksiyon * .5)), yatis: ara.yatis, bacak: dur ? [1, 0] : [sol ? bc : 0, sol ? 0 : bc], dur, zipla: zipla * .7 + (dur ? Math.sin(sallan) * .003 : 0) });
       f.egil = 1 - surucu.poz.egil * .12;
     }
-    if (durum === 'menu') { menuAci += dt * .16; const g = innerWidth / innerHeight, R = g < 1 ? 5.2 : 3.7, a = ara.yon + menuAci; kam.k.position.set(ara.x + Math.sin(a) * R, ara.y + .45, ara.z + Math.cos(a) * R); kam.k.position.y = Math.max(kam.k.position.y, A.yukseklik(kam.k.position.x, kam.k.position.z) + .4); const sg = g < 1 ? 0 : -.75; kam.k.lookAt(ara.x + Math.cos(a) * sg, ara.y + (g < 1 ? -.75 : 0), ara.z - Math.sin(a) * sg); if (kam.k.fov !== 42) { kam.k.fov = 42; kam.k.updateProjectionMatrix(); } }
+    if (durum === 'menu') {
+      surucu.kafa.visible=true;
+      studyo.render(r,motorKok,m,surucu,preview);
+      return;
+    }
+    if (motorKok.parent!==sahne) { sahne.add(motorKok); surucu.kok.visible=true; }
     else { if (kam.tur === 2 && !kaza) { motorKok.updateMatrixWorld(true); kask.set(0, .16, .12).applyMatrix4(surucu.kafa.matrixWorld); surucu.kafa.visible = false; } else surucu.kafa.visible = true; kam.guncelle(dt, f, kaza ? { ...ara, x: (ara.x + kaza.x) / 2, z: (ara.z + kaza.z) / 2 } : ara, A, kask); }
-    if (durum === 'menu') surucu.kafa.visible = true;
+
     dunya.izle(ara.x, ara.y, ara.z); dunya.otZaman.value = zaman; dunya.otGuncelle(ara.x, ara.z, boyutK.ot); r.render(sahne, kam.k); void bak;
   }
   paraYaz(); motorSec(kayit.motor); kalite.sec(kayit.ayar.kalite); goster('menu'); r.compile(sahne, kam.k); ciz(.016); $('#yukleniyor').remove(); requestAnimationFrame(kare);
   // oyun içi TL puan mağazası (/site/oyun-magaza.js)
   window.KRYZE_DUKKAN = { kayit: () => kayit, acik: () => durum !== 'sur' && !document.querySelector('dialog[open]'), yer: 'right:calc(1rem + env(safe-area-inset-right));top:calc(1rem + env(safe-area-inset-top))', once: () => { if (durum === 'sur') duraklat(); }, bitti(id) { if (id === 'altin') kayit.boya[m.id] = ALTIN; if (id === 'neon') (kayit.aks[m.id] ||= {}).neon = true; tazele(''); } };
-  window.__oyun = { f: () => f, r, kam, kalite, sur, koy, motorSec, kayit, modelYenile, paraYaz, A, dunya, ses, girdi, ciz, gorevler, hayalet, garajYaz, durum: () => durum, online, yaris };
+  window.__oyun = { f: () => f, r, kam, kalite, sur, koy, motorSec, kayit, modelYenile, paraYaz, A, dunya, ses, girdi, ciz, gorevler, hayalet, sprint, garajYaz, durum: () => durum, online, yaris };
 }
 // Yükleniyor yazısı ekrana çıksın diye bir kare bekle
 requestAnimationFrame(() => setTimeout(kur, 0));

@@ -6,25 +6,120 @@
 <meta name="theme-color" content="#14181c">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Çiçek Moto</title>
+<!-- Three.js
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%23c81a50'%3E%3Ccircle cx='16' cy='7' r='6'/%3E%3Ccircle cx='24.5' cy='13' r='6'/%3E%3Ccircle cx='21' cy='23.5' r='6'/%3E%3Ccircle cx='11' cy='23.5' r='6'/%3E%3Ccircle cx='7.5' cy='13' r='6'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ffc629'/%3E%3C/svg%3E">
-<script src="/cihaz.js"></script>
-<link rel="stylesheet" href="oyun.css">
-</head>
+<script src="/cihaz.js?v=moto31"></script>
+<link rel="stylesheet" href="oyun.css?v=66bd332">
+<style>#studioControls #turAc{background:#ff612e;color:white;font-weight:850;cursor:pointer;border-color:#ff8f63}
+#turlar{width:min(610px,95vw);background:#10161f;border:1px solid #3d4652;color:#f7fafc;padding:20px;overscroll-behavior:contain}
+#turlar header,.turPuan,#rotaHud div,#turHava{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#turlar button{border-radius:9px;background:#202b38;padding:10px;color:#fff}
+#turlar #turKapat{font-size:24px;line-height:1;width:44px}
+#turlar h2{font-size:28px;letter-spacing:-1px;margin:3px 0 12px}
+#turlar small,#rotaTitle{letter-spacing:1.1px;font-weight:bold;color:#ff9264;font-size:11px}
+#turHava{margin:13px 0}#turHava button{flex:1;font-weight:700;font-size:13px}#turHava [aria-pressed=true]{background:#873619;box-shadow:inset 0 0 0 1px #ff7d48}
+#turlar progress,#rotaHud progress{width:100%;accent-color:#ff713b;height:6px;display:block;margin:7px 0}
+#turlar #turListe{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#turListe button{position:relative;text-align:left;display:flex;flex-direction:column;gap:6px;border:1px solid #354250;min-height:114px;touch-action:pan-y}
+#turListe button:hover,#turListe button:focus-visible{border-color:#ff783d}
+#turListe strong{font-size:16px}#turListe span{font-size:12px;line-height:1.35;color:#cad6e5}
+#turListe b{color:#ffce74;font-size:12px;margin-top:auto}#turListe .done b{color:#6de7ba}
+#turListe .chosen{border-color:#ff713b;background:#30231e}
+#turTotal,.turPuan{font-size:13px;color:#d2dfeb}#turFree{width:100%;margin-top:10px}
+body[data-tur] #gorev{display:none!important}
+#rotaHud{position:fixed;top:calc(var(--u) + 3.9rem);left:calc(var(--g) + 1rem);width:min(270px,43vw);background:#0a111ee8;border:1px solid #ffffff2b;border-left:3px solid #ff7039;border-radius:9px;padding:10px 13px;font:600 14px system-ui;pointer-events:none}
+#rotaGoal{display:block;margin:4px 0;color:#fff}#rotaCount{color:#ffcf75;font-variant-numeric:tabular-nums}#rotaHint{color:#bcd0de;font-size:12px}
+#ayarlar label select{min-width:0;max-width:57%}
+@media(max-height:500px),(max-width:480px){#rotaHud{padding:6px 9px;font-size:12px}#rotaTitle,#rotaHint{font-size:10px}#studioControls{gap:4px}#studioControls button,#studioControls span{padding:0 8px}#turlar{padding:12px}#turListe strong{font-size:14px}}
+@media(max-width:360px){#studioControls button,#studioControls span{padding:0 6px;font-size:11px}#turlar #turListe{grid-template-columns:1fr}}
+#turPrize{font-size:13px;color:#f3c178}#turBoya{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}#turBoya button{background:#121a25;border-radius:8px;font-size:13px;display:grid;text-align:left;grid-template-columns:24px 1fr;column-gap:7px;align-items:center;padding:8px}#turBoya button:before{content:"";background:var(--paint);border-radius:50%;width:23px;height:23px;grid-row:span 2}#turBoya button:disabled{opacity:.54}#turBoya button[aria-pressed=true]{outline:1px solid var(--paint)}#turBoya small{color:#bfccd5}
+body[data-tur]:not(.touch) #bildirim{top:auto;bottom:10%;max-width:47vw;font-size:13px}
+html body #aksesuarlar #turBoya button[data-paint]{color:#f4f7ff!important;background:#101b2b!important;border:1px solid #475c73!important;box-shadow:none!important;text-shadow:none!important}
+html body #aksesuarlar #turBoya button[data-paint][aria-pressed=true]{border-color:var(--paint)!important}
+html body #aksesuarlar #turBoya button small{color:#c6d5e2!important}
+</style><style>html body #gosterge{display:none!important}
+#tft{pointer-events:none;display:none;position:fixed;bottom:calc(var(--a) + 18px);right:calc(var(--s) + 21px);width:clamp(225px,22vw,330px);height:auto;filter:drop-shadow(0 5px 10px #0007)}
+body[data-durum=sur] #tft{display:block}
+#ayarYazi{color:#bbcede;font-size:13px;line-height:1.4;margin:8px 0 5px}
+html body #ayarlar{background:#111b26;color:#fff;border:1px solid #47576b;box-shadow:0 15px 40px #0007}
+html body #ayarlar select{background:#243346;color:white;border:1px solid #445569}
+html body #ayarlar label{border-color:#ffffff1f}
+body.touch #tft{left:50%;right:auto;bottom:calc(var(--a) + 10px);transform:translateX(-50%);width:clamp(150px,25vw,232px)}
+@media(orientation:portrait){body.touch #tft{left:auto;right:calc(var(--s) + 12px);top:calc(var(--u) + 65px);bottom:auto;transform:none;width:min(45vw,210px)}}
+@media(orientation:landscape) and (max-width:830px){body.touch #tft{left:44%;width:24vw}}
+@media(max-width:660px){body.touch #vitesler{right:calc(var(--s) + 14px);bottom:calc(var(--a) + 187px);display:grid;grid-template-columns:repeat(2,1fr)}}
+body.touch #vitesler[hidden]{display:none!important}
+html body[data-visor] #bildirim{bottom:auto;top:calc(var(--u) + 3.8rem);font-size:12px;max-width:42vw}
+@media(orientation:portrait){html body.touch[data-visor] #bildirim{top:calc(var(--u) + 186px);max-width:85vw}}
+#ust #kamBtn[aria-pressed=true]{box-shadow:0 0 0 2px #ff7939 inset}
+html body[data-visor] #tft{display:none!important}
+html body.touch #dokunmatik .tus{box-shadow:inset 0 1px 2px #ffffff40,0 3px 9px #0003!important;background:linear-gradient(155deg,#202935b3,#05080fa6)!important;border:1px solid #f8fcff96!important;color:white!important;letter-spacing:.04em}
+html body.touch #dokunmatik .tus.bas{background:linear-gradient(to top,var(--r) calc(var(--d,1)*100%),#131920b0 0)!important}
+html body.touch #gaz:before,html body.touch #fren:before{content:"";position:absolute;inset:8px 8px auto;height:6px;border-block:1px solid #ffffff49}
+html body.touch #gaz:after,html body.touch #fren:after{content:"";position:absolute;inset:auto 8px 8px;height:6px;border-block:1px solid #ffffff49}
+@media(orientation:portrait){html body.touch #bildirim{top:calc(var(--u) + 188px);bottom:auto}html body.touch[data-visor] #bildirim{top:calc(var(--u) + 172px)}}
+</style></head>
 <body data-durum="yukle">
 <canvas id="sahne" aria-label="Oyun ekranı"></canvas>
 <div id="yukleniyor"><p>Çiçek Moto hazırlanıyor</p></div>
 
-<main id="menu">
-  <div class="baslik"><h1>Çiçek Moto</h1><span class="para"></span></div>
-  <div id="motorlar" role="group" aria-label="Motor seç"></div>
-  <div id="yerler" role="group" aria-label="Nereden başlayalım">
-    <button data-yer="basla" aria-pressed="true">Asfalt yol</button><button data-yer="baslaPist" aria-pressed="false">Motokros</button><button data-yer="baslaRampa" aria-pressed="false">Rampa</button>
+<main id="menu" class="pit">
+  <header class="brand">
+    <svg width="51" height="39" viewBox="0 0 64 44" fill="currentColor" aria-hidden="true"><path d="M0 37 21 5h12L12 37zm17 0L38 5h25l-6 9H44L35 28h13l-6 9z"/><path d="m40 24 4-6h12l-4 6z" fill="white"/></svg>
+    <h1>ÇİÇEK <i>MOTO</i></h1>
+  </header>
+  <div class="selection">
+    <div class="line"><span id="class"></span><div></div><b id="serial"></b></div>
+    <div class="choose"><strong id="bikeName" aria-live="polite"></strong><button id="prevBike" aria-label="Önceki motor">‹</button><button id="nextBike" aria-label="Sonraki motor">›</button></div>
+    <div id="motorlar" role="group" aria-label="Motor seç"></div>
+    <div id="power"></div>
   </div>
-  <div class="sira"><button id="sur" class="ana">SÜR</button><button id="aksAc" class="ikincil">Garaj</button><button class="ayarAc ikincil">Ayarlar</button></div>
-  <p class="ipucu">Görevler, çiçekler, atlayışlar ve ön kaldırma para kazandırır. Garajda motorunu güçlendir.</p>
+  <div class="locations">
+    <div class="line">SÜRÜŞ SEÇ<div></div></div>
+    <div id="yerler" role="group" aria-label="Sürüş seç">
+      <button data-yer="basla" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M8 3 3 21M16 3l5 18M12 3v4m0 3v4m0 3v4"/></svg>Asfalt</button>
+      <button data-yer="baslaPist" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m2 19 7-14 5 9 3-5 5 10H2m5-9 3 2 2-1"/></svg>Arazi</button>
+      <button data-yer="baslaRampa" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m2 19 16-8v8H2M12 5l9-2-4 5"/></svg>Rampa</button>
+      <button data-yer="drag" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 22V4Q9 1 13 4T21 4V14Q17 17 13 14T5 14M9 3v10m5-8v9m4-8v9M5 9c5-4 11 4 16 0"/></svg>Sprint</button>
+    </div>
+  </div>
+  <div class="launch">
+    <button id="sur" class="ana">SÜR <svg width="41" height="18" viewBox="0 0 41 18" aria-hidden="true"><path fill="currentColor" d="m0 0 7 9-7 9h7l7-9-7-9zm12 0 7 9-7 9h7l7-9-7-9zm12 0 7 9-7 9h7l7-9-7-9z"/></svg></button>
+    <button id="aksAc" class="ikincil"><svg viewBox="0 0 24 24"><path d="M3 21V7l9-4 9 4v14h-4V10H7v11H3m5-7h8M8 18h8"/></svg>Garaj</button>
+    <button class="ayarAc ikincil" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 18h10m4 0h4M7 3v6h4V3zM13 15v6h4v-6z"/></svg></button>
+  </div>
 </main>
+<div id="studioControls"><button id="turAc">Görevler</button>
+  <span class="para"></span>
+  <button id="pilot" aria-pressed="false">Sürücü</button>
+  <button id="bakis" aria-label="Bakışı sıfırla"><svg viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 1 1 0 6M4 3V9H10"/></svg></button>
+</div>
 
-<div id="gosterge" aria-hidden="true">
+
+<canvas id="map" width="240" height="240" aria-label="Pist haritası"></canvas>
+<canvas id="tft" width="640" height="302" aria-label="Sürüş göstergeleri"></canvas><div id="gosterge" aria-hidden="true">
   <svg viewBox="0 0 200 120"><path d="M20 108 A 82 82 0 0 1 180 108" class="iz"/><path id="ibre" d="M20 108 A 82 82 0 0 1 180 108"/></svg>
   <div class="hizk"><span id="hiz">0</span><small>km/sa</small></div><div id="devir"></div><div id="vites">1</div>
 </div>
@@ -33,7 +128,13 @@
 <div id="gorev"><small></small><b></b><p><span></span><i hidden>↑</i><em></em></p></div>
 <div id="kaldirma" hidden></div>
 <div id="fps" hidden></div>
-<div id="yaris" aria-live="off"><b id="yarisSira"></b><span id="yarisTur"></span><em id="yarisUyari"></em></div>
+<section id="dragHud"><b id="order"></b><span id="meters"></span></section>
+<dialog id="dragSon" aria-labelledby="dragTitle">
+  <small>250 M &nbsp; / &nbsp; SPRINT</small>
+  <h2 id="dragTitle"></h2><strong id="dragTime"></strong><p id="dragStats"></p>
+  <div class="sira"><button id="again" class="ana">Tekrar yarış</button><button id="exitSprint" class="ikincil">Garaja dön</button></div>
+</dialog>
+<div id="yaris"  aria-live="off"><b id="yarisSira"></b><span id="yarisTur"></span><em id="yarisUyari"></em></div>
 <div id="sayim" role="status"></div>
 <section id="sonuc" hidden><h2 id="sonucBaslik"></h2><ol id="sonucListe"></ol><div class="sira"><button id="sonucTekrar" class="ana">Tekrar yarış</button><button id="sonucKapat" class="ikincil">Kapat</button></div></section>
 <div id="ust">
@@ -47,22 +148,39 @@
   <div id="vitesler" hidden><button id="vUst" aria-label="Vites büyüt">+</button><button id="vAlt" aria-label="Vites küçült">−</button></div>
   <div id="arka" class="tus">ARKA<br>FREN</div><div id="fren" class="tus">FREN</div><div id="gaz" class="tus">GAZ</div>
 </div>
-<div id="cevir"><svg viewBox="0 0 64 64"><rect x="8" y="20" width="48" height="26" rx="4"/><path d="M22 10a20 20 0 0 1 22 2M44 6v7h-7"/></svg><p>Telefonu yan çevir</p></div>
+
 
 <section id="durak"><h2>Duraklatıldı</h2><button id="devam" class="ana">DEVAM</button><button id="bastan" class="ikincil">Başa dön</button><button class="ayarAc ikincil">Ayarlar</button><button id="menuye" class="ikincil">Menü</button></section>
 
+<dialog id="turlar">
+<header><div><small>ÇİÇEK MOTO &nbsp; / &nbsp; KARİYER</small><h2>Görevler</h2></div><button id="turKapat" aria-label="Görevleri kapat">×</button></header>
+<div class="turPuan"><b id="turSv"></b><span id="turTotal"></span></div><progress id="turBar" max="12"></progress><p id="turPrize"></p>
+<div id="turHava"><button data-w="sun">Gün batımı</button><button data-w="rain">Yağmur</button><button data-w="night">Neon gece</button></div>
+<div id="turListe"></div><button id="turFree">Serbest sürüşe dön</button>
+</dialog>
+<div id="rotaHud" hidden><div><span id="rotaTitle"></span><b id="rotaCount"></b></div><strong id="rotaGoal"></strong><progress id="rotaBar"></progress><span id="rotaHint"></span></div>
 <dialog id="ayarlar"><h2>Ayarlar</h2>
-  <label>Görüntü<select data-ayar="kalite"><option value="oto">Kendiliğinden</option><option value="0">En düşük</option><option value="1">Düşük</option><option value="2">Orta</option><option value="3">Yüksek</option><option value="4">En yüksek</option></select></label>
+  <label>Grafik<select data-ayar="kalite"><option value="oto">Otomatik</option><option value="0">En düşük</option><option value="1">Düşük</option><option value="2">Orta</option><option value="3">Yüksek</option><option value="4">En iyi</option></select></label>
+<label>Kamera<select id="bakisTur"><option value="0">Takip</option><option value="1">Yakın</option><option value="2">Kokpit</option><option value="3">Yan</option><option value="4">Ön maşa</option></select></label>
+<label>Süspansiyon<select id="yayAyar"><option value="tour">Yol</option><option value="race">Pist · sert</option><option value="trail">Arazi · yumuşak</option></select></label>
+<p id="ayarYazi"></p>
+<label>Ayna görüntüsü<select id="aynaMod"><option value="auto">Otomatik</option><option value="on">Açık</option><option value="off">Kapalı</option></select></label>
+<label>Kamera hareketi<input type="checkbox" id="basTakip"></label>
+
+<label>Hava<select id="hava"><option value="sun">Gün batımı</option><option value="rain">Yağmurlu</option><option value="night">Neon gece</option></select></label>
+<label>Sinema efektleri<select id="sinema"><option value="auto">Otomatik</option><option value="full">Tam efekt</option><option value="off">Kapalı</option></select></label>
+<label>Hareket bulanıklığı<input id="blurOn" type="checkbox"></label>
+<p class="ipucu">Tam efektte ıslak yol yansımaları, ışık parlaması, ortam gölgesi ve hacimsel sis açılır. Zorunlu havalı görevler bitince kendi seçimin geri gelir.</p>
   <label>Vites<select data-ayar="vites"><option value="oto">Otomatik</option><option value="elle">Elle</option></select></label>
   <label>Sürüş yardımı<select data-ayar="yardim"><option value="1">Tam</option><option value="0.5">Az</option><option value="0">Kapalı (düşersin)</option></select></label>
   <label>Ses<input type="range" min="0" max="1" step="0.05" data-ayar="ses"></label>
   <label>Kare sayacı<input type="checkbox" data-ayar="sayac"></label>
-  <div class="tuslar"><h3>Klavye</h3><dl><dt>W S / ↑ ↓</dt><dd>gaz, fren</dd><dt>A D / ← →</dt><dd>yatış</dd><dt>Boşluk</dt><dd>arka fren</dd><dt>Q E</dt><dd>gövde geri (ön kaldırma), öne</dd><dt>Z X</dt><dd>vites</dd><dt>C R H Esc</dt><dd>kamera, kaldır, korna, duraklat</dd></dl><h3>Dokunmatik</h3><p>Sol başparmak: yana it, motor yatar. Aşağı çek, gövde geriye gider ve ön kalkar. GAZ ve FREN düğmesinin üstüne doğru bastıkça güç artar.</p></div>
+  <div class="tuslar"><h3>Klavye</h3><dl><dt>V</dt><dd>Kokpite geç / çık</dd><dt>W S / ↑ ↓</dt><dd>gaz, fren</dd><dt>A D / ← →</dt><dd>yatış</dd><dt>Boşluk</dt><dd>arka fren</dd><dt>Q E</dt><dd>gövde geri (ön kaldırma), öne</dd><dt>Z X</dt><dd>vites</dd><dt>C R H Esc</dt><dd>kamera, kaldır, korna, duraklat</dd></dl><h3>Dokunmatik</h3><p>Sol başparmak: yana it, motor yatar. Aşağı çek, gövde geriye gider ve ön kalkar. GAZ ve FREN düğmesinin üstüne doğru bastıkça güç artar.</p></div>
   <button id="ayarKapat" class="ana">Tamam</button>
 </dialog>
-<dialog id="aksesuarlar"><h2>Garaj</h2><p><span id="aksMotor"></span> · cebinde <b class="para"></b></p><p id="garajNot" class="ipucu" role="status"></p><h3>Güçlendir</h3><ul id="gelListe"></ul><h3>Boya (400 ₺)</h3><div id="boyaListe"></div><h3>Aksesuar</h3><ul id="aksListe"></ul><button id="aksKapat" class="ana">Tamam</button></dialog>
+<dialog id="aksesuarlar"><h2>Garaj</h2><p><span id="aksMotor"></span> · cebinde <b class="para"></b></p><p id="garajNot" class="ipucu" role="status"></p><h3>Güçlendir</h3><ul id="gelListe"></ul><h3>Boya (400 ₺)</h3><div id="boyaListe"></div><h3>Görev boyaları</h3><div id="turBoya"></div><h3>Aksesuar</h3><ul id="aksListe"></ul><button id="aksKapat" class="ana">Tamam</button></dialog>
 <dialog id="yarisSec"><h2>Yarış başlat</h2><p class="ipucu" id="yarisAciklama">Odada sürüşte olan herkes başlangıç çizgisine gelir.</p><div class="secim"><button class="ana" data-yaris="pist">Motokros pisti</button><button class="ana" data-yaris="yol">Asfalt yol</button><button id="yarisVazgec" class="ikincil">Vazgeç</button></div></dialog>
 <script src="/online.js"></script>
-<script src="oyun.js"></script>
+<script src="oyun.js?v=touch31"></script>
 </body>
 </html>

@@ -1,0 +1,38 @@
+{
+  "titles": [
+    {
+      "title":"Morevna", "id":"morevna", "kind":"Anime", "genre":"Bilim kurgu",
+      "cover":"m4", "source":"Morevna Project", "info":"Rusça · 480p",
+      "synopsis":"Marya bir motosiklet buluşmasına gidince Ivan evde yalnız kalır. Kilitli bir kapının ardında keşfettiği sır ikisinin de hayatını değiştirir.",
+      "credits":"Morevna Project • Morevna Episode 3 (3.0.2 RU) ve Episode 4 (4.0.1 RU). Orijinal görüntü ve ses korunarak MP4 dizini öne alındı. Kapaklar bölüm karelerinden alındı. Kaynak ve lisans bilgileri\n3 • archive.org/details/morevna-ep3 • CC BY-SA 3.0 • creativecommons.org/licenses/by-sa/3.0/\n4 • archive.org/details/morevna-ep4 • CC BY-SA 4.0 • creativecommons.org/licenses/by-sa/4.0/",
+      "episodes":[
+        {"id":"m3","n":3,"name":"Gizli oda","duration":617},
+        {"id":"m4","n":4,"name":"Ivan’ın karşılaşması","duration":628}
+      ]
+    },
+    {
+      "title":"Les Vampires", "id":"les-vampires", "kind":"Dizi", "genre":"Gizem",
+      "cover":"vamp", "source":"Louis Feuillade", "info":"1915 · Sessiz · İngilizce ara yazılar",
+      "synopsis":"Gazeteci Philippe Guérande, Paris’te iz bırakmadan kaybolan bir suç örgütünün peşine düşer. İlk ipucu bir şatoya uzanır.",
+      "credits":"Louis Feuillade • Les Vampires, 1915. Wikimedia Commons • Kamu malı. La tête coupée ve La Bague qui tue. MP4 uyarlaması.",
+      "episodes":[
+        {"id":"vamp","n":1,"name":"Kesik baş","duration":1864},
+        {"id":"vamp2","n":2,"name":"Ölümcül yüzük","duration":788}
+      ]
+    },
+    {
+      "title":"Ay’a Yolculuk", "id":"lune", "kind":"Film", "genre":"Bilim kurgu",
+      "cover":"lune", "source":"Georges Méliès", "info":"1902 · Sessiz · 13 dk",
+      "synopsis":"Bir grup astronom dev bir topun namlusundan Ay’a fırlatılır. Onları kraterlerin arasında hiç beklemedikleri bir dünya karşılar.",
+      "credits":"Georges Méliès • Le Voyage dans la Lune, 1902. Wikimedia Commons • Kamu malı. MP4 uyarlaması.",
+      "episodes":[{"id":"lune","n":1,"duration":766}]
+    },
+    {
+      "title":"Şeytanın Şatosu", "id":"manoir", "kind":"Film", "genre":"Fantastik",
+      "cover":"manoir", "source":"Georges Méliès", "info":"1896 · Sessiz · 4 dk",
+      "synopsis":"Eski bir şatoya giren iki şövalye kendilerini göz açıp kapayıncaya kadar değişen bir sahnenin ortasında bulur.",
+      "credits":"Georges Méliès • Le Manoir du Diable, 1896. Ngā Taonga kopyası. Wikimedia Commons • Kamu malı. MP4 uyarlaması.",
+      "episodes":[{"id":"manoir","n":1,"duration":217}]
+    }
+  ]
+}

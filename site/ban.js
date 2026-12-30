@@ -7,4 +7,9 @@ export function isle(k, uid) { try { if (banli(k)) localStorage.setItem(AN, JSON
 const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 export const sureYaz = ms => { if (!ms || ms > Date.UTC(2090, 0, 1)) return 'Süresiz'; const d = new Date(ms), i = n => String(n).padStart(2, '0'); return `${d.getDate()} ${AY[d.getMonth()]} ${i(d.getHours())}.${i(d.getMinutes())} bitiyor`; };
 // oyun açıkken banlanırsa oyun kapanır
-export async function izle() { const F = await import('./fb.js'), h = await (await import('./bulut.js')).hazir(); if (h) F.onSnapshot(F.doc(h.db, 'kullanici', h.u), s => { isle(s.data(), h.u); if (cihazBan()) location.reload(); }, () => {}); }
+export async function izle() {
+  const F = await import('./fb.js'); if (!window.KRYZE) await import('/ayar.js'); if (!window.KRYZE.firebase) return;
+  const app = F.getApps()[0] || F.initializeApp(window.KRYZE.firebase), au = F.getAuth(app), db = F.getFirestore(app);
+  if (/^(localhost|127\.)/.test(location.hostname) && !window.KRYZE_FB && new URLSearchParams(location.search).has('deneme')) { window.KRYZE_FB = 1; F.connectAuthEmulator(au, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8088); }
+  await au.authStateReady(); const u = au.currentUser?.uid; if (u) F.onSnapshot(F.doc(db, 'kullanici', u), s => { isle(s.data(), u); if (cihazBan()) location.reload(); }, () => {});
+}

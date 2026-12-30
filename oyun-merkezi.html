@@ -1,0 +1,50 @@
+<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Oyun Merkezi — Mayın Tarlası, Penaltı, Solitaire</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#172554,#070b14 65%);min-height:100vh;color:#f8fafc;font:15px system-ui}header,.bar,nav,.stats,.row{display:flex;flex-wrap:wrap;align-items:center;gap:9px}header,.bar{justify-content:space-between}header{padding:14px 3%;background:#070b14de;border-bottom:1px solid #fff2;position:sticky;top:0;z-index:3;backdrop-filter:blur(10px)}strong{font-size:20px}em,p{color:#38bdf8;font-style:normal}button{cursor:pointer;background:#1e293b;color:white;font:bold 14px system-ui;border:1px solid #fff2;border-radius:10px;padding:10px 13px;touch-action:manipulation}button:hover{filter:brightness(1.2)}.on,.reset{background:#38bdf8;color:#04101d}main{width:min(96%,940px);margin:2vh auto;padding:clamp(10px,2vw,20px);background:#0f172aea;border:1px solid #fff2;border-radius:16px;box-shadow:0 18px 44px #0005}.stats{color:#a7bbd5}b{color:white}p{text-align:center;margin-bottom:4px}.grid{display:grid;width:min(100%,356px);margin:18px auto;grid-template-columns:repeat(9,1fr);gap:4px}.grid button{padding:0;background:#273549;aspect-ratio:1;border-radius:6px;font-size:16px}.grid .open{background:#0b1220;color:#69d6ff}.grid .mine{background:#7f1d1d}.grid .flag{background:#78350f}
+.goal{max-width:520px;height:220px;position:relative;margin:22px auto;border:4px solid white;border-bottom:none;border-radius:10px;display:grid;grid-template-columns:repeat(3,1fr);background:linear-gradient(#1e3a8a,#064e3b 65%,#065f46)}.goal button{background:none;border:1px dashed #fff5;border-radius:0}.goal button:hover{background:#38bdf845}#keeper,#ball{position:absolute;transform:translate(-50%,-50%);transition:.28s;pointer-events:none;font-size:23px}#keeper{background:#f59e0b;padding:18px 10px;border-radius:10px}
+#table,.piles{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:20px 0;justify-items:center}.card{width:min(66px,11.5vw);aspect-ratio:66/92;display:flex;flex-direction:column;justify-content:space-between;align-items:start;background:white;color:#0f172a;border-radius:6px;padding:3px;font-size:clamp(11px,3vw,15px);box-shadow:0 3px 8px #0005}.card span{align-self:end}.red{color:#dc2626}.back{background:repeating-linear-gradient(45deg,#1d4ed8,#1d4ed8 8px,#1e40af 8px,#1e40af 16px)}.empty{background:#fff1;border:1px dashed #fff4;color:#abc;align-items:center;justify-content:center}.sel{outline:3px solid #38bdf8;transform:translateY(-4px)}#table button:not(:last-child){height:24px;border-radius:5px 5px 0 0;overflow:hidden}#table .back:not(:last-child){height:14px}
+@media(max-width:570px){button{padding:9px 6px;font-size:12px}nav{gap:3px}header{padding:9px 2%}.stats{font-size:13px}.grid{gap:2px}}
+</style><body><script src="/cihaz.js?v=merkez1"></script>
+<header><strong>OYUN <em>MERKEZİ</em></strong><nav><button>💣 Mayın Tarlası</button><button>⚽ Penaltı</button><button>🃏 Solitaire</button></nav><button hidden id=turn></button></header>
+<main><section><div class=bar><div class=stats>Mayın <b>10</b> Bayrak <b id=flags></b> Durum <b id=statusM></b></div><div class=row><button id=flag></button><button class=reset onclick="initM()">Yeniden Başlat</button></div></div><div class=grid></div><p>Sağ tık veya Bayrak Modu ile mayın işaretle.</p></section>
+<section hidden><div class=bar><div class=stats>Gol <b id=goals></b> Kurtarış <b id=saves></b> Şut <b id=shots></b> / 5</div><button class=reset onclick="initP()">Seriyi Sıfırla</button></div><div class=goal><div id=keeper>🧤</div><div id=ball>⚽</div></div><p id=result></p></section>
+<section hidden><div class=bar><div class=stats>Hamle <b id=moves></b> Tamamlanan <b id=done></b> / 4</div><button class=reset onclick="initS()">Yeni Dağıtım</button></div><div class=piles></div><div id=table></div><p id=msg></p></section></main>
+<script>
+const el=q=>document.querySelector(q),btn=(t,f,c='')=>{let b=document.createElement('button');b.className=c;b.textContent=t;b.onclick=f;return b},shuffle=a=>{for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let players=[{},{}],player=0,g=players[0],tab=0
+function show(i){tab=i;document.querySelectorAll('nav button').forEach((b,j)=>{b.onclick=()=>show(j);b.classList.toggle('on',j===i);document.querySelectorAll('section')[j].hidden=j!==i});turn.textContent=(player+1)+'. oyuncu · Değiştir';[renderM,renderP,renderS][i]()}
+turn.hidden=window.KRYZE_C?.mod!=='cok';turn.onclick=()=>{player=1-player;g=players[player];show(tab)}
+const ids=Array.from({length:81},(_,i)=>i),near=i=>ids.filter(j=>Math.abs(i%9-j%9)<=1&&Math.abs(Math.floor(i/9)-Math.floor(j/9))<=1)
+function initM(){g.m={cells:ids.map(()=>({})),mode:false,state:'Oynanıyor'};renderM()}
+function hit(i,f){
+ let m=g.m,a=m.cells,x=a[i];if(x.open||m.end)return
+ if(f||m.mode){x.flag=!x.flag;return renderM()}
+ if(x.flag)return
+ if(!m.started){m.started=true;shuffle(ids.filter(j=>!near(i).includes(j))).slice(0,10).forEach(j=>a[j].mine=true);a.forEach((v,j)=>v.n=near(j).filter(k=>a[k].mine).length)}
+ function open(j){let v=a[j];if(v.open||v.flag)return;v.open=true;if(!v.n&&!v.mine)near(j).forEach(open)}
+ open(i)
+ if(x.mine){a.forEach(v=>{if(v.mine)v.open=true});m.state='Kaybettin!';m.end=true}
+ else if(a.every(v=>v.mine||v.open)){m.state='Kazandın!';m.end=true}
+ renderM()
+}
+function renderM(){let m=g.m;flags.textContent=m.cells.filter(v=>v.flag).length;statusM.textContent=m.state;flag.textContent='🚩 Bayrak Modu: '+(m.mode?'Açık':'Kapalı');flag.onclick=()=>{m.mode=!m.mode;renderM()};el('.grid').replaceChildren(...m.cells.map((v,i)=>{let b=btn(v.open?v.mine?'💣':v.n||'':v.flag?'🚩':'',()=>hit(i),v.open?v.mine?'mine':'open':v.flag?'flag':'');b.oncontextmenu=e=>{e.preventDefault();hit(i,true)};b.ariaLabel=(i+1)+'. kare '+b.textContent;return b}))}
+function initP(){g.p={n:0,k:0,text:'Bir köşe seç ve şutunu çek!'};renderP()}
+function renderP(){let p=g.p;shots.textContent=p.n;goals.textContent=p.k;saves.textContent=p.n-p.k;result.textContent=p.text;for(let [b,i] of [[keeper,p.d],[ball,p.z]]){b.style.left=(i==null?50:[17,50,83][i%3])+'%';b.style.top=(i==null?b===keeper?65:100:i<3?28:74)+'%'}}
+;['Sol Üst','Orta Üst','Sağ Üst','Sol Alt','Orta Alt','Sağ Alt'].forEach((t,i)=>el('.goal').append(btn(t,()=>{let p=g.p;if(p.n>=5)return;p.n++;p.d=Math.floor(Math.random()*6);p.z=i;p.text=p.d===i?'KALECİ KURTARDI! 🧤':(++p.k,'GOOOOL! ⚽🔥');if(p.n===5)p.text+=' Seri bitti · '+p.k+' gol';renderP()})))
+function initS(){let stock=shuffle(ids.slice(0,52).map(i=>({n:i%13+1,s:'♠♥♦♣'[Math.floor(i/13)],red:[1,2].includes(Math.floor(i/13))})));let cols=ids.slice(0,7).map(i=>{let c=stock.splice(0,i+1);c.at(-1).face=true;return c});g.s={cols,stock,w:[],p:[[],[],[],[]],n:0};renderS()}
+function move(a,i,home=false){let s=g.s,x=s.sel
+ if(!x){if(!home&&a[i]?.face)s.sel={a,i};return renderS()}
+ if(x.a===a){s.sel=null;return renderS()}
+ let c=x.a[x.i],top=a.at(-1)
+ let ok=home?x.i===x.a.length-1&&(top?top.s===c.s&&top.n+1===c.n:c.n===1):top?top.red!==c.red&&top.n===c.n+1:c.n===13
+ if(!ok){msg.textContent=home?'Aynı türden asla başla ve sırayla yüksel.':'Farklı renkte bir büyük kart seç. Boş yere papaz gelir.';return}
+ a.push(...x.a.splice(x.i));if(x.a.length)x.a.at(-1).face=true;s.sel=null;s.n++;renderS()
+}
+function renderS(){let s=g.s;function card(a,i,h=false){let c=a[i],b=btn(!c?h?'A':a===s.w?'·':'K':c.face?(['','A',2,3,4,5,6,7,8,9,10,'J','Q','K'][c.n]+c.s):'',()=>move(a,i,h),'card '+(!c?'empty':!c.face?'back':c.red?'red':'')+(s.sel?.a===a&&s.sel.i===i?' sel':''));if(c?.face)b.innerHTML+='<span>'+c.s+'</span>';return b}
+ let draw=btn(s.stock.length?'':'↻',()=>{if(!s.stock.length&&!s.w.length)return;s.sel=null;if(s.stock.length){let c=s.stock.pop();c.face=true;s.w.push(c)}else{s.stock=s.w.reverse();s.w=[]}s.n++;renderS()},'card '+(s.stock.length?'back':'empty'));draw.ariaLabel='Kart çek'
+ el('.piles').replaceChildren(draw,card(s.w,s.w.length-1),document.createElement('div'),...s.p.map(a=>card(a,a.length-1,true)))
+ table.replaceChildren(...s.cols.map(a=>{let d=document.createElement('div');for(let i=0;i<Math.max(1,a.length);i++)d.append(card(a,i));return d}))
+ moves.textContent=s.n;done.textContent=s.p.filter(a=>a.length===13).length;msg.textContent=done.textContent==='4'?'TEBRİKLER! Solitaire tamamlandı! 🎉':s.sel?'Hedefi seç veya aynı sütuna dokunarak vazgeç.':'Bir kart seç ve taşımak istediğin yere dokun.'
+}
+for(g of players){initM();initP();initS()}g=players[0];show(0)
+</script></body></html>
