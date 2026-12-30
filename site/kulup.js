@@ -20,7 +20,8 @@ const icons=[
   'M15 20v-1a6 6 0 0 0-12 0v1m10-13a4 4 0 1 1-8 0 4 4 0 1 1 8 0m3-4q7 4 0 8m1 3q5 1 5 6',
   'M5 4h14v17H5zM9 2v4h6V2zm-1 11 3 3 5-6',
   'M6 3h12v6a6 6 0 0 1-12 0zm0 2H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v5m-5 1h10',
-  'M3 5h18v16H3zm0 5h18M8 3v4m8-4v4m-9 7h2m4 0h4M7 17h3'
+  'M3 5h18v16H3zm0 5h18M8 3v4m8-4v4m-9 7h2m4 0h4M7 17h3',
+  'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0Z'
 ];
 function icon(i){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');
@@ -30,18 +31,91 @@ function pick(options,value,label,change){
   const n=make('select');n.ariaLabel=label;for(const [v,t] of options)n.add(new Option(t,v));
   n.value=value;n.onchange=()=>change(n.value);return n;
 }
+// Tek vektör manzara. Tonlar, sayfanın etkin maskot paletinden miras alınır.
+function landscape(){
+  const sky=make('div','kworld');
+  sky.setAttribute('aria-hidden','true');
+  sky.innerHTML=`<svg viewBox="0 0 320 96" focusable="false" shape-rendering="crispEdges">
+    <defs>
+      <linearGradient id="ksky" x2="0" y2="1">
+        <stop stop-color="var(--k)"/><stop offset=".55" stop-color="var(--horizon)"/>
+        <stop offset=".78" stop-color="var(--frost)"/><stop offset="1" stop-color="var(--horizon)"/>
+      </linearGradient>
+      <radialGradient id="khalo">
+        <stop stop-color="var(--spark)" stop-opacity=".9"/><stop offset=".44" stop-color="var(--mist)" stop-opacity=".58"/>
+        <stop offset="1" stop-color="var(--shine)" stop-opacity="0"/>
+      </radialGradient>
+      <path id="kfir" d="M0 0l-2 7h1l-4 7h3l-5 8h4l-6 9h7v5h4v-5h7l-6-9h4l-5-8h3l-4-7h1Z"/>
+      <path id="kstar" d="M0 -4h1v3h2v1h-2v3H0V0h-2v-1h2Z"/>
+      <path id="ktower" d="M-4 0V-16h-1v-2h1l4-11 4 11h1v2H4V0Z"/>
+    </defs>
+    <path fill="url(#ksky)" d="M0 0h320v96H0z"/>
+    <circle fill="url(#khalo)" cx="217" cy="31" r="74"/>
+    <g fill="var(--spark)">
+      <path d="M18 48h2v1h-2zM32 21h1v1h-1zM57 14h2v2h-2zM74 31h1v2h-1zM84 12h1v1h-1zM97 21h1v1h-1zM114 6h1v1h-1zM136 26h1v1h-1zM148 16h2v2h-2zM161 5h1v1h-1zM172 34h1v1h-1zM195 21h1v1h-1zM235 8h1v1h-1zM245 34h1v1h-1zM259 9h2v1h-2zM268 27h1v1h-1zM279 6h1v1h-1zM302 11h1v1h-1z"/>
+      <g class="kglint"><use href="#kstar" x="96" y="9"/><use href="#kstar" x="155" y="29"/><use href="#kstar" x="248" y="17"/></g>
+      <g class="kglint kdelay"><use href="#kstar" x="180" y="12"/><use href="#kstar" x="279" y="24"/><use href="#kstar" x="64" y="22"/></g>
+      <path opacity=".28" d="M130 6h4l-34 12zm132 10h5l-16 6z"/>
+    </g>
+    <circle cx="217" cy="31" r="19" fill="var(--spark)" opacity=".16"/>
+    <circle cx="217" cy="31" r="15" fill="var(--spark)"/>
+    <path fill="var(--mist)" opacity=".59" d="M120 36h19v-3h7v-2h9v4h11v2h13v1h-59zM225 37h13v-2h5v-2h9v2h4v2h14v1h-45zM185 43h14v-2h9v1h6v2h-29zM42 29h36v-3h13v2h10v2H42z"/>
+    <path fill="var(--horizon)" d="M0 51l33-27 17 20 17-12 33 17 12-4 10 5 18-8 11 9 14-7 13 9 12-5 10 8 9-3 11 5 17-11 7 4 22-15 8 4 36-24 10 18v42H0z"/>
+    <path fill="var(--ridge)" d="M0 45l52-8 20 12 19-20 21 23 19 4 21-8 15 3 17-18 14 17 8 4 8 6 18-6 16-12 6 3 40-30 26 20v39H0z"/>
+    <path fill="var(--frost)" d="M91 29l21 23-18-13 2 5-6-6-9 2zM158 49l9 2 17-18-5 12-5 2-7 8zM184 33l14 17 8 4 8 6-19-7-6-10-2 3zM232 54l16-12-3 6 6-3 3 2-7 2zM254 45l40-30-13 21 1-6-17 10z"/>
+    <path fill="var(--peak)" d="M0 59l90-6 15-4 9 3 21-1 14 5 17 1 21 7 21 3 16-2 22-6 26-8 48-18v41H0Z"/>
+    <g fill="var(--peak)">
+      <use href="#ktower" transform="translate(116 56) scale(.7)"/>
+      <use href="#ktower" transform="translate(126 54) scale(1.08)"/>
+      <use href="#ktower" transform="translate(137 57) scale(.82)"/>
+      <path d="M111 57v-8h10v-5h13v6h9v8zm14-31V15h1v1h8l-3 2 2 2h-7v6z"/>
+    </g>
+    <path fill="var(--spark)" d="M115 46h1v2h-1zm10-8h2v3h-2zm0 7h1v2h-1zm11-3h1v3h-1zm0 6h1v2h-1z"/>
+    <path fill="var(--ridge)" d="M0 68h320v28H0z"/>
+    <path fill="var(--frost)" opacity=".7" d="M106 69h130v1H106zM145 72h25v1h-25zm40 4h14v1h-14zm-26 4h28v1h-28zm-35 4h42v1h-42z"/>
+    <path fill="var(--spark)" d="M196 68h38v1h-38zm8 2h26v1h-26zm-1 2h18v1h-18zm8 2h18v1h-18zm-6 3h12v1h-12zm13-1h8v1h-8z"/>
+    <g fill="var(--peak)">
+      <use href="#kfir" transform="translate(151 55) scale(.55)"/><use href="#kfir" transform="translate(160 57) scale(.42)"/>
+      <use href="#kfir" transform="translate(287 25) scale(1.2)"/><use href="#kfir" transform="translate(280 38) scale(.85)"/>
+      <use href="#kfir" transform="translate(301 15) scale(1.5)"/>
+    </g>
+    <path fill="var(--z)" d="M0 71l96-13 42 3 19 8 26 6-34 5-34 16H0zm320-20v45H185l7-7h13v-5h12v-4h16v-5h-6v-8h22v-3h23v-3h21V51Z"/>
+    <path fill="var(--ridge)" d="M228 68h38v2h-24v4h-4v-2h-6v2h-4zm45-6h22v2h-22zm-53 19h10v3h-10zm22-3h9v2h-9z"/>
+    <path fill="var(--mist)" d="M226 66h12v-3h2v3h8v-2h16v2h-15v2h-23zm-10 14h8v1h-8zM268 63h12v1h-12z"/>
+    <g fill="var(--ink)">
+      <use href="#kfir" transform="translate(138 50) scale(.92)"/><use href="#kfir" transform="translate(118 44) scale(1.32)"/>
+      <use href="#kfir" transform="translate(166 64) scale(.78)"/><use href="#kfir" transform="translate(185 66) scale(.72)"/>
+      <use href="#kfir" transform="translate(293 27) scale(1.55)"/><use href="#kfir" transform="translate(313 4) scale(2.3)"/>
+      <path d="M0 96V66l122 8 47 9 40 13h14l41-17 56-12v29Z"/>
+    </g>
+    <g transform="translate(256 64)">
+      <path fill="var(--ink)" d="M-5 0v-2h1v-7h-2v-5h2v-3h-2v-8h2v-3h3v-2h7v2h2v3h2v8H7v4h2v5h3v3H6v3h1v2H2v-5h-3v5Z"/>
+      <path fill="var(--ridge)" d="M-5-21v-4h2v-2h3v-2h5v2h2v3h2v5H6v-3H4v-2h-7v3zm8 8h4v5h2v2H2z"/>
+      <path fill="var(--mist)" d="M-6-22v-4h2v-2h3v-2h6v1h-5v2h-3v2h-2v3zm0 8h2v6h-2z"/>
+      <path fill="var(--spark)" d="M-4-21h2v3h-2zm5 0h2v3H1z"/>
+      <g class="kscarf"><path fill="var(--shine)" d="M5-17h7v-2h5v-2h10l-4 3 6 2h-9v1h-4v2h-6v-1H5Z"/>
+      <path fill="var(--frost)" d="M10-17h2v-2h5v-2h10l-2 1h-7v2h-5v2h-3Z"/></g>
+      <path fill="var(--mist)" d="M-6-17H8v4h-9v-1h-5z"/>
+      <path fill="var(--spark)" d="M-6-17H6v1H-6z"/>
+    </g>
+  </svg>`;
+  return sky;
+}
+
 export function mount({auth,games,login}){
   const root=document.getElementById('kulup'),panel=make('dialog'),content=make('div','kbody'),caption=make('h2'),
     close=btn('×',()=>panel.close(),'kx'),notice=make('output'),live=make('div','kfestival'),nav=make('div','kbar');
   panel.id='kpanel';caption.id='ktitle';panel.setAttribute('aria-labelledby','ktitle');close.ariaLabel='Kapat';
   panel.append(make('div','khead',caption,close),content,notice);
   root.replaceChildren(nav,live);document.body.append(panel);
-  const labels=['Arkadaşlar','Görevler','Turnuva','Takvim','Profilim'],profileBtn=btn('',()=>open(4),'kprofile');
+  const labels=['Arkadaşlar','Görevler','Turnuva','Takvim','Profilim'],profileBtn=btn('Profil',()=>open(4),'kprofile');
+  const level=make('div','klevel'),hud=make('div','khud',landscape(),level);
+  profileBtn.prepend(icon(4));
   profileBtn.ariaLabel='Oyuncu profili';
   const buttons=labels.slice(0,4).map((text,i)=>{
     const b=btn(text,()=>open(i),'kquick');b.prepend(icon(i));return b;
   });
-  nav.append(profileBtn,...buttons);
+  nav.append(hud,make('div','kshortcuts',profileBtn,...buttons));
   let account={},user='konuk',view=-1,stops=[],weekStop=null,watchStop=null,unHoney=null,roster=null,activity=null,league=null;
   let currentDay=day(),festival=null,source=null,mode='',lastBeat=0,ending=0,seen=0;
   const list=()=>games(),find=id=>list().find(o=>o.id===id);
@@ -55,12 +129,14 @@ export function mount({auth,games,login}){
   }
   function look(p){
     const pref=read(styleKey(),{});
-    return {title:p.titles.includes(pref.title)?pref.title:p.titles.at(-1),frame:['gold','sea','violet'].includes(pref.frame)?pref.frame:'gold'};
+    return {title:p.titles.includes(pref.title)?pref.title:p.titles.at(-1),frame:['gold','sea','violet'].includes(pref.frame)?pref.frame:'auto'};
   }
   function face(p){return make('span','kface '+look(p).frame,getName().slice(0,1).toLocaleUpperCase('tr'))}
   function summary(){
     const s=stats(user),p=profile(s);
-    profileBtn.replaceChildren(face(p),make('span','klevel',make('b','','Sv. '+p.level),small((p.xp%100)+' / 100 XP'),bar(p.xp%100,100,'Seviye')));
+    const value=p.xp%100;
+    level.replaceChildren(make('b','','Seviye '+p.level),bar(value,100,'Bir sonraki seviye'),
+      make('span','kxp',make('strong','',String(value)),' / 100 XP'));
     buttons[1].classList.toggle('done',missions(s).some(([,x,n])=>x>=n));
     notify();
   }
@@ -96,7 +172,7 @@ export function mount({auth,games,login}){
     const s=stats(user),p=profile(s),pref=look(p);
     const set=(k,v)=>{if(!write(styleKey(),{...pref,[k]:v}))return msg('Kişiselleştirme kaydedilemedi.');summary();open(4)};
     content.append(make('div','kpersona',face(p),make('div','',heading(getName()),small(pref.title+' · Seviye '+p.level+' · '+p.xp+' XP'))),
-      row(pick([['gold','Güneş'],['sea','Okyanus'],['violet','Kutup ışığı']],pref.frame,'Profil çerçevesi',v=>set('frame',v)),
+      row(pick([['auto','Temaya göre'],['gold','Güneş'],['sea','Okyanus'],['violet','Kutup ışığı']],pref.frame,'Profil çerçevesi',v=>set('frame',v)),
         pick(p.titles.map(t=>[t,t]),pref.title,'Unvan',v=>set('title',v))),
       small('Bu cihazdaki oyun süren ve başarımların. Her etkin dakika 5 XP kazandırır.'),
       heading('Rozetler · '+p.badges.filter(b=>b[1]).length+' / '+p.badges.length));

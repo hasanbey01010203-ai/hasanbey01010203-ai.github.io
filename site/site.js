@@ -655,7 +655,7 @@ async function showClub(){
   if(club||clubLoading||document.documentElement.dataset.zone!=='games')return;
   clubLoading=true;
   try{
-    const {mount}=await import('./kulup.js?v=1');
+    const {mount}=await import('./kulup.js?v=2');
     club=mount({games:()=>OY.filter(visible),login:()=>girisPen(false),auth:()=>({F,db,ad:ben?.ad,
       uid:ben&&!banli(ben)&&au?.currentUser?.uid===who()?who():null})});
   }catch{
