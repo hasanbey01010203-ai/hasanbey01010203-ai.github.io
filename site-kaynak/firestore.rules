@@ -1,5 +1,5 @@
 rules_version = '2';
-// Firebase > Firestore Database > Kurallar bölümüne olduğu gibi yapıştırılır.
+// Canlı kurallarla birleştirirken diğer modüllerin güncel kurallarını koruyun.
 service cloud.firestore {
   match /databases/{d}/documents {
     function giris() { return request.auth != null; }
@@ -124,5 +124,57 @@ service cloud.firestore {
     }
 
     match /yakinda/{y} { allow read: if true; allow write: if yon(); }
+    // KRYZE oyun merkezi. Bu bölüm mevcut hesap, mağaza ve yönetici kurallarını değiştirmez.
+    function kulupUyesi() {
+      return giris() && k().ad is string && !banli(k());
+    }
+    function oyunKimligi(id) {
+      return id in ['apex','ulke','anime-dle','yildiz-avcisi','yilan','kripto-garaj','abyssal',
+        'moto','blood-mirror','ucak','honey','hirt','satranc','oyun-merkezi','siber-arena','futbolcu-dle'];
+    }
+    match /clubLinks/{id} {
+      function taraf(v) { return giris() && (v.from == request.auth.uid || v.to == request.auth.uid); }
+      function yeni(v) {
+        return v.keys().hasOnly(['from','to','ad','target','accepted','t']) && v.from == request.auth.uid
+          && v.to is string && v.to != v.from && v.target.matches('^[a-z0-9_]{3,16}$')
+          && id == v.from + '_' + v.to && v.ad == k().ad && v.accepted == false && v.t == request.time
+          && get(/databases/$(d)/documents/adlar/$(v.target)).data.uid == v.to
+          && !existsAfter(/databases/$(d)/documents/clubLinks/$(v.to + '_' + v.from));
+      }
+      function degistir(v, old) {
+        let keys = v.diff(old).affectedKeys();
+        return v.t == request.time && (
+          (!old.accepted && request.auth.uid == old.to && v.accepted == true && keys.hasOnly(['accepted','t']))
+          || (old.accepted && keys.hasOnly(['host','game','code','t']) && v.host == request.auth.uid
+            && v.game in ['apex','honey','moto','ucak','abyssal','kripto-garaj']
+            && v.code.matches('^([A-Z0-9]{5}|Y[A-Z0-9]{8})$')));
+      }
+      allow read, delete: if taraf(resource.data);
+      allow create: if kulupUyesi() && yeni(request.resource.data);
+      allow update: if taraf(resource.data) && kulupUyesi() && degistir(request.resource.data,resource.data);
+    }
+    // Yalnızca görünür olmayı seçen üyeler. Eski oturumların topluca okunmasını önle.
+    match /clubLive/{uid} {
+      allow get: if giris() && request.auth.uid == uid;
+      allow list: if kulupUyesi() && request.query.limit <= 500 && resource.data.t > request.time - duration.value(240,'s');
+      allow delete: if giris() && request.auth.uid == uid;
+      allow create, update: if kulupUyesi() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['game','t']) && request.resource.data.t == request.time
+        && (request.resource.data.game == 'site' || oyunKimligi(request.resource.data.game));
+    }
+    match /league/{week}/scores/{uid} {
+      function hafta(v) {
+        return kulupUyesi() && request.auth.uid == uid && v.ad == k().ad && v.t == request.time
+          && v.keys().hasOnly(['ad','t','score']) && v.score is int
+          && week == string(int((request.time.toMillis() + 270000000) / 604800000));
+      }
+      allow get: if giris() && request.auth.uid == uid;
+      allow list: if giris() && request.query.limit <= 20;
+      allow create: if hafta(request.resource.data) && request.resource.data.score == 0;
+      allow update: if hafta(request.resource.data) && request.resource.data.score == resource.data.score + 1
+        && request.time >= resource.data.t + duration.value(60,'s');
+      allow delete: if giris() && request.auth.uid == uid;
+    }
+    // KRYZE oyun merkezi sonu
   }
 }

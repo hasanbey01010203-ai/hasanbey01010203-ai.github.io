@@ -20,9 +20,11 @@ try{
   const pref=localStorage.getItem('kryze-grid-pause');
   if(pref!==null)cardsPaused=pref==='1';
 }catch{}
+let club,clubLoading=false;
+const ratings=new Map();
 const onScreen=new Set();
 function updateCard(v){
-  if(cardsPaused||document.hidden||document.querySelector('dialog[open]')||!onScreen.has(v)){
+  if(document.documentElement.dataset.zone!=='games'||(matchMedia('(max-width:740px)').matches&&[...onScreen].indexOf(v)>=2)||cardsPaused||document.hidden||document.querySelector('dialog[open]')||!onScreen.has(v)){
     v.pause();
     return;
   }
@@ -49,8 +51,9 @@ const cardObserver=new IntersectionObserver(entries=>{
   for(const {target:v,isIntersecting} of entries){
     if(!v.isConnected)continue;
     if(isIntersecting)onScreen.add(v);else onScreen.delete(v);
-    updateCard(v);
+    if(!isIntersecting)v.pause();
   }
+  syncCards();
 });
 function clearCards(){
   cardObserver.disconnect();
@@ -143,6 +146,7 @@ function controls(o){
    const d=pencere(o.ad,v,el('p','',o.yazi),el('p','s',o.tur+' · '+o.yapimci),
      el('h3','','İlk adım'),el('p','',hints[o.id]||o.yazi),el('h3','','Güncellemeler'),el('p','',gun(o.tarih)+' · '+o.yeni),el('p','s','İlk yayın · '+gun(cik(o))));
    if(history)d.before(el('p','s',history.count+' açılış · Son oynama '+new Date(history.time).toLocaleString('tr-TR')));
+   d.before(review(o));
    d.prepend(a);pen.addEventListener('close',()=>v.pause(),{once:true});
  };
  tools.append(star,details);return tools;
@@ -173,8 +177,13 @@ function list(){
    preview(frame,o);
    a.append(frame,el('h3','',o.ad),el('span','s',o.tur),el('span','ye',mode==='discuss'?rank(o)+' yorum':mode==='popular'?rank(o)+' açılış':mode==='recent'?new Date(rank(o)).toLocaleDateString('tr-TR'):o.yeni));
    if(!o.yeni.startsWith('Yapımcı'))a.append(el('span','oy-yazar','Yapımcı · '+o.yapimci));
-   card.append(a,controls(o));return card;
+   const score=el('button','krate'),online=el('span','konline'),tools=controls(o);
+   score.dataset.rate=online.dataset.kcount=o.id;online.hidden=true;online.title='Son 90 saniyede görünür olan üyeler';
+   score.ariaLabel=o.ad+' değerlendir';score.title='Son 200 yorum içindeki en güncel üye puanları';
+   score.onclick=()=>{tools.lastElementChild.click();$('#pen .kreview').scrollIntoView({block:'center'})};
+   card.append(a,tools,el('div','kmeta'));card.lastChild.append(score,online);return card;
  }));
+ refreshRatings();club?.counts();
 }
 let disposeReel=()=>{};
 function reel(box,games){
@@ -570,7 +579,7 @@ function yonetimCiz() {
 const oyunlara = () => { const prior=who(); try { const u = au?.currentUser; if (ben && u) { localStorage.setItem('kryze-ad', ben.ad); localStorage.setItem('kryze-uid', u.uid); } else if (F && !u) { localStorage.removeItem('kryze-ad'); localStorage.removeItem('kryze-uid'); } if(who()!==prior)oyCiz(); } catch { /* gizli pencere */ } };
 // Hesap bilgisi gelene kadar (yavaş internet) kayıtlı ad görünür: giriş gitmiş sanılmasın. hz 1 olunca giriş durumu bellidir.
 const acikAd = () => { if (hz && !au?.currentUser) return ''; try { return localStorage.getItem('kryze-ad') || ''; } catch { return ''; } };
-const hepsi = () => { if (hz) { oyunlara(); if (oyU !== (ben ? au.currentUser.uid : undefined) + oyNo()) { oyU = (ben ? au.currentUser.uid : undefined) + oyNo(); oyBak(); } } $('#giris').textContent = ben ? ben.ad : acikAd() || 'Giriş yap'; yorumCiz(); istekCiz(); magazaCiz(); yonetimCiz(); yakCiz([...YK, ...K.yakinda]); banCiz(); }; hepsi();
+const hepsi = () => { queueMicrotask(()=>club?.sync()); if (hz) { oyunlara(); if (oyU !== (ben ? au.currentUser.uid : undefined) + oyNo()) { oyU = (ben ? au.currentUser.uid : undefined) + oyNo(); oyBak(); } } $('#giris').textContent = ben ? ben.ad : acikAd() || 'Giriş yap'; yorumCiz(); istekCiz(); magazaCiz(); yonetimCiz(); yakCiz([...YK, ...K.yakinda]); banCiz(); }; hepsi();
 function connection(){
   const banner=$('#network');
   banner.hidden=navigator.onLine;
@@ -583,10 +592,18 @@ if (K.firebase) (async () => {
   const din = (t, n, f, s = 't') => F.onSnapshot(F.query(F.collection(db, t), F.orderBy(s, 'desc'), F.limit(n)), s => { f(s.docs.map(d => ({ id: d.id, ...d.data() }))); hepsiListe(); }, e => console.warn(t, e.code)), hepsiListe = () => { yorumCiz(); istekCiz(); yakCiz([...YK, ...K.yakinda]); };
   din('yorum', 200, L => {
     YO = L;trends=new Map();
+    ratings.clear();
+    for(const r of L){
+      const n=Number(/^★ ([1-5])\/5(?: · |$)/.exec(r.y)?.[1]);
+      if(!n||!r.t||!r.uid)continue;
+      if(!ratings.has(r.oyun))ratings.set(r.oyun,new Map());
+      const m=ratings.get(r.oyun);if(!m.has(r.uid))m.set(r.uid,{n,r});
+    }
+    refreshRatings();
     for(const c of L)trends.set(c.oyun,(trends.get(c.oyun)||0)+1);
     if(order.value==='discuss')list();
   }); din('istek', 100, L => { IS = L; }, 'oy'); din('yakinda', 30, L => { YK = L; }); din('efsane', 60, L => { EF = L; efsCiz(); });
-  F.onSnapshot(F.doc(db, 'site', 'ayar'), s => { SA = { gizli: [], duyuru: '', ...s.data() }; try { localStorage.setItem('kryze-site', JSON.stringify(SA)); } catch { /* gizli pencere */ } oyCiz(); yolCiz(); magazaCiz();if(yonetici)yonetimCiz(); }, e => console.warn('site', e.code));
+  F.onSnapshot(F.doc(db, 'site', 'ayar'), s => { SA = { gizli: [], duyuru: '', ...s.data() }; try { localStorage.setItem('kryze-site', JSON.stringify(SA)); } catch { /* gizli pencere */ } oyCiz(); club?.announce(); yolCiz(); magazaCiz();if(yonetici)yonetimCiz(); }, e => console.warn('site', e.code));
   F.onAuthStateChanged(au, async u => {
     if(au.currentUser?.uid!==u?.uid)return;
     if((u?.uid||'konuk')!==who()){pen.close();try{localStorage.removeItem("kryze-uid");localStorage.removeItem("kryze-ad")}catch{}oyCiz()}
@@ -597,3 +614,52 @@ if (K.firebase) (async () => {
     kapat.push(F.onSnapshot(F.doc(db, 'kullanici', u.uid), s => { if(au.currentUser?.uid!==u.uid)return; const once = ben; ben = s.exists() ? s.data({ serverTimestamps: 'estimate' }) : null; if (ben) { isle(ben, u.uid); banCiz(); } if (ben) { eskiYaz(ben.ad, u.email); try { localStorage.setItem('kryze-son', ben.ad); } catch { /* kapalı */ } } if (!ben) { if (!once && !s.metadata.fromCache) adPen(u.uid); return hepsi(); } if (!once || once.vip !== ben.vip || once.yasak !== ben.yasak || once.yasakBit?.toMillis() !== ben.yasakBit?.toMillis() || once.ad !== ben.ad || duzey(once) !== duzey(ben)) { hepsi(); efsYaz(); } else if (once.tl !== ben.tl) magazaCiz(); }));
   });
 })().catch(e => { console.error(e); $('#network').hidden=false;mes('Hesap sistemi açılamadı.'); });
+
+// Puanlar yorumlarla aynı moderasyon, kimlik ve gönderim sınırlarına tabidir.
+function rating(id){
+  const values=[...(ratings.get(id)?.values()||[])];
+  if(!values.length)return '★ Puan ver';
+  return '★ '+(values.reduce((n,v)=>n+v.n,0)/values.length).toFixed(1).replace('.',',')+' ('+values.length+')';
+}
+function refreshRatings(){
+  document.querySelectorAll('[data-rate]').forEach(n=>n.textContent=rating(n.dataset.rate));
+}
+function review(o){
+  const wrap=el('div','kreview'),stars=el('div','kstars'),text=el('textarea'),send=el('button','dg an',ben?'Değerlendir':'Giriş yap');
+  let n=ratings.get(o.id)?.get(au?.currentUser?.uid)?.n||0;
+  text.maxLength=380;text.rows=2;text.placeholder=text.ariaLabel='Kısa yorumun (isteğe bağlı)';
+  const draw=()=>[...stars.children].forEach((b,i)=>{b.classList.toggle('on',i<n);b.setAttribute('aria-pressed',i+1===n)});
+  for(let i=1;i<=5;i++){
+    const b=el('button','','★');b.type='button';b.ariaLabel=i+' yıldız';
+    b.onclick=()=>{n=i;draw()};stars.append(b);
+  }
+  draw();
+  wrap.append(el('h3','',rating(o.id)),el('small','','Son 200 yorumda kişi başına son oy. Puan ve yorum herkese açıktır.'),stars,text,send);
+  for(const {r} of [...(ratings.get(o.id)?.values()||[])].slice(0,3))wrap.append(el('p','s',r.ad+' · '+r.y));
+  send.onclick=async()=>{
+    if(!ben)return girisPen(false);
+    if(!n)return mes('Bir yıldız seç.');
+    if(!navigator.onLine||banli(ben))return mes('Şu anda gönderilemiyor.');
+    send.disabled=true;
+    try{
+      const u=au.currentUser.uid,w=F.writeBatch(db),body=text.value.trim();
+      w.set(F.doc(F.collection(db,'yorum')),{uid:u,ad:ben.ad,vip:duzey(ben),oyun:o.id,y:'★ '+n+'/5'+(body?' · '+body:''),t:F.serverTimestamp()});
+      w.update(F.doc(db,'kullanici',u),{sy:F.serverTimestamp()});await w.commit();
+      if(wrap.isConnected)wrap.replaceWith(el('p','ye','Değerlendirmen yayımlandı.'));
+    }catch(e){send.disabled=false;mes(e.code==='permission-denied'?'Gönderilemedi. Yorumlar arasında 20 saniye bekle.':hata(e))}
+  };
+  return wrap;
+}
+async function showClub(){
+  syncCards();
+  if(club||clubLoading||document.documentElement.dataset.zone!=='games')return;
+  clubLoading=true;
+  try{
+    const {mount}=await import('./kulup.js?v=1');
+    club=mount({games:()=>OY.filter(visible),login:()=>girisPen(false),auth:()=>({F,db,ad:ben?.ad,
+      uid:ben&&!banli(ben)&&au?.currentUser?.uid===who()?who():null})});
+  }catch{
+    const b=el('button','dg','Oyun merkezini tekrar yükle');b.onclick=showClub;$('#kulup').replaceChildren(b);
+  }finally{clubLoading=false}
+}
+addEventListener('bolum',showClub);showClub();

@@ -15,6 +15,7 @@
 (function () { var B = { vip: 'vip', kf: 'vip', magaza: 'magaza', istekler: 'istekler', yorumlar: 'yorumlar', yonetim: 'yonetim' }, K = document.documentElement, i = 1; function sec() { K.dataset.s = B[location.hash.slice(1)] || (!location.hash && /[?&]abyssal=/.test(location.search) ? 'magaza' : 'oyunlar'); if (!i) scrollTo(0, 0); i = 0; dispatchEvent(new Event('bolum')); } sec(); addEventListener('hashchange', sec); })();
 </script>
 <link rel="stylesheet" href="/site/stil.css?v=ban1">
+<link rel="stylesheet" href="/site/kulup.css?v=1">
 <link rel="stylesheet" href="/site/maskot.css?v=portre4">
 <script src="/site/maskot.js?v=portre4" defer></script>
 <link rel="manifest" href="/kryze.webmanifest">
@@ -84,7 +85,7 @@ main .bul :focus-visible{outline:2px solid var(--v,#68dbc4);outline-offset:1px}
 @media(max-width:360px){#app-bar img{display:none}}
 @media(display-mode:standalone){#app-bar{display:none}}
 </style>
-<link rel="stylesheet" href="/ktv.css?v=20">
+<link rel="stylesheet" href="/ktv.css?v=23">
 <script>
 document.documentElement.dataset.zone='start';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/kryze-worker.js').catch(()=>{});
@@ -104,7 +105,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('/kryze-worker.
 </div>
 <div id="tv">
 <div class="tvust"><div class="tvhead"><strong>KRYZE <i>TV</i></strong><button id="account">Giriş yap</button></div>
-<div class="tvtools"><input id="findTV" type="search" placeholder="Film, dizi veya anime ara" aria-label="Katalogda ara"><div id="genres"></div></div></div>
+<div class="tvtools" hidden><input id="findTV" type="search" placeholder="Film, dizi veya anime ara" aria-label="Katalogda ara"><div id="genres"></div></div></div>
 <div id="lead"></div>
 <div id="tvInstall"></div>
 <p id="summary" role="status">Katalog açılıyor…</p><div id="covers"></div><button id="moreTV" hidden>Daha fazla göster</button>
@@ -132,7 +133,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('/kryze-worker.
 <div id="network" role="status" hidden>Bağlantıyı kontrol et. <button class="lnk">Tekrar dene</button></div>
 <div id="ban" role="alert" hidden></div>
 <p id="duy"  role="status" hidden></p>
-<div data-s="oyunlar"><div class="bul" role="search">
+<div data-s="oyunlar"><div id="kulup"></div><div class="bul" role="search">
 <input id="ara" type="search" placeholder="Oyun, tür veya yapımcı ara" aria-label="Oyun, tür veya yapımcı ara" maxlength="60">
 <select id="kategori" aria-label="Kategori"><option value="">Tüm türler</option></select>
 <select id="sirala" aria-label="Koleksiyon"><option value="">Keşfet</option><option value="fav">Favorilerim</option><option value="recent">Son oynadıklarım</option><option value="popular">En çok açtıklarım</option><option value="discuss">En çok konuşulanlar</option><option value="new">Yeniler</option></select>
@@ -165,7 +166,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('/kryze-worker.
 </dialog>
 <dialog id="pen"></dialog>
 <div id="mes" role="status"></div>
-<script src="/cihaz.js?v=festival1" data-site></script><script src="/ayar.js?v=apex4"></script><script type="module" src="/site/site.js?v=festival1"></script>
+<script src="/cihaz.js?v=kulup1" data-site></script><script src="/ayar.js?v=apex4"></script><script type="module" src="/site/site.js?v=kulup1"></script>
 <script>
 (()=>{
 const root=document.documentElement,game=document.querySelector('#gamesGo'),tv=document.querySelector('#tvGo');
@@ -181,10 +182,10 @@ tv.onclick=()=>{root.dataset.zone="tv";document.title='Kryze TV';scrollTo(0,0);
  document.body.append(document.querySelector('#app-help'),document.querySelector('#app-status'));
  document.querySelector('#app-bar span').lastChild.textContent='Ana ekrandan izle';
  document.querySelector('#app-help p').textContent='Çevrimdışı izlemek için önce indirilebilen bölümleri bu cihaza kaydet.';
- import('/ktv.js?v=22').catch(()=>{const msg=document.querySelector('#summary'),retry=document.createElement('button');
+ import('/ktv.js?v=23').catch(()=>{const msg=document.querySelector('#summary'),retry=document.createElement('button');
  msg.textContent='TV açılamadı. İnternet bağlantını kontrol et. ';
  retry.textContent='Tekrar dene';retry.onclick=()=>location.replace('/?vitrin=yeni');msg.append(retry)})};
-if(new URLSearchParams(location.search).get('vitrin')==='yeni')tv.click();else if(performance.getEntriesByType('navigation')[0]?.type!=='reload'&&(location.hash||location.search.includes('giris')||document.referrer.startsWith(location.origin+'/')&&new URL(document.referrer).pathname!=='/'))game.click();
+if(new URLSearchParams(location.search).get('vitrin')==='yeni')tv.click();else if(!location.search.includes('secim=1')&&performance.getEntriesByType('navigation')[0]?.type!=='reload'&&(location.hash||location.search.includes('giris')||document.referrer.startsWith(location.origin+'/')&&new URL(document.referrer).pathname!=='/'))game.click();
 })();
 </script></body>
 </html>
