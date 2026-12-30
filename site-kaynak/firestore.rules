@@ -6,7 +6,9 @@ service cloud.firestore {
     function yon() { return giris() && exists(/databases/$(d)/documents/yonetici/$(request.auth.uid)); }
     function k() { return get(/databases/$(d)/documents/kullanici/$(request.auth.uid)).data; }
     function duzey() { return k().vipBit > request.time ? k().vip : 0; }
-    function yazan(v) { return giris() && v.uid == request.auth.uid && v.ad == k().ad && v.vip == duzey() && v.t == request.time && !k().get('yasak', false); }
+    function yazan(v) { return giris() && v.uid == request.auth.uid && v.ad == k().ad && v.vip == duzey() && v.t == request.time && !banli(k()); }
+    // ban: süresi dolunca kendiliğinden biter
+    function banli(v) { return v.get('yasak', false) && v.get('yasakBit', timestamp.date(2100, 1, 1)) > request.time; }
 
     // sitedeki yönetim ayarları: kaldırılan oyunlar ve duyuru
     match /site/ayar {
@@ -33,9 +35,10 @@ service cloud.firestore {
       allow update: if (giris() && request.auth.uid == u && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sy']) && request.resource.data.sy == request.time)
         // mağazada harcama: TL puan yalnız azalır
         || (giris() && request.auth.uid == u && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tl']) && request.resource.data.tl is int && request.resource.data.tl >= 0 && request.resource.data.tl < resource.data.get('tl', 0))
-        || (yon() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vip', 'vipBit', 'yasak', 'tl']) && request.resource.data.get('tl', 0) is int && request.resource.data.get('tl', 0) >= 0 && request.resource.data.get('tl', 0) <= 1000000 && request.resource.data.vip in [0, 1, 2, 3, 4, 5] && request.resource.data.vipBit is timestamp && request.resource.data.get('yasak', false) is bool);
+        || (yon() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vip', 'vipBit', 'yasak', 'yasakBit', 'yasakNeden', 'tl']) && request.resource.data.get('tl', 0) is int && request.resource.data.get('tl', 0) >= 0 && request.resource.data.get('tl', 0) <= 1000000 && request.resource.data.vip in [0, 1, 2, 3, 4, 5] && request.resource.data.vipBit is timestamp && request.resource.data.get('yasak', false) is bool
+          && request.resource.data.get('yasakBit', request.time) is timestamp && request.resource.data.get('yasakNeden', '') is string && request.resource.data.get('yasakNeden', '').size() <= 120);
       // özel kod: okulda ödeyene verilir, bir kez kullanılır
-      allow update: if giris() && request.auth.uid == u && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vip', 'vipBit', 'kod', 'tl'])
+      allow update: if giris() && request.auth.uid == u && !banli(resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vip', 'vipBit', 'kod', 'tl'])
         && request.resource.data.tl == resource.data.get('tl', 0) + [0, 100, 250, 300, 450, 800][request.resource.data.vip]
         && request.resource.data.kod is string && request.resource.data.kod.matches('^[A-Z0-9]{8}$')
         && get(/databases/$(d)/documents/kod/$(request.resource.data.kod)).data.uid == ''
@@ -44,7 +47,7 @@ service cloud.firestore {
         && request.resource.data.vip >= duzey() && bitis(get(/databases/$(d)/documents/kod/$(request.resource.data.kod)).data.get('gun', 0), request.resource.data);
       // süreli kod: kalan süreye en çok kendi günü kadar eklenir (saat farkı için 1 gün pay)
       function bitis(g, y) { return g == 0 ? y.vipBit == timestamp.date(2100, 1, 1) : (y.vipBit <= (resource.data.vip == y.vip && resource.data.vipBit > request.time ? resource.data.vipBit : request.time) + duration.value(g + 1, 'd') && y.vipBit > request.time); }
-      allow delete: if giris() && request.auth.uid == u;
+      allow delete: if giris() && request.auth.uid == u && !banli(resource.data);
 
       // oyun kayıtları: yalnız sahibi görür; sıra numarası iki cihazın birbirini ezmesini önler
       match /kayit/{o} {
@@ -94,7 +97,7 @@ service cloud.firestore {
     function oyum() { return /databases/$(d)/documents/oy/$(request.auth.uid + '_' + string(gunNo())); }
     match /oy/{o} {
       allow get: if giris() && o.split('_')[0] == request.auth.uid;
-      allow create: if giris() && o == request.auth.uid + '_' + string(gunNo()) && request.resource.data.keys().hasOnly(['istek', 't']) && request.resource.data.istek is string && request.resource.data.istek.size() < 60 && request.resource.data.t == request.time
+      allow create: if giris() && !banli(k()) && o == request.auth.uid + '_' + string(gunNo()) && request.resource.data.keys().hasOnly(['istek', 't']) && request.resource.data.istek is string && request.resource.data.istek.size() < 60 && request.resource.data.t == request.time
         && getAfter(/databases/$(d)/documents/istek/$(request.resource.data.istek)).data.oy == get(/databases/$(d)/documents/istek/$(request.resource.data.istek)).data.oy + deger();
     }
 

@@ -12,6 +12,13 @@
   const stil = () => { if (site || document.querySelector('link[data-rb]')) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/site/roblox.css'; l.dataset.rb = ''; (document.head || document.documentElement).append(l); };
   if (!site) document.documentElement.dataset.rb = { 'hasan-cicek-satranc': 'satranc', 'cicek-moto': 'moto', 'hirt-simulator': 'hirt', 'ucak-atolyesi': 'ucak', 'honey-legends-simulator': 'honey' }[location.pathname.split('/')[1]] || location.pathname.split('/')[1];
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', stil); } else stil();
+  // banlı hesap: işareti site/ban.js yazar, ban bitince ya da yönetici kaldırınca kendiliğinden açılır
+  const ban = () => { try { const b = JSON.parse(oku('kryze-ban')); return b && (!b.bit || b.bit > Date.now()) ? b : null; } catch { return null; } };
+  function banPen(b, kapanir) {
+    const d = document.createElement('dialog'), E = (t, y, s) => { const e = document.createElement(t); e.textContent = y; e.style.cssText = s; d.append(e); return e; }; d.id = 'kban'; d.style.cssText = 'margin:auto;box-sizing:border-box;width:min(440px,calc(100vw - 32px));padding:28px;background:#133134;color:#f6f1e4;border:1px solid #28494b;border-radius:22px;font:16px/1.5 Archivo,system-ui,sans-serif';
+    E('h2', 'Hesabın banlandı', 'margin:0 0 12px;font:700 26px/1.1 Archivo,system-ui,sans-serif;color:#ff9d8c'); if (b.neden) E('p', 'Neden: ' + b.neden, 'margin:0 0 8px;overflow-wrap:anywhere'); E('p', b.bit && b.bit < Date.UTC(2090, 0, 1) ? 'Ban bitişi: ' + new Date(b.bit).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'Bu ban süresiz.', 'margin:0 0 8px'); E('p', 'Ban sürerken oyunlara giremezsin. Yanlışlık olduğunu düşünüyorsan yöneticiyle konuş.', 'margin:0 0 20px;color:#a9c0bb;font-size:15px');
+    const k = E('button', kapanir ? 'Tamam' : 'Ana sayfaya dön', 'min-height:44px;padding:0 22px;border:0;border-radius:99px;background:#f3c64b;color:#17240f;font:600 15px Archivo,system-ui,sans-serif;cursor:pointer'); k.onclick = () => { if (kapanir) d.close(); else location.href = '/'; }; d.oncancel = e => { if (!kapanir) e.preventDefault(); }; d.onclose = () => { if (kapanir) d.remove(); else d.showModal(); }; document.body.append(d); d.showModal();
+  }
   function sor(bitti, kapanir, onayda, yalniz, yol = location.href) {
     stil();
     const tel = matchMedia('(pointer:coarse)').matches, d = document.createElement('dialog'); d.setAttribute('aria-labelledby', 'kc-b');
@@ -30,10 +37,11 @@
     try { const c = await fren((async () => (await import('/site/bulut.js')).indir(await oy(yol)))(), 7000); if (!c) return; d.querySelector('h2').textContent = 'Hangi kayıtla devam?'; d.querySelector('p').textContent = 'Seçmediğin kaydın üstüne yazılır.'; d.querySelector('.k').innerHTML = '<button type="button"><b>Hesabımdaki</b><span>Başka cihazda oynadığın</span></button><button type="button"><b>Bu cihazdaki</b><span>Burada oynadığın</span></button>'; const [a, b] = d.querySelectorAll('.k button'); await new Promise(r => { a.onclick = e => { e.stopPropagation(); c.hesap(); r(); }; b.onclick = e => { e.stopPropagation(); c.cihaz(); r(); }; }); } catch (e) { console.warn('kayıt gelmedi', e); }
   }
   if (site) { // ana sayfa: oyun bağlantısına basınca sor
-    addEventListener('click', e => { const a = e.target.closest?.('a[data-oyun]'); if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); let git = a.href; sor(async (c, m) => { await kayit(a.href); const d = document.getElementById('kc'); if (!d) return; d.remove(); location.href = ek(git, c, m); }, true, () => { git = onayla(a.href); }, false, a.href); });
+    addEventListener('click', e => { const a = e.target.closest?.('a[data-oyun]'); if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (ban()) return banPen(ban(), true); let git = a.href; sor(async (c, m) => { await kayit(a.href); const d = document.getElementById('kc'); if (!d) return; d.remove(); location.href = ek(git, c, m); }, true, () => { git = onayla(a.href); }, false, a.href); });
     return;
   }
   const bosalt = () => { window.stop(); document.documentElement.style.cssText = 'background:#0f1115;height:100%'; if (!document.body) document.documentElement.append(document.createElement('body')); document.body.style.background = '#0f1115'; };
+  if (ban()) { bosalt(); banPen(ban(), false); return; }
   if (sec !== 'pc' && sec !== 'mobil' || mod !== 'tek' && mod !== 'cok') { // oyuna doğrudan gelindi: önce sor, sonra yükle
     bosalt(); let git = location.href;
     sor(async (c, m) => { await kayit(location.href); location.replace(ek(git, c, m)); }, false, () => { git = onayla(location.href); }); return;
@@ -42,6 +50,7 @@
   let guc = 1; try { const g = document.createElement('canvas').getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); guc = /swiftshader|llvmpipe|software|basic render/i.test(n) ? 0 : /nvidia|geforce|rtx|gtx|radeon (rx|pro)|apple m\d|arc\(tm\) [ab]\d/i.test(n) ? 2 : 1; g.getExtension('WEBGL_lose_context')?.loseContext(); } catch { guc = 0; }
   const k = 'kryze-cihaz:' + location.pathname.split('/')[1]; window.KRYZE_C = { cihaz: sec, mod, yeni: oku(k) !== sec, guc }; yaz(k, sec); window.KRYZE_C.ad = oku('kryze-ad') || '';
   if (oku('kryze-uid')) { let dur = 0; const gonder = async () => { if (dur) return; try { const b = await import('/site/bulut.js'); if (!await b.yukle(b.OYUN[location.pathname.split('/')[1]])) dur = 1; } catch (e) { console.warn('kayıt yüklenemedi', e); } }; setTimeout(gonder, 20000); setInterval(gonder, 180000); document.addEventListener('visibilitychange', () => { if (document.hidden) gonder(); }); }
+  if (oku('kryze-uid')) setTimeout(() => import('/site/ban.js').then(m => m.izle()).catch(() => {}), 5000);
   // oyun içi TL puan mağazası
   if (/^https?:/.test(location.protocol)) addEventListener('load', () => setTimeout(() => import('/site/oyun-magaza.js').catch(e => console.warn('mağaza açılamadı', e)), 1200));
 })();
