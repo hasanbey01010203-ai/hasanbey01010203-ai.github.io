@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/992365255659/scratchpad/br; (for s in sabah gol; do timeout 500 node film.cjs $s 30; done > film1.log 2>&1; echo bitti >> film1.log) & (for s in gece araba; do timeout 500 node film.cjs $s 34; done > film2.log 2>&1; echo bitti >> film2.log) & wait

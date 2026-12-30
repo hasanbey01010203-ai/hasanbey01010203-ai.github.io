@@ -1,0 +1,3 @@
+- ||| await T.basla(1);T.gun(12.5);return [O.arac.surulen,O.P.oturan&&1,O.arac.icinde,O.beden.G.visible,O.beden.kok.visible]
+g_a ||| O.P.pitch=-.35;await T.foto(6);const v=new THREE.Vector3(),L=[];O.beden.G.traverse(o=>{if(o.isMesh)L.push([o.name,o.visible,o.type])});return [L,Object.keys(O.beden.k||{}).slice(0,30)]
+g_b ||| O.arac.in();T.ileri(1.5);const a=O.arac,s=a.yerel(1.7,0,0);await T.git(s.x,s.z,0,O.A.hy(s.x,s.z)+.1);const r=T.E(/Araba \| Bin/);T.ileri(1.5);O.P.pitch=-.35;await T.foto(6);return [r,a.surulen,O.beden.G.visible,O.P.pitch]
