@@ -1,0 +1,9 @@
+- ||| await Promise.race([T.basla(),bek(30)]); T.dur(); const B=O.W.B; return Object.entries(B).map(([k,b])=>k+':'+b.kapi.length+(b.kapi.filter(q=>q.d.kilit).map(q=>q.d.kilit).join('+'))).join(' ')
+- ||| const b=O.W.B.ev1, q=b.kapi[0]; const p=q.p; window.kp=q; const l=b.yerel(p.clone(),new THREE.Vector3()); const d=b.dunya([l.x, l.y, l.z+(l.z>0?1.3:-1.3)]); await T.git(d.x,d.z,0,Math.max(O.A.h(d.x,d.z),p.y)+.05); return [q.d, l.toArray(), T.hal().p, T.liste(), T.E(/Aç|Kapı/), q.h, T.hal().not]
+m3a ||| T.ileri(1.2); await T.foto(6); return 1
+- ||| const b=O.W.B.ev1,l=b.yerel(kp.p.clone(),new THREE.Vector3()); T.bak(b.dunya([l.x,1.4,l.z+(l.z>0?-6:6)])); O.g.b.add('KeyW'); T.ileri(1.5); O.g.b.delete('KeyW'); T.ileri(.6); return [T.hal(), T.liste()]
+m3b ||| O.g.bas.add('KeyF'); O.env.ekle('fener',1,{pil:1},1); O.el.fenerAcik=true; T.ileri(.6); await T.foto(6); return 1
+- ||| const r=[]; const b=O.W.B.ev1; for(const c of O.et.kap.filter(c=>b.icinde(c.k.p,.1)&&!c.tasi).slice(0,3)){const w=c.k.p; for(const a of [0,1.57,3.14,4.7]){const x=w.x+Math.sin(a)*1.05,z=w.z+Math.cos(a)*1.05; if(!b.icinde(new THREE.Vector3(x,w.y+.5,z),-.3))continue; O.P.koy(x,w.y+.05,z,0);T.ileri(.4); const L=T.bul(/Aç|Ara/); if(L.length){const o=T.E(/Aç|Ara/); T.ileri(1); const al=T.liste().filter(s=>/Al$|Oku$/.test(s)); r.push([c.a,o,al, al.length?T.E(/Al$|Oku$/):null, T.canta()]); O.ay.kapat(); break}}} return r
+m3c ||| await T.foto(6); return 1
+- ||| const b=O.W.B.ev1; const c=O.et.kap.find(c=>c.tasi&&b.icinde(c.k.p,.1)); if(!c) return 'tasi yok'; const w=c.k.p; O.P.koy(w.x+.9,w.y+.05,w.z,0); T.ileri(.4); const o=T.E(/Kaldır/); await bek(.3); T.ileri(1); const t=O.P.tasiyor; const y0=t?.c.b.translation().y; O.g.bas.add('F0'); T.ileri(1.5); return [c.a,o,!!t,t?.kg,y0,O.P.tasiyor===null,t?.c.b.translation()]
+m3d ||| await T.foto(6); return 1

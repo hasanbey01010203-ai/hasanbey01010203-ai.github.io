@@ -1,0 +1,7 @@
+- ||| window.a=T.basla(); await Promise.race([a,bek(25)]); T.dur(); return T.hal()
+a1 ||| await T.foto(8); return T.hal()
+a2 ||| O.P.pitch=-.9; T.ileri(.3); await T.foto(4); return document.querySelector('#durum').innerHTML.length
+- ||| T.bas('KeyE'); T.ileri(1.5); return T.hal()
+a3 ||| T.ileri(1); await T.foto(6); return T.hal()
+- ||| O.g.b.add('KeyW'); const t=performance.now(); T.ileri(3); O.g.b.delete('KeyW'); return [performance.now()-t,T.hal()]
+a4 ||| await T.foto(6); return 1

@@ -1,0 +1,13 @@
+- ||| await Promise.race([T.basla(),bek(30)]); T.dur(); return O.arac.eksik()
+- ||| T.bas('KeyE'); await bek(.6); T.ileri(.6); const a=O.arac, r=[T.hal().p, T.odak()]; const q=a.yerel(-1.6,0,.05); await T.git(q.x,q.z); return [r, T.liste(), T.E(/Torpido/), T.liste()]
+- ||| await bek(1.6); T.ileri(.2); const b=O.ay.pen?.ad; return [b, document.querySelector('.kag')?.innerText.slice(0,60), T.canta()]
+m1a ||| await T.foto(5); return 1
+- ||| T.O; O.ay.kapat(); T.ileri(.2); T.bas('KeyF'); T.ileri(1); return [O.el.fenerAcik, O.el.id, O.G.fener.intensity]
+m1b ||| O.P.pitch=-.1; T.ileri(.5); await T.foto(8); return 1
+m1c ||| O.ay.canta('canta'); await T.foto(3); return document.querySelector('.sec')?.innerText
+m1d ||| O.ay.canta('yapim'); await T.foto(2); return 1
+m1e ||| O.ay.canta('gunluk'); await T.foto(2); return document.querySelector('.gun')?.innerText
+m1f ||| O.ay.canta('harita'); await T.foto(2); return 1
+- ||| O.ay.kapat(); T.ileri(.2); const h=O.env.bul('harita'); O.env.kullan(h); const p=O.ay.pen?.sek; O.ay.kapat(); O.ay.duraklat(); const d=O.ay.pen?.ad; const t0=O.sure; T.ileri(1); const t1=O.sure; O.ay.ayarlar(()=>O.ay.duraklat()); return [p,d,t1-t0,document.querySelector('.ayar')?.innerText.length]
+m1g ||| await T.foto(2); return 1
+- ||| O.ay.kapat(); O.kaydet(1); const k=JSON.parse(localStorage.getItem('blackridge-kayit')); return [JSON.stringify(k).length, k.oz, k.env.L.length, k.al, k.ac]

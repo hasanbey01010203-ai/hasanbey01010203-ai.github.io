@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/992365255659/scratchpad/br/s; o=${1:-m}; ffmpeg -v error -y -i ${o}1.jpg -i ${o}2.jpg -i ${o}3.jpg -i ${o}4.jpg -i ${o}5.jpg -i ${o}6.jpg -i ${o}7.jpg -i ${o}8.jpg -i ${o}9.jpg -filter_complex "xstack=inputs=9:layout=0_0|w0_0|w0+w0_0|0_h0|w0_h0|w0+w0_h0|0_h0+h0|w0_h0+h0|w0+w0_h0+h0,scale=1800:-1" h.jpg

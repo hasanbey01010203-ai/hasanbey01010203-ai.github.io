@@ -1,0 +1,1 @@
+menu ||| await new Promise(r=>setTimeout(r,2500)); return [document.querySelector('#menu')?.innerText, O.G.R.info.render.triangles]

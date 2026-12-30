@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/992365255659/scratchpad/br; for f in "$@"; do (Q="&test${Q}" timeout ${T:-160} node cek.cjs gl ${B:-960x540} ${K:-dusuk} $f 2>&1 | grep -vE "GL Driver|acilis" | cut -c1-900) & done; wait

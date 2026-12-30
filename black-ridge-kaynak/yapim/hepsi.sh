@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/992365255659/scratchpad/br; printf '%s\n' "$@" | xargs -P 4 -I{} sh -c 'f=binalar2.py; case {} in ev*) f=binalar.py;; siginak*|tesis*) f=binalar3.py;; esac; timeout 170 pv/bin/python $f {} 2>&1 | tail -2 | cut -c1-600'

@@ -1,0 +1,4 @@
+- ||| await Promise.race([T.basla(),bek(30)]); T.dur(); await T.git(28,130,0); T.gun(9); return 1
+t2a ||| O.env.ekle('fener',1,{pil:1},1); await T.foto(9); return 1
+t2b ||| T.gun(2); O.el.al('fener'); O.el.fenerAcik=true; O.hava.poz=8; T.ileri(2); await T.foto(6); return 1
+t2c ||| O.ay.not('x'); O.env.ekle('harita',1,null,1); O.ay.canta('harita'); await T.foto(2); return 1

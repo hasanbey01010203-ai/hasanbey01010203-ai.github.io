@@ -1,0 +1,18 @@
+<canvas id=c></canvas><script type=module>
+import * as THREE from 'three/webgpu'; import {Goruntu,KAL} from '/src/goruntu.js'; import {U} from '/src/ortak.js';
+import {araziYukle} from '/src/arazi.js'; import {Yukleyici} from '/src/yukle.js'; import {Orman} from '/src/orman.js';
+const a=new URLSearchParams(location.search).get('a'); let kayip=0;
+const bek=async(G,n)=>{let e='';await Promise.race([G.R.backend.device.queue.onSubmittedWorkDone().catch(x=>e='DUSTU'),new Promise(r=>setTimeout(r,15000))]);await new Promise(r=>setTimeout(r,300));console.log(a,n,kayip||e?'KAYIP':'saglam');};
+(async()=>{const G=await new Goruntu().kur(document.querySelector('#c'),{...KAL[a==='taau'?'yuksek':'dusuk']},false);G.R.backend.device.lost.then(()=>kayip=1);await bek(G,'kur');
+G.saat(12,{bulut:.3});
+if(a[0]==='s'){const T=await import('three/tsl');const {vec3,normalize,positionWorld,cameraPosition}=T;const {gokRenk,gur}=await import('/src/ortak.js');G.yagM.visible=false;G.gunes.castShadow=G.fener.castShadow=G.farlar.castShadow=false;const d=normalize(positionWorld.sub(cameraPosition));
+if(a==='s0')G.gokM.visible=false; if(a==='s1')G.gokM.material.colorNode=vec3(1,0,0); if(a==='s2')G.gokM.material.colorNode=gokRenk(d); if(a==='s3')G.gokM.material.colorNode=gur(d.xz).rgb; if(a==='s4'){G.S.fogNode=null} if(a==='s5'){G.gokM.visible=false;G.S.fogNode=null}
+G.gokM.material.needsUpdate=true;G.R.render(G.S,G.K);await bek(G,'gok')}
+if(a==='pmrem'){G.cevre();await bek(G,'pmrem')}
+if(a==='golge'){G.S.add(new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshStandardNodeMaterial()));G.R.render(G.S,G.K);await bek(G,'duz')}
+if(a==='gokyuzu'){G.gunes.castShadow=G.fener.castShadow=G.farlar.castShadow=false;G.yagM.visible=false;G.R.render(G.S,G.K);await bek(G,'duz');G.yagM.visible=true;G.R.render(G.S,G.K);await bek(G,'yagmur')}
+if(a==='bloom'||a==='taau'){G.efekt();G.ciz();await bek(G,'efekt')}
+if(a==='doku'){const Y=new Yukleyici(G.R,'./');for(const d of ['dal_d','dal_n','kabuk_d','ot_d','asfalt_d','terra_d','terra_n']){await Y.doku(d);G.R.initTexture(Y.T[d]);await bek(G,d)}}
+if(a==='atlas'){const Y=new Yukleyici(G.R,'./'),A=await araziYukle('./');await Y.dokular(['terra','asfalt','kabuk','dal']);await Y.doku('ot_d');A.doku=Y.T;const O=new Orman(A,Y.T,KAL.dusuk);O.kur(G.R);await bek(G,'atlas')}
+window.bitti=1})().catch(e=>{console.log(a,'HATA',e.message);window.bitti=1});
+</script>

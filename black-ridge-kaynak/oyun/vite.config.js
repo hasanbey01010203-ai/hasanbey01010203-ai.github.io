@@ -1,0 +1,1 @@
+export default { base: './', server: { hmr: false, port: 8330, host: '127.0.0.1', fs: { strict: false } }, optimizeDeps: { include: ['three/webgpu', 'three/tsl'] }, build: { target: 'es2022', chunkSizeWarningLimit: 4000, assetsDir: 'assets' } };
