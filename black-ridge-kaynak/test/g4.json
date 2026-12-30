@@ -1,0 +1,5 @@
+- ||| await T.basla(1);return 1
+g_hastane ||| await T.git(-118,-78,0);T.gun(12.5,'kapali');O.P.pitch=.02;await T.foto(10)
+g_yagmur ||| await T.git(-30,130,.4);T.gun(14,'yagmur');T.ileri(2);O.P.pitch=-.06;await T.foto(10)
+g_tan ||| await T.git(-250,340,-.9);T.gun(7.1,'parcali');O.P.pitch=.02;await T.foto(10)
+g_kar ||| await T.git(150,150,1.2);T.gun(10,'kar');T.ileri(3);O.hava.kar=.9;O.P.pitch=-.04;await T.foto(10)

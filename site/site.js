@@ -85,12 +85,12 @@ const who=()=>window.KryzeSave.uid(),book=()=>{
   const saved=read('kryze-fav:'+who(),[]);return new Set(Array.isArray(saved)?saved:[]);
 };
 const clean=s=>s.toLocaleLowerCase('tr').replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const group={'siber-arena':'Dövüş','futbolcu-dle':'Spor',apex:'Sürüş',ulke:'Strateji',satranc:'Strateji',moto:'Sürüş',ucak:'Sürüş','kripto-garaj':'Simülasyon',hirt:'Simülasyon',abyssal:'Macera',honey:'Macera','blood-mirror':'Macera'};
+const group={'siber-arena':'Dövüş','futbolcu-dle':'Spor',apex:'Sürüş',ulke:'Strateji',satranc:'Strateji',moto:'Sürüş',ucak:'Sürüş','kripto-garaj':'Simülasyon',hirt:'Simülasyon',abyssal:'Macera',honey:'Macera','blood-mirror':'Macera','black-ridge':'Macera'};
 const category=o=>group[o.id]||'Mini oyun';
 const tags={
  apex:'araba otomobil yarış pist',moto:'motosiklet motor yarış',ucak:'uçak uçuş pilot',
  abyssal:'balık olta tekne',ulke:'ülke harita savaş',honey:'bal arı',hirt:'simülatör',
- 'blood-mirror':'korku','kripto-garaj':'bitcoin madencilik','futbolcu-dle':'futbol tahmin',
+ 'blood-mirror':'korku','black-ridge':'korku hayatta kalma orman araba açık dünya','kripto-garaj':'bitcoin madencilik','futbolcu-dle':'futbol tahmin',
  'anime-dle':'anime tahmin','oyun-merkezi':'kart solitaire mayın tarlası penaltı'
 };
 const words=text=>clean(text).replace(/[^a-z0-9]+/g,' ').trim();
@@ -131,6 +131,7 @@ function controls(o){
      'kripto-garaj':'Meydanda altın topla. Garajda ilk kartını alıp boş bir yuvaya tak.',
      abyssal:'İskeleden denize bak. Atış için basılı tut ve bırak. Isırma işaretinde çek.',
      moto:'Motorunu seç. Gazı kademeli artır ve ilk viraja girmeden frenle.',
+     'black-ridge':'Torpido gözünden feneri al, yoldan aşağıdaki kasabaya in. Üşümeden ateş yak.',
      'blood-mirror':'Fenerini yak, ayna kırıklarını ara ve sesleri takip et.',
      ucak:'Uçak ve pist seç. Gazı kademeli aç, hızlanınca burnu hafifçe kaldır.',
      honey:'Çiçeklerden polen topla. Çantanı kovanda bala dönüştür.',

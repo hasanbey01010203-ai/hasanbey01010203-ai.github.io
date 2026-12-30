@@ -1,0 +1,5 @@
+- ||| await T.basla(1);return 1
+g_gol ||| await T.git(286,268,-1.6);T.gun(8.2);O.P.pitch=-.05;await T.foto(10)
+g_hastane ||| await T.git(-100,-80,.6);T.gun(12.5,'kapali');O.P.pitch=.02;await T.foto(10)
+g_gece ||| await T.git(40,125,.9);T.gun(23,'acik');O.env.ekle('fener',1);O.el.al('fener');T.ileri(1);O.el.fenerAcik=true;O.P.pitch=-.05;await T.foto(10)
+g_yagmur ||| await T.git(-20,150,-1.2);T.gun(14,'yagmur');T.ileri(2);O.P.pitch=-.08;await T.foto(10)

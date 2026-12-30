@@ -1,0 +1,10 @@
+A ||| gitA ||| return R.git(30,128,0)
+B ||| gitB ||| return R.git(30,125.2,Math.PI)
+AB ||| saat ||| await bek(1.5); return [O.hava.s.toFixed(2),O.hava.d,O.A.hy(30,128)-O.A.h(30,128),O.P.p.y-O.A.h(O.P.p.x,O.P.p.z)]
+B ||| - ||| O.env.ekle('tabanca',1);O.el.al('tabanca');O.P.pitch=-.1;await bek(1);O.g.b.add('F2');await bek(1.4)
+A ||| foto_tab ||| O.P.pitch=-.18;return [R.u().elId,R.u().bit]
+B ||| - ||| O.g.b.delete('F2');O.el.birak();O.P.yaw=.6;await bek(.3);O.P.hasar(200,'yanki');await bek(2.2)
+A ||| foto_yat ||| T.bak(R.u().p);O.P.pitch-=.03;return [R.u().yat,R.not()]
+B ||| foto_dus ||| return [O.ag.dusT,O.P.D.can,document.querySelector('#dus')?.innerText]
+A ||| kaldir ||| return R.E(/Kaldır/,4.6)
+B ||| kalkti ||| await bek(.5);return [O.ag.dusT,O.P.D.can,R.not()]

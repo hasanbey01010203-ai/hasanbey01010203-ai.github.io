@@ -13,7 +13,8 @@
   // ortak Roblox tarzı görünüş: oyunun kendi stilinden sonra gelsin diye en sona eklenir
   const stil = () => { if (site || document.querySelector('link[data-rb]')) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/site/roblox.css'; l.dataset.rb = ''; (document.head || document.documentElement).append(l); };
   if (!site) document.documentElement.dataset.rb = { 'hasan-cicek-satranc': 'satranc', 'cicek-moto': 'moto', 'hirt-simulator': 'hirt', 'ucak-atolyesi': 'ucak', 'honey-legends-simulator': 'honey' }[location.pathname.split('/')[1]] || location.pathname.split('/')[1];
-  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', stil); } else stil();
+  const SADE = location.pathname.split('/')[1] === 'black-ridge'; // bu oyunun kendi sade görünüşü var
+  if (SADE) { /* ortak stil eklenmez */ } else if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', stil); } else stil();
   // banlı hesap: işareti site/ban.js yazar, ban bitince ya da yönetici kaldırınca kendiliğinden açılır
   const ban = () => { try { const b = JSON.parse(oku('kryze-ban')); return b && (!b.bit || b.bit > Date.now()) ? b : null; } catch { return null; } };
   function banPen(b, kapanir) {
@@ -89,8 +90,8 @@
   const OYUN = {'ulke.html':'ulke','kripto-garaj.html':'kripto-garaj','yilan.html':'yilan',
     'yildiz-avcisi.html':'yildiz-avcisi','anime-dle.html':'anime-dle',abyssal:'abyssal',
     'blood-mirror':'blood-mirror','honey-legends-simulator':'honey','ucak-atolyesi':'ucak',
-    'hirt-simulator':'hirt','hasan-cicek-satranc':'satranc','cicek-moto':'moto'};
-  const keys = {abyssal:/^abyssal-v1$/,'blood-mirror':/^bloodmirror1$/,honey:/^honey-legends-save$/,
+    'hirt-simulator':'hirt','hasan-cicek-satranc':'satranc','cicek-moto':'moto','black-ridge':'black-ridge'};
+  const keys = {'black-ridge':/^blackridge-(kayit|online|online-ben|sonlar)$/,abyssal:/^abyssal-v1$/,'blood-mirror':/^bloodmirror1$/,honey:/^honey-legends-save$/,
     ucak:/^yanik-lastik-v1$/,hirt:/^hirt-(son|kayit-\d+)$/,satranc:/^cicek-satranc-1$/,moto:/^cicek-moto-1$/,
     'kripto-garaj':/^kripto\.garaj\.1$/,'anime-dle':/^anime_karakter_dle_state_v6(_duo)?$/,
     yilan:/^kryze-rekor-\/yilan\.html$/,'yildiz-avcisi':/^kryze-rekor-\/yildiz-avcisi\.html$/};

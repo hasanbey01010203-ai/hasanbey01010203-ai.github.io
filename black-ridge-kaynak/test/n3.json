@@ -1,0 +1,22 @@
+A ||| evA ||| const n=O.et.nok.find(n=>n.tip==='kapi'&&n.b.ad==='ev4');window.K0=n;O.et.kapiYer(n.q,n.p);const B=O.W.B.ev4,l=B.yerel(n.p.clone(),new THREE.Vector3());return [n.no,l.toArray().map(v=>+v.toFixed(1)),n.q.d.w]
+A ||| kapiA ||| const B=O.W.B.ev4,l=B.yerel(K0.p.clone(),new THREE.Vector3());const out=Math.abs(l.z)>Math.abs(l.x)?[0,Math.sign(l.z)*1.4]:[Math.sign(l.x)*1.4,0];const q=B.dunya([l.x+out[0],0,l.z+out[1]]);const y=Math.max(O.A.h(q.x,q.z),q.y);await R.git(q.x,q.z,0,y+.1);const r=await R.E(/Kapı/);await bek(1);return [r,K0.q.h,K0.q.acildi,O.P.p.toArray().map(v=>+v.toFixed(1))]
+B ||| kapiB ||| const q=O.et.kapiM.get(O.et.nok.find(n=>n.tip==='kapi'&&n.b.ad==='ev4').no);return [q.h,q.acildi,q.a?.toFixed?.(2)]
+A ||| parcaA ||| const O_=O;for(const c of O.et.kap.filter(c=>c.b.ad==='ev4'&&!c.tasi)){if(!O.W.depo.hazir(c.a))await O.W.depo.yukle(c.a);const P=O.et.parcalar(c);const p=P&&P.find(p=>p.tip!=='sabit'&&p.gan.length);if(p){window.P0=p;O.et.parcaAc(p);await bek(.8);return [p.no,p.h,p.gan.map(g=>g[0])]}}return 'yok'
+B ||| gitB ||| const B_=O.W.B.ev4,q=B_.dunya([0,.1,0]);return R.git(q.x,q.z,0,q.y)
+B ||| parcaB ||| for(const c of O.et.kap.filter(c=>c.b.ad==='ev4'))if(O.W.depo.hazir(c.a))O.et.parcalar(c);const ac=O.et.acikParca();const es=O.et.yer.filter(t=>t.no&&ac.some(a=>t.no.startsWith(a))).map(t=>[t.no,t.id]);window.ES=es;return [ac,es,[...O.et.ilkH.keys()]]
+B ||| alB ||| const t=O.et.yer.find(t=>t.no===ES[0]?.[0]);if(!t)return 'yok';const c=T.canta();O.et.al?O.et.al(t):0;await bek(.6);return [c,T.canta(),O.alinan.has(ES[0][0])]
+A ||| alA ||| const no=[...O.alinan].filter(n=>n.startsWith(P0.no));return [no,O.et.yer.filter(t=>t.no&&t.no.startsWith(P0.no)).length]
+B ||| birak ||| const x=O.env.L.find(x=>x.id==='konserve');O.env.birak(x,1);await bek(2);const t=O.et.yer.filter(t=>t.u).pop();return [t?.id,t?.u,t?.k.p.toArray().map(v=>+v.toFixed(2))]
+A ||| gordu ||| const t=O.et.yer.filter(t=>t.u).pop();return [t?.id,t?.u,t?.k.p.toArray().map(v=>+v.toFixed(2))]
+A ||| aldi ||| const t=O.et.yer.filter(t=>t.u).pop();O.et.al(t);await bek(.5);return T.canta()
+B ||| gitti ||| return O.et.yer.filter(t=>t.u).length
+B ||| tasi ||| const c=O.et.kap.find(c=>c.b.ad==='ev4'&&c.tasi);if(!c)return 'yok';window.C0=c;if(!O.W.depo.hazir(c.a))await O.W.depo.yukle(c.a);O.P.koy(c.k.p.x+.9,c.k.p.y+.1,c.k.p.z,Math.PI/2);await bek(.4);O.et.kaldirAl(c);await bek(.3);O.P.yaw+=1.2;await bek(1.5);return [c.no,c.a,!!O.P.tasiyor,O.beden.tutus,c.k.p.toArray().map(v=>+v.toFixed(2))]
+A ||| tasiA ||| const t=[...O.ag.tut.values()][0],c=O.et.kapM.get(t?.no);return [t?.no,!!t?.c,c?.k.p.toArray().map(v=>+v.toFixed(2)),R.u().bd?.tutus]
+B ||| birakB ||| O.et.birakNesne(1);await bek(3);return C0.k.p.toArray().map(v=>+v.toFixed(2))
+A ||| birakA ||| const c=O.et.kapM.get([...O.et.oynak.keys()][0]);return [O.ag.tut.size,c?.k.p.toArray().map(v=>+v.toFixed(2)),c?.k.cis?.b.bodyType()]
+B ||| yaz ||| O.ay.sohbet();document.querySelector('#sohbet input').value='Selam Deniz!';document.querySelector('#sohbet').requestSubmit();await bek(.4);return [R.not(),O.ay.yaziyor]
+A ||| okudu ||| return R.not()
+A ||| agac ||| const p=O.P.p;await R.git(30,128);const a=O.orman.yakin(30,100,60).find(a=>!O.orman.kesik.has(a[6]));window.AG=a[6];O.dunyaVur;for(let i=0;i<6;i++)O.dunyaVur({c:{agac:a},n:{x:0,y:0,z:1}},new THREE.Vector3(a[0],a[1]+1,a[2]),null,null,'balta');await bek(.8);return [AG,O.orman.kesik.has(AG),O.et.yer.filter(t=>t.u).map(t=>t.id+t.n)]
+B ||| agacB ||| return [[...O.orman.kesik].filter(i=>!O.orman.temel.has(i)),O.et.yer.filter(t=>t.u).map(t=>t.id+t.n)]
+A ||| ates ||| O.env.ekle('dal',6);O.env.ekle('cakmak',1);O.kamp.yerlestir();await bek(4);const L=T.liste();const r=await R.E(/Ateş|Yak/i,3);await bek(2.5);return [L,r,O.ates.L.map(a=>[a.tip,Math.round(a.yakit),a.u])]
+B ||| atesB ||| return O.ates.L.map(a=>[a.tip,Math.round(a.yakit),a.u])

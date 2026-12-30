@@ -1,0 +1,18 @@
+AB ||| cihaz ||| return [O.mobil,!!O.mob,O.ay.a.kalite,innerWidth+'x'+innerHeight]
+A ||| hazir ||| await R.git(30,128);O.canli.yonet=()=>{};return 1
+B ||| hazirB ||| await R.git(33,128,Math.PI/2);return 1
+B ||| tel_yuru ||| const p=O.P.p.clone();await yuru(-45,1.6);return p.distanceTo(O.P.p).toFixed(2)
+A ||| pc_gorur ||| await bek(.5);const u=R.u();return [u.ad,u.p.toArray().map(v=>+v.toFixed(1))]
+B ||| tel_yer ||| return O.P.p.toArray().map(v=>+v.toFixed(1))
+A ||| pc_yaz ||| O.ag.mesaj('selam telefon');await bek(.6)
+B ||| tel_okur ||| O.ag.mesaj('selam bilgisayar');await bek(.6);return document.body.innerText.match(/selam [a-zğı]+/g)
+A ||| pc_okur ||| return document.body.innerText.match(/selam [a-zğı]+/g)
+A ||| birak ||| O.env.ekle('konserve',2);const n=O.et.yer.length;O.env.birak(O.env.L.find(x=>x.id==='konserve'),1);await bek(3.2);const t=O.et.yer[O.et.yer.length-1];return [t.id,t.u,t.k.p.toArray().map(v=>+v.toFixed(1))]
+B ||| tel_al ||| const t=O.et.yer.find(t=>t.u&&t.id==='konserve');await R.git(t.k.p.x+.7,t.k.p.z);await bek(.5);for(let i=0;i<8;i++){T.bak(t.k.p);await bek(.08)}const o=T.odak();await dokun(Bt('e'));await bek(.6);return [o,T.canta(),O.et.yer.filter(t=>t.u).length]
+A ||| pc_gitti ||| return O.et.yer.filter(t=>t.u).length
+A ||| foto_pc ||| O.P.pitch=-.05;T.bak(R.u().K.position);await bek(.5);return 1
+B ||| foto_tel ||| T.bak(R.u().K.position);await bek(.5);return 1
+A ||| araba ||| Object.assign(O.arac.D,{aku:1,sarj:1,buji:1,kayis:1,yakit:30,motor:100,radyator:1,lastik:[1,1,1,1]});const a=O.arac,P=O.A.M.yol.ana.p;let i=0,e=1e9;P.forEach((p,k)=>{const d=Math.hypot(p[0]-30,p[2]-170);if(d<e){e=d;i=k}});const p=P[i],q=P[i+2],yaw=Math.atan2(q[0]-p[0],q[2]-p[2]);await O.hazirYer(a.kok.position.clone().set(p[0],p[1]+.5,p[2]));a.b.setTranslation({x:p[0],y:p[1]+.7,z:p[2]},true);a.b.setRotation(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw),true);a.b.setLinvel({x:0,y:0,z:0},true);await bek(1.5);return 1
+B ||| tel_bin ||| await bek(.8);const a=O.arac,s=a.yerel(1.7,0,0);await R.git(s.x,s.z,0,O.A.hy(s.x,s.z)+.1);await bek(.6);for(let i=0;i<8;i++){const L=T.bul(/Araba \| Bin/);if(L[0])T.bak(T.yer(L[0].a));await bek(.08)}const o=T.odak();await dokun(Bt('e'));await bek(1.4);await dokun(Bt('marş'));await bek(2.6);const m=a.motor,p0=a.kok.position.clone();await tut(Bt('gaz'),3.5);return [o,a.surulen,m,a.hiz.toFixed(1),p0.distanceTo(a.kok.position).toFixed(1)]
+A ||| pc_araba ||| const a=O.arac;return [a.uzak,a.hiz.toFixed(1),a.kok.position.toArray().map(v=>+v.toFixed(1))]
+B ||| tel_araba ||| return O.arac.kok.position.toArray().map(v=>+v.toFixed(1))

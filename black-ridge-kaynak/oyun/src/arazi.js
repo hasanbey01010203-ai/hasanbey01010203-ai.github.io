@@ -27,6 +27,12 @@ export class Arazi {
     this.nT.needsUpdate = true;
   }
   // işlemci tarafı yükseklik
+  // asfaltın araziden yüksekliği (yolun üstünde yürüyen ve dönen her şey buna basar)
+  hy(x, z) { return this.h(x, z) + this.yolUst(x, z); }
+  yolUst(x, z) {
+    if (!this.yolK) { this.yolK = new Map(); for (const y of Object.values(this.M.yol)) { if (y.t !== 'asfalt') continue; const w = y.w + .35, p = y.p; for (let i = 1; i < p.length; i++) { const s = [p[i - 1][0], p[i - 1][2], p[i][0], p[i][2], w], x0 = Math.floor((Math.min(s[0], s[2]) - w) / 8), x1 = Math.floor((Math.max(s[0], s[2]) + w) / 8), z0 = Math.floor((Math.min(s[1], s[3]) - w) / 8), z1 = Math.floor((Math.max(s[1], s[3]) + w) / 8); for (let a = x0; a <= x1; a++) for (let b = z0; b <= z1; b++) { const k = a * 4096 + b; (this.yolK.get(k) || this.yolK.set(k, []).get(k)).push(s); } } } }
+    let en = 0; for (const [ax, az, bx, bz, w] of this.yolK.get(Math.floor(x / 8) * 4096 + Math.floor(z / 8)) || []) { const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))), d = Math.hypot(ax + dx * t - x, az + dz * t - z) / w; if (d < 1) en = Math.max(en, .035 + .05 * (1 - d * d)); } return en;
+  }
   h(x, z) { const C = this.C, N = this.N; let u = (x + this.W / 2) / C, v = (z + this.W / 2) / C; u = Math.min(N - 1.001, Math.max(0, u)); v = Math.min(N - 1.001, Math.max(0, v)); const i = u | 0, j = v | 0, a = u - i, b = v - j, H = this.H, k = j * N + i, A = H[k], B = H[k + 1], D = H[k + N], E = H[k + N + 1]; return a + b < 1 ? A + (B - A) * a + (D - A) * b : E + (D - E) * (1 - a) + (B - E) * (1 - b); }
   n(x, z, o = new THREE.Vector3()) { const e = 1.2; return o.set(this.h(x - e, z) - this.h(x + e, z), 2 * e, this.h(x, z - e) - this.h(x, z + e)).normalize(); }
   boya(x, z, k) { const S = this.N - 1, u = Math.min(S - 1, Math.max(0, (x + this.W / 2) / this.C | 0)), v = Math.min(S - 1, Math.max(0, (z + this.W / 2) / this.C | 0)); return this.B[(v * S + u) * 4 + k] / 255; }
@@ -48,12 +54,12 @@ export class Arazi {
     m.maskNode = Fn(() => { const ok = bool(true).toVar(); Loop(6, ({ i }) => { const d = this.dU.element(i), e = this.dV.element(i), q = xz.sub(d.xy), a = q.x.mul(d.w).sub(q.y.mul(d.z)), b = q.x.mul(d.z).add(q.y.mul(d.w)); ok.assign(ok.and(a.greaterThan(e.x).and(a.lessThan(e.y)).and(b.greaterThan(e.z)).and(b.lessThan(e.w)).not())); }); return ok; })();
     const T = this.doku, u1 = xz.mul(.46), n0 = this.nG(xz), sp = texture(this.bT, xz.add(this.W / 2).div(this.W)), gn = gur(xz.mul(.021)), g2 = gur(xz.mul(.17)), g3 = gur(xz.mul(.0045));
     const D = (i, q) => tx(T.terra_d, q).depth(i), Nn = (i, q) => tx(T.terra_n, q).depth(i);
-    const L = [0, 1, 2, 3].map(i => ({ d: D(i, u1.mul([1, .82, 1.1, 1.3][i])), n: Nn(i, u1.mul([1, .82, 1.1, 1.3][i])) }));
+    const OL = [1, .82, 1.1, 1.3, .7], L = [0, 1, 2, 3, 5].map((k, i) => ({ d: D(k, u1.mul(OL[i])), n: Nn(k, u1.mul(OL[i])) })), cim = smoothstep(.62, .22, sp.a.add(gn.r.sub(.5).mul(.5))).mul(smoothstep(.72, .35, g2.r.mul(.35).add(gn.b.mul(.65)))).mul(sp.g.oneMinus()).mul(sp.b.oneMinus());
     const egim = float(1).sub(n0.y), kayaW = smoothstep(.2, .36, egim.add(g2.g.sub(.5).mul(.12)));
-    const lum = c => dot(c.rgb, vec3(.33)), wi = [float(.42).add(sp.r.oneMinus().mul(.6)), sp.r.mul(1.7), sp.g.mul(1.9), sp.b.mul(2.1)].map((w, i) => pow(w.mul(lum(L[i].d).mul(1.4).add(.45)).max(0), 3)), top = wi.reduce((a, b) => a.add(b)).add(1e-4);
-    let c = vec3(0), nr = vec3(0), pr = float(0); L.forEach((l, i) => { const w = wi[i].div(top); c = c.add(l.d.rgb.mul(w)); pr = pr.add(l.d.a.mul(w)); nr = nr.add(nxy(l.n).mul(w)); });
+    const lum = c => dot(c.rgb, vec3(.33)), wi = [float(.42).add(sp.r.oneMinus().mul(.6)).mul(cim.mul(.7).oneMinus()), sp.r.mul(1.7), sp.g.mul(1.9), sp.b.mul(2.1), cim.mul(1.7)].map((w, i) => pow(w.mul(lum(L[i].d).mul(1.4).add(.45)).max(0), 3)), top = wi.reduce((a, b) => a.add(b)).add(1e-4);
+    let c = vec3(0), nr = vec3(0), pr = float(0); L.forEach((l, i) => { const w = wi[i].div(top); c = c.add((i === 4 ? l.d.rgb.mul(vec3(.80, 1.02, .62)) : l.d.rgb).mul(w)); pr = pr.add(l.d.a.mul(w)); nr = nr.add(nxy(l.n).mul(w)); });
     // renk: gece ormanı koyu ve soğuk tonda
-    c = mix(vec3(lum(c)), c, .72).mul(mix(vec3(.47, .45, .36), vec3(.36, .46, .27), saturate(sp.r.mul(gn.r).mul(1.7)))).mul(g3.r.mul(.5).add(gn.g.mul(.45)).add(.42)); c = mix(c, c.mul(c).mul(3.2), .45);
+    c = mix(vec3(lum(c)), c, .72).mul(mix(vec3(.44, .45, .34), vec3(.38, .50, .26), saturate(sp.r.mul(gn.r).mul(1.7).add(cim.mul(.45))))).mul(g3.r.mul(.5).add(gn.g.mul(.45)).add(.42)); c = mix(c, c.mul(c).mul(3.2), .45);
     const ku = p.mul(.21), b1 = pow(n0.abs(), vec3(5)), bs = b1.x.add(b1.z).add(1e-3), kx = b1.x.div(bs), kd = mix(D(4, ku.xy), D(4, ku.zy), kx), kn = nxy(mix(Nn(4, ku.xy), Nn(4, ku.zy), kx)), kc = kd.rgb.mul(vec3(.62, .66, .68)).mul(gur(p.xy.mul(.03)).r.mul(.7).add(.5)), yos = smoothstep(.55, .75, n0.y.add(g2.r.mul(.25))).mul(.6);
     const zn = egNormal(n0, normalize(nr).mul(vec3(1.15, 1.15, 1)), 'y'), kz = normalize(n0.add(vec3(kn.x.mul(kx.oneMinus()), kn.y, kn.x.mul(kx)).mul(.9)));
     const cc = mix(c, mix(kc, vec3(.09, .12, .05), yos), kayaW), pp = mix(pr, kd.a, kayaW).clamp(.35, 1), nn = normalize(mix(zn, kz, kayaW));

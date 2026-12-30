@@ -26,7 +26,7 @@ export const GUR = gurultuDoku();
 export const MIP = uniform(-.7);
 export const tx = (t, u) => texture(t, u).bias(MIP); // düşük çözünürlükte çizilirken dokular bulanmasın
 export const KARE = uniform(0);
-export const esik = () => interleavedGradientNoise(screenCoordinate.xy.add(KARE.mul(5.588))).mul(.34).add(.14); // yaprak kenarı: zamanla yumuşayan nokta deseni
+export const esik = () => interleavedGradientNoise(screenCoordinate.xy.add(KARE.mul(5.588))).mul(.36).add(mix(float(.34), float(.14), smoothstep(5, 45, length(positionWorld.sub(cameraPosition))))); // yaprak kenarı: zamanla yumuşayan nokta deseni
 export const gur = p => texture(GUR, p);
 // gökyüzü rengi (sis de aynı rengi kullanır, böylece ufuk ile orman birbirine karışır)
 export const gokRenk = Fn(([d]) => {

@@ -1,0 +1,10 @@
+p_menu ||| return O.G.olc
+- ||| O.cizme=1;O.sahneY.giris=async()=>{O.sahneY.f=null};O.sahneY.uyan=async()=>{O.ay.kapak(0);O.ay.perde(0,.01)};O.yeni(1);for(let i=0;i<40&&(O.menude||O.sahne);i++)await bek(.25);await bek(1);O.hava.s=12;O.hava.degis('acik',9e3);O.hava.guncelle(.1,true)
+p_araba ||| Object.assign(O.arac.D,{aku:1,sarj:1,buji:1,kayis:1,yakit:30,motor:100,radyator:1,lastik:[1,1,1,1]});return 1
+=surus ||| await dokun(Bt('marş'));await bek(2.2);const m=O.arac.motor;const p=O.arac.kok.position.clone();await tut(Bt('fre'),2.5);return [m,O.arac.hiz.toFixed(1),p.distanceTo(O.arac.kok.position).toFixed(1)]
+=in ||| O.arac.b.setLinvel({x:0,y:0,z:0},true);await bek(1.5);await dokun(Bt('e'));await bek(1.5);return [O.arac.surulen,!!O.P.oturan]
+p_yaya ||| for(const [a,n] of [['fener',1],['harita',1],['dal',3]])O.env.ekle(a,n,undefined,1);O.ay.hizli();O.el.al('fener');return 1
+- ||| O.ay.canta('yapim');await bek(.3)
+p_yapim ||| return 1
+- ||| O.ay.canta('harita');await bek(.3)
+p_harita ||| return 1

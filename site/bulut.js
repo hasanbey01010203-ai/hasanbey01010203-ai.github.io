@@ -54,6 +54,9 @@ export function parse(o, s) {
       case 'ucak':
         valid = valid && !!x.planes && Number.isFinite(x.money);
         break;
+      case 'black-ridge':
+        valid = k === 'blackridge-sonlar' ? Array.isArray(x) : valid;
+        break;
       case 'blood-mirror':
         valid = valid && Number.isFinite(x.gece);
         break;

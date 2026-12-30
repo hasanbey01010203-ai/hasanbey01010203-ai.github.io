@@ -1,0 +1,22 @@
+p_menu ||| return document.querySelector('#menu').innerText.slice(0,200)
+p_ayar ||| O.ay.ayarlar(()=>O.ay.menu())
+p_birlikte ||| O.ay.menu();return document.querySelectorAll('.liste button').length
+- ||| O.cizme=1;O.sahneY.giris=async()=>{O.sahneY.f=null};O.sahneY.uyan=async()=>{O.ay.kapak(0);O.ay.perde(0,.01)};await dokun([...document.querySelectorAll('.liste button')].find(b=>/Yeni oyun/.test(b.innerText)));await bek(.3);return O.ay.pen?.ad
+p_yeni ||| return 1
+- ||| await dokun([...document.querySelectorAll('.zor button')][1]);for(let i=0;i<40&&(O.menude||O.sahne);i++)await bek(.25);await bek(1);return [O.menude,O.arac.surulen,O.g.kilit,O.serbest]
+p_araba ||| O.hava.s=12;O.hava.degis('acik',9e3);O.hava.guncelle(.1,true);return [...document.querySelectorAll('.mb')].filter(b=>b.style.display!=='none').map(b=>b.getAttribute('aria-label'))
+=in ||| const y0=O.P.yaw;await kaydir(500,150,600,170);const y1=O.P.yaw;await dokun(Bt('e'));await bek(1.5);return [O.arac.surulen,!!O.P.oturan,(y1-y0).toFixed(3)]
+=yuru ||| const p=O.P.p.clone(),j=mer('#mjoy');await _tb('touchStart',[{...j,id:1}]);await _tb('touchMove',[{x:j.x,y:j.y-45,id:1}]);await bek(1.5);const h=O.P.hiz;await _tb('touchEnd',[]);await bek(.6);return [h.toFixed(2),p.distanceTo(O.P.p).toFixed(2),O.P.hiz.toFixed(2)]
+=kos ||| await dokun(Bt('kos'));const p=O.P.p.clone(),j=mer('#mjoy');await _tb('touchStart',[{...j,id:1}]);await _tb('touchMove',[{x:j.x,y:j.y-45,id:1}]);await bek(1.5);const h=O.P.hiz;await _tb('touchEnd',[]);await dokun(Bt('kos'));return [h.toFixed(2)]
+p_yaya ||| for(const [a,n] of [['fener',1],['tabanca',1],['mermi9',20],['balta',1],['konserve',2],['harita',1],['termos',1],['odun',2],['sargi',2]])O.env.ekle(a,n,undefined,1);O.ay.hizli();O.el.al('tabanca');await bek(1);await dokun(Bt('nis'));await bek(1);return [O.g.mnis,O.el.nisan]
+=ates ||| const x=O.el.x;x.mermi=8;const m=x.mermi;await dokun(Bt('at'));await bek(.4);await dokun(Bt('nis'));return [m,x.mermi]
+=cikis ||| await dokun(Bt('com'));await bek(.6);const c=O.P.com;await dokun(Bt('com'));await dokun(Bt('zip'));await bek(.1);return [c.toFixed(2),O.P.yerde]
+- ||| await dokun(Bt('can'));await bek(.4);return O.ay.pen?.sek
+p_canta ||| return 1
+- ||| await dokun([...document.querySelectorAll('.bas button')].find(b=>/Harita/.test(b.innerText)));await bek(.5);return O.ay.pen?.sek
+p_harita ||| return 1
+- ||| await dokun([...document.querySelectorAll('.bas button')].find(b=>/Yapım/.test(b.innerText)));await bek(.3)
+p_yapim ||| return 1
+- ||| await dokun(document.querySelector('.bas .kap'));await bek(.3);return [O.ay.pen?.ad,O.serbest]
+- ||| await dokun(Bt('dur'));await bek(.3);return O.ay.pen?.ad
+p_dur ||| return 1

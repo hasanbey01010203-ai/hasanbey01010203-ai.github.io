@@ -126,6 +126,60 @@ def oyuncu():
     # baş (gölge için)
     q=sec(V,G['body'],lambda C:C[:,1]>J['boyun'][1]-.0); F=ucgen(q); v,F,w=sikis(V,F,W0); P.append(paket('kafa','ten',v,F,w,1,ao_=False))
     yaz(CIK+'oyuncu.glb',P,[(a,-1 if e is None else IX[e],J[a]) for a,e,_ in KM])
+def bas(): # arkadaşın başı: yüz, gözler, bere, boyunluk (ayrı dosya, yalnız birlikte oynarken yüklenir)
+    V=hedef([('macrodetails/caucasian-male-young',1),('macrodetails/universal-male-young-averagemuscle-averageweight',1)]); y0=V[:13380,1].min(); V=(V-[0,y0,0])*.1; J=eklem(V); P=[]; st=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+    A=np.zeros((len(V),4))  # dudak, kaş, göz kapağı, kulak/yanak
+    for b,L in WW.items():
+        k=0 if b.startswith('oris') else 1 if b.startswith('oculi') else 2 if b.startswith('orbic') else 3 if b.startswith(('levator','risorius')) else -1
+        if k>=0:
+            for i,w in L: A[i,k]+=w
+    q=sec(V,G['body'],lambda C:C[:,1]>J['boyun'][1]-.02); v,f,wa=alt_bol(V,q,np.c_[W0,A]); F=ucgen(f); v,F,wa=sikis(v,F,wa); w,a=wa[:,:len(KM)],wa[:,len(KM):]
+    goz=np.array([V[np.unique(np.concatenate(G[g_]))].mean(0) for g_ in('helper-l-eye','helper-r-eye')]); ey=goz[:,1].mean(); ez=goz[:,2].mean(); ex=abs(goz[0,0]); zo=v[:,2].max(); tep=v[:,1].max(); print('göz',goz.round(3),'burun ucu',zo.round(3),'tepe',tep.round(3)); X=np.abs(v[:,0])
+    # yüz rengi: soğuktan kızarmış burun ve yanaklar, koyu kaşlar, göz çevresi
+    d=lambda c,r:np.exp(-(((np.c_[X,v[:,1:]]-c)/r)**2).sum(1)); n=fbm(v*60,0); n2=fbm(v*240,1); r=np.outer(.92+.16*n+.10*(n2-.5),[.56,.37,.285]); kz=d([0,ey-.040,zo],[.018,.022,.03])*.9+d([.040,ey-.038,ez+.012],[.024,.022,.03])*.6; r=r*(1-np.outer(np.clip(kz,0,1),[.02,.26,.24]))
+    kas=st(v[:,1],ey+.0155,ey+.0195)*(1-st(v[:,1],ey+.0255,ey+.0315))*st(X,ex-.022,ex-.012)*(1-st(X,ex+.018,ex+.026))*st(v[:,2],ez-.012,ez+.004); r=r*(1-np.outer(np.clip(kas*(.70+.55*fbm(v*[500,120,300],2)),0,.92),[1,1,1])); gc=d([ex,ey-.002,ez+.012],[.021,.013,.02]); r=r*(1-np.outer(gc*.30,[.7,1,.85])); C=v[F].mean(1); g_=(C[:,1]>ey-.050)&(C[:,1]<ey+.055-(zo-C[:,2])*.30+.012); F=F[g_]; v,F,w,r=sikis(v,F,w,r); P.append(paket('yuz','ten',v,F,w,1,np.clip(r,0,1),ao_=True))
+    # gözler
+    for s_,g_,c in(('Sol','helper-l-eye',goz[0]),('Sag','helper-r-eye',goz[1])):
+        v2,f2,w2=alt_bol(V,G[g_],W0); v2,f2,w2=alt_bol(v2,f2,w2); F2=ucgen(f2); v2,F2,w2=sikis(v2,F2,w2); u=(v2-c)/np.linalg.norm(v2-c,axis=1,keepdims=True); t=np.arccos(np.clip(u[:,2],-1,1)); ir=np.outer(np.ones(len(u)),[.62,.58,.54]); ir[t<.42]=[.10,.066,.036]; ir[(t<.42)&(t>.36)]=[.03,.02,.013]; ir[t<.17]=[.003,.003,.003]; w2=np.zeros((len(v2),len(KM))); w2[:,IX['bas']]=1; P.append(paket('goz'+s_,'goz',v2,F2,w2,1,ir,ao_=False,N=u))
+    # kulaksız baş: bere ve boyunluk bunun üstüne oturur
+    q=sec(V,G['body'],lambda C:C[:,1]>J['boyun'][1]-.12); Fh=ucgen(q); u_=np.unique(Fh); vh,Fh2,_=sikis(V,Fh,W0); km=st(np.abs(vh[:,0]),.060,.068)*st(vh[:,1],ey-.075,ey-.06)*(1-st(vh[:,1],ey+.045,ey+.06))*st(vh[:,2],-.03,-.01)*(1-st(vh[:,2],.075,.09)); vh=duzgun(vh,Fh2,400,.7,km); V=V.copy(); V[u_]=vh
+    # bere: alın çizgisinin üstü, kulakları örter
+    cz=lambda p:np.maximum(ey-.080,ey+.034-(zo-p[...,2])*.30-np.maximum(0,.080-p[...,2])*.75); q=sec(V,G['body'],lambda C:C[:,1]>cz(C)-.004); v,f,w=alt_bol(V,q,W0); v,f,w=alt_bol(v,f,w); F=ucgen(f); v,F,w=sikis(v,F,w); m=np.ones(len(v)); b=sinir(F); v=duzgun(v,F,60,.6); N=normaller(v,F); h=(v[:,1]-cz(v)); kat=1-st(h,.040,.047); v=v+N*(.0125+.0065*kat)[:,None]; up=st(v[:,1],tep-.09,tep+.01); v=v+np.outer(up,[0,.020,-.016]); v=duzgun(v,F,6,.5); al=st(h,-.012,.004); v=v-normaller(v,F)*((1-al)*.012)[:,None]; an=np.arctan2(v[:,0],v[:,2]-ez+.07); v=v+normaller(v,F)*(np.sin(an*62)*.0011*(.55+.45*kat)+ (fbm(v*26,1)-.5)*.006*(1-kat))[:,None]
+    r=np.outer(.80+.20*(.5+.5*np.sin(an*62)),[1,1,1]); r=r*(1-.35*np.exp(-((h-.0435)/.0035)**2))[:,None]; P.append(paket('bere','bere',v,F,w,1,r,ao_=False))
+    # boyunluk: boyundan burnun üstüne çekilmiş polar
+    bz=lambda p:ey-.026-(zo-p[...,2])*.05; q=sec(V,G['body'],lambda C:(C[:,1]<bz(C)+.004)&(C[:,1]>J['boyun'][1]-.055)&(np.abs(C[:,0])<.105)); v,f,w=alt_bol(V,q,W0); F=ucgen(f); v,F,w=sikis(v,F,w); v=duzgun(v,F,40,.6); N=normaller(v,F); boyn=1-st(v[:,1],J['bas'][1]-.02,J['bas'][1]+.05); v=v+N*(.0135+.016*boyn)[:,None]; bur=np.exp(-(v[:,0]/.024)**2)*st(v[:,1],ey-.100,ey-.052)*st(v[:,2],ez,zo); v[:,2]+=bur*.0065; an=np.arctan2(v[:,0],v[:,2]-J['bas'][2]); k_=np.sin(v[:,1]*150+np.sin(an*2+1)*1.8+fbm(v*12,0)*5)*(.25+.75*boyn); v=duzgun(v,F,3,.5)+N*(k_*.0042+(fbm(v*30,2)-.5)*.004)[:,None]; ust=st(v[:,1],bz(v)-.010,bz(v)+.002); v=v+normaller(v,F)*(ust*.0015)[:,None]
+    P.append(paket('boyunluk','boyunluk',v,F,w,1,np.outer(.86+.14*k_,[1,1,1]),ao_=True))
+    # sırt çantası: gövde, kapak, ön cep, yan cepler, askılar
+    import mathutils.bvhtree as bt; from mathutils import Vector
+    T=G['helper-tights']; bel=J['kalca'][1]+.035; q=sec(V,T,lambda C:(C[:,1]>bel-.13)); Fg=ucgen(q); vg,Fg,wg=sikis(V,Fg,W0); vg=duzgun(vg,Fg,3); eg=wg[:,[IX[a_+s_] for a_ in('kol','on','bur','el') for s_ in('Sol','Sag')]].sum(1); vg=vg+normaller(vg,Fg)*np.where(eg>.5,.016,.028)[:,None]; vg=kilif(vg,wg,1-eg,lambda y:np.clip((1.36-y)/.12,0,1)*.9); vg=duzgun(vg,Fg,5); ag_=bt.BVHTree.FromPolygons(vg.tolist(),Fg.tolist()); gy=J['gogus'][1]; sirt=vg[(np.abs(vg[:,0])<.1)&(vg[:,1]>gy-.2)&(vg[:,1]<gy+.15),2].min(); print('gogus',J['gogus'].round(3),'sirt',sirt.round(3))
+    def yastik(c,b,n=9,us=4.0): # yuvarlatılmış, şişkin kutu
+        Q=[];FF=[]
+        for ax in range(3):
+            for sg in(1,-1):
+                o=len(Q)
+                for i in range(n+1):
+                    for j in range(n+1): a_=np.zeros(3); a_[ax]=sg; a_[(ax+1)%3]=2*i/n-1; a_[(ax+2)%3]=(2*j/n-1); Q.append(a_)
+                for i in range(n):
+                    for j in range(n): k=o+i*(n+1)+j; L=[k,k+n+1,k+n+2,k+1]; L=L if sg>0 else L[::-1]; FF+=[[L[0],L[1],L[2]],[L[0],L[2],L[3]]]
+        Q=np.array(Q); r_=(np.abs(Q)**us).sum(1)**(1/us); Q=Q/r_[:,None]; return Q*np.array(b)/2+np.array(c),np.array(FF)
+    def kaynak(L): V_=[];F_=[];o=0; [ (V_.append(a_),F_.append(b_+sum(len(x) for x in V_[:-1]))) for a_,b_ in L]; return np.concatenate(V_),np.concatenate(F_)
+    gy+=.055; zc=sirt-.062; L=[yastik([0,gy-.06,zc],[.31,.47,.185]),yastik([0,gy+.165,zc-.006],[.325,.10,.215]),yastik([0,gy-.15,zc-.095],[.235,.20,.09]),yastik([.165,gy-.17,zc],[.06,.19,.12]),yastik([-.165,gy-.17,zc],[.06,.19,.12])]
+    vv,ff=kaynak(L); vv,ff=remesh(vv,ff,.0085,.45); vv=duzgun(vv,ff,3,.5); N=normaller(vv,ff); vv=vv+N*((fbm(vv*[14,9,14],0)-.5)*.022+(fbm(vv*45,1)-.5)*.004)[:,None]; vv=duzgun(vv,ff,1,.5); w2=np.zeros((len(vv),len(KM))); w2[:,IX['gogus']]=1; r=np.outer(np.where(vv[:,1]>gy+.115,.72,1.0),[1,1,1]); P.append(paket('canta','canta',vv,ff,w2,1,r))
+    gy-=.055; ser=[]
+    def serit(yol,en,ka=.007,n=64):
+        yol=np.array(yol); t=np.linspace(0,1,len(yol)); from scipy.interpolate import CubicSpline; p=CubicSpline(t,yol)(np.linspace(0,1,n)); S=[];M=[]
+        for a_ in p: h_=ag_.find_nearest(Vector(a_.tolist())); S.append(np.array(h_[0])); M.append(np.array(h_[1]))
+        S=np.array(S); M=np.array(M); 
+        for _ in range(6): S[1:-1]=(S[:-2]+2*S[1:-1]+S[2:])/4; M[1:-1]=(M[:-2]+2*M[1:-1]+M[2:])/4
+        M/=np.linalg.norm(M,axis=1,keepdims=True); tg=np.gradient(S,axis=0); tg/=np.linalg.norm(tg,axis=1,keepdims=True); yn=np.cross(tg,M); yn/=np.linalg.norm(yn,axis=1,keepdims=True); S=S+M*(.013+.004*np.sin(np.linspace(0,np.pi,n)))[:,None]; pr=[(-1,-.6),(-1,.5),(-.8,1),(.8,1),(1,.5),(1,-.6)]; vv=[S+yn*(a_*en/2)+M*(b_*ka) for a_,b_ in pr]; vv=np.stack(vv,1).reshape(-1,3); m=len(pr); ff=[]
+        for i in range(n-1):
+            for k in range(m): a_=i*m+k; b_=i*m+(k+1)%m; ff+=[[a_,b_,b_+m],[a_,b_+m,a_+m]]
+        ff=np.array(ff); 
+        if ((vv[ff[:,0]]-S[ff[:,0]//m])*np.cross(vv[ff[:,1]]-vv[ff[:,0]],vv[ff[:,2]]-vv[ff[:,0]])).sum()<0: ff=ff[:,::-1]
+        return vv,ff
+    for s_ in(1,-1): ser.append(serit([[s_*.075,gy+.15,sirt-.02],[s_*.080,gy+.235,sirt+.05],[s_*.098,gy+.225,sirt+.12],[s_*.108,gy+.12,.16],[s_*.112,gy+.0,.17],[s_*.130,gy-.10,.13],[s_*.165,gy-.17,.04],[s_*.150,gy-.20,sirt+.02],[s_*.11,gy-.21,sirt-.02]],.052))
+    ser.append(serit([[-.11,gy+.045,.18],[-.05,gy+.040,.20],[0,gy+.038,.20],[.05,gy+.040,.20],[.11,gy+.045,.18]],.022,.004,24)); vv,ff=kaynak(ser); wn=tasi(vg,wg,vv,8); P.append(paket('aski','canta',vv,ff,wn,1,np.outer(np.ones(len(vv))*.62,[1,1,1])))
+    yaz(CIK+'bas.glb',P,[(a_,-1 if e is None else IX[e],J[a_]) for a_,e,_ in KM])
 def yanki():
     V=hedef([('macrodetails/caucasian-male-old',.6),('macrodetails/caucasian-male-young',.4),('macrodetails/universal-male-old-minmuscle-minweight',1)]); V=(V-[0,V[:13380,1].min(),0])*.1; J=eklem(V)
     # uzuvları uzat
@@ -163,4 +217,4 @@ def yanki():
     y0=vv[:,1].min(); 
     for p_ in P: p_['V']=p_['V']-[0,y0,0]
     kb=[(a,-1 if e is None else IX[e],JN[a]-np.array([0,y0,0])) for a,e,_ in KM]; print('boy',vv[:,1].max()-y0); yaz(CIK+'yanki.glb',P,kb)
-{'oyuncu':oyuncu,'yanki':yanki}[sys.argv[1]]()
+{'oyuncu':oyuncu,'yanki':yanki,'bas':bas}[sys.argv[1]]()

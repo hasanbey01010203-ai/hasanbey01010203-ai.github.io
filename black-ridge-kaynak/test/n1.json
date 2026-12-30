@@ -1,0 +1,11 @@
+A ||| menu ||| O.ay.birlikte(); return document.querySelector('.brl')?.innerText.slice(0,300)
+A ||| kur ||| [...document.querySelectorAll('.brl button')].find(b=>/Yeni dünya/.test(b.innerText)).click(); for(let i=0;i<60&&!O.ag;i++)await bek(.2); await bek(.5); return document.querySelector('.brl')?.innerText
+A ||| kod ||| return O.ag?.kod
+B ||| gir ||| O.ay.birlikte('$KOD'); await bek(.2); [...document.querySelectorAll('.brl button')].find(b=>/^Gir/.test(b.innerText)).click(); for(let i=0;i<60&&!O.ag;i++)await bek(.2); await bek(1); return document.querySelector('.brl')?.innerText
+A ||| liste ||| return document.querySelector('.kisi')?.innerText
+AB ||| foto_lobi ||| return 1
+AB ||| kisalt ||| O.sahneY.giris=async()=>{O.sahneY.f=null}; O.sahneY.uyan=async()=>{O.ay.kapak(0);O.ay.perde(0,.01)}; return 1
+A ||| basla ||| [...document.querySelectorAll('.brl button')].find(b=>/^Başlat/.test(b.innerText)).click(); await bek(6); return {m:O.menude,hal:O.ag.v.hal,ev:O.ag.ev,ot:O.arac.surulen,sah:O.sahne}
+B ||| geldi ||| for(let i=0;i<60&&O.ag?.v.hal!=='oyun';i++)await bek(.25); await bek(2); return {hal:O.ag?.v.hal,ev:O.ag?.ev,yolcu:O.arac.yolcu,sur:O.arac.surulen,uzak:O.arac.uzak,kin:O.arac.kin,p:O.P.p.toArray().map(v=>+v.toFixed(2)),env:T.canta(),u:[...O.ag.U.values()].map(u=>[u.ad,u.kol,u.hal,u.p.toArray().map(v=>+v.toFixed(1)),!!u.bd])}
+A ||| akisi ||| return {u:[...O.ag.U.values()].map(u=>[u.ad,u.kol,u.hal,u.p.toArray().map(v=>+v.toFixed(1)),!!u.bd]),not:T.hal().not,p:O.P.p.toArray().map(v=>+v.toFixed(2))}
+AB ||| foto_araba ||| O.P.yaw+=0; O.arac.by=O.arac.by; return 1

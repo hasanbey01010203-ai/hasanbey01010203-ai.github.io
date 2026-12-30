@@ -1,0 +1,19 @@
+B ||| surB ||| const a=O.arac;await R.bas('KeyE');await bek(1);const P=O.A.M.yol.ana.p;return [O.arac.yolcu,!!O.P.oturan]
+A ||| araba ||| Object.assign(O.arac.D,{aku:1,sarj:1,buji:1,kayis:1,yakit:30,motor:100,radyator:1,lastik:[1,1,1,1]});const a=O.arac;await R.git(30,128);const P=O.A.M.yol.ana.p;let i=0,e=1e9;P.forEach((p,k)=>{const d=Math.hypot(p[0]-30,p[2]-170);if(d<e){e=d;i=k}});const p=P[i],q=P[i+2];const yaw=Math.atan2(q[0]-p[0],q[2]-p[2]);await O.hazirYer(a.kok.position.clone().set(p[0],p[1]+.5,p[2]));a.b.setTranslation({x:p[0],y:p[1]+.7,z:p[2]},true);a.b.setRotation(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw),true);a.b.setLinvel({x:0,y:0,z:0},true);await bek(1.5);return [a.kok.position.toArray().map(v=>+v.toFixed(1)),a.uzak]
+B ||| surB2 ||| await bek(.6);const a=O.arac,s=a.yerel(1.7,0,0);await R.git(s.x,s.z,0,O.A.hy(s.x,s.z)+.1);await bek(.6);const r=await R.E(/Araba \| Bin/);await bek(1.2);await R.bas('KeyR');await bek(2.5);const m=a.motor,p0=a.kok.position.clone();O.g.b.add('KeyW');await bek(4);O.g.b.delete('KeyW');return [r,a.surulen,m,a.hiz.toFixed(1),p0.distanceTo(a.kok.position).toFixed(1)]
+A ||| uzakA ||| const a=O.arac;return [a.uzak,a.hiz.toFixed(1),R.u().p.distanceTo(a.kok.position).toFixed(2),a.D.yakit]
+B ||| durB ||| O.g.b.add('Space');await bek(3);O.g.b.delete('Space');await R.bas('KeyE');await bek(1);O.env.ekle('mat',1);return [O.arac.surulen,O.arac.D.yakit.toFixed(2)]
+A ||| yakit ||| await bek(1);return O.arac.D.yakit
+A ||| uyuA ||| O.P.D.dinc=40;O.uyku();await bek(3);return [O.sahne,document.querySelector('#bekle')?.innerText,O.hava.s.toFixed(2),O.hava.gun]
+B ||| gorB ||| return [R.u().uyu,document.querySelector('.dost')?.innerText,O.hava.s.toFixed(2)]
+B ||| uyuB ||| O.P.D.dinc=60;O.uyku();for(let i=0;i<40&&(O.sahne||i<8);i++)await bek(.25);await bek(1);return [O.sahne,O.hava.s.toFixed(2),O.hava.gun,O.P.D.dinc.toFixed(0),R.not()]
+A ||| uyandiA ||| return [O.sahne,O.hava.s.toFixed(2),O.hava.gun,O.P.D.dinc.toFixed(0),R.not()]
+AB ||| bayrak ||| if(O.ag.ev){O.hikaye.d.bayrak.bariyer=1;O.hikaye.d.belge.push('komiser')}await bek(1.5);return [O.hikaye.d.bayrak,O.hikaye.d.belge,O.hikaye.d.kaset]
+A ||| guc ||| O.hikaye.d.guc.hastane={...(O.hikaye.d.guc.hastane||{}),acik:true};O.isikAc(O.W.B.hastane,true);await bek(1);return O.hikaye.d.guc
+B ||| gucB ||| return [O.hikaye.d.guc,O.W.B.hastane.acik]
+AB ||| harita ||| if(!O.env.var('harita'))O.env.ekle('harita',1);O.ay.canta('harita');await bek(.3);const n=O.ay.pen?.sek;O.ay.kapat();return n
+B ||| kayB ||| O.kaydet(1);const k=JSON.parse(localStorage.getItem('blackridge-online-ben'));return [k.dunya,k.env.L.map(x=>x.id),R.not(),!!localStorage.getItem('blackridge-online')]
+A ||| kayA ||| O.kaydet(1);const k=JSON.parse(localStorage.getItem('blackridge-online'));window.DK=k;return [k.dunya,k.oz,JSON.stringify(k).length,localStorage.getItem('blackridge-kayit')]
+A ||| cik ||| O.ag.birak();return 1
+B ||| devral ||| for(let i=0;i<60&&!O.ag.ev;i++)await bek(.3);await bek(.5);return [O.ag.ev,O.ag.v.ev,O.ag.U.size,R.not(),O.arac.uzak,O.canli.L[0].O===O.ag.ctx]
+B ||| hava ||| const s=O.hava.s;await bek(2);return [(O.hava.s-s).toFixed(4)]

@@ -20,7 +20,7 @@ export class Fizik {
     let yeni = 0; for (const k of iste) if (!this.parca.has(k)) { const [i, j] = k.split(',').map(Number); this.parca.set(k, this.parcaKur(i * B, j * B, orman)); if (++yeni >= (this.ilk ? 2 : 99)) break; } this.ilk = 1;
   }
   parcaKur(x0, z0, O) {
-    const R = this.R, A = this.A, n = this.B / A.C, P = new Float32Array((n + 1) * (n + 1) * 3), I = [], L = []; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = x0 + i * A.C, z = z0 + j * A.C, k = (j * (n + 1) + i) * 3; P[k] = x; P[k + 1] = A.h(x, z); P[k + 2] = z; }
+    const R = this.R, A = this.A, n = this.B / A.C, P = new Float32Array((n + 1) * (n + 1) * 3), I = [], L = []; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = x0 + i * A.C, z = z0 + j * A.C, k = (j * (n + 1) + i) * 3; P[k] = x; P[k + 1] = A.hy(x, z); P[k + 2] = z; }
     const del = A.delik.length && A.delik.some(d => Math.abs(d.x - x0 - 24) < 60 && Math.abs(d.z - z0 - 24) < 60); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, x = x0 + (i + .5) * A.C, z = z0 + (j + .5) * A.C; if (del && this.delikYakin(x, z)) continue; I.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); }
     if (I.length) L.push(this.w.createCollider(R.ColliderDesc.trimesh(P, new Uint32Array(I)).setCollisionGroups(GR.duvar).setFriction(1), this.sabit));
     if (O) for (const o of O.yakin(x0 + 24, z0 + 24, 23.9)) { if (O.kesik.has(o[6]) || o[0] < x0 || o[0] >= x0 + this.B || o[2] < z0 || o[2] >= z0 + this.B) continue; const r = [.34, .27, .19, .30, .19, .08][o[5]] * o[3]; const c = this.w.createCollider(R.ColliderDesc.cylinder(3, r).setTranslation(o[0], o[1] + 2.8, o[2]).setCollisionGroups(GR.duvar), this.sabit); c.agac = o; L.push(c); }
@@ -37,7 +37,9 @@ export class Fizik {
   }
   cisimSil(c) { this.cis.delete(c); this.w.removeRigidBody(c.b); c.k.cis = null; }
   adim(dt, once, carp) {
+    // altındaki zemin yüklü olmayan cisim donar, zemin gelince sürer
+    for (const c of this.cis) { const p = c.b.translation(), v = this.parca.has(Math.floor(p.x / this.B) + ',' + Math.floor(p.z / this.B)); if (v === !!c.don) { c.don = !v; c.b.setEnabled(v); if (v) c.b.wakeUp(); } }
     this.bir = Math.min((this.bir || 0) + dt, .1); while (this.bir >= 1 / 60) { this.bir -= 1 / 60; once?.(1 / 60); this.w.step(); }
-    for (const c of this.cis) { if (c.b.isSleeping() && !c.tut) { if (!c.uyku) { c.uyku = 1; } continue; } c.uyku = 0; const p = c.b.translation(), q = c.b.rotation(), v = c.b.linvel(), h = Math.hypot(v.x, v.y, v.z); if (c.h0 > 1.4 && h < c.h0 * .55 && carp) carp(c, c.h0); c.h0 = h; c.k.M.compose(V.set(p.x, p.y, p.z), Q.set(q.x, q.y, q.z, q.w), c.s); c.k.p.set(p.x, p.y, p.z); c.k.D.kirli = true; if (p.y < -200) this.cisimSil(c); }
+    for (const c of this.cis) { if (c.don) continue; if (c.b.isSleeping() && !c.tut) { if (!c.uyku) { c.uyku = 1; } continue; } c.uyku = 0; const p = c.b.translation(), q = c.b.rotation(), v = c.b.linvel(), h = Math.hypot(v.x, v.y, v.z); if (c.h0 > 1.4 && h < c.h0 * .55 && carp) carp(c, c.h0); c.h0 = h; c.k.M.compose(V.set(p.x, p.y, p.z), Q.set(q.x, q.y, q.z, q.w), c.s); c.k.p.set(p.x, p.y, p.z); c.k.D.kirli = true; if (p.y < -200) this.cisimSil(c); }
   }
 }

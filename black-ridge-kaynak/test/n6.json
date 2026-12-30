@@ -1,0 +1,13 @@
+A ||| hazirla ||| O.env.ekle('balta',1);O.env.ekle('elma',3);await R.git(30,128);O.hava.degis('acik',9e3);O.kaydet();return JSON.parse(localStorage.getItem('blackridge-online-ben')).env.L.map(x=>x.id)
+B ||| - ||| await R.git(30,125);O.hava.degis('acik',9e3);O.env.birak(O.env.L.find(x=>x.id==='sargi'),1);O.et.kapi(O.et.nok.find(n=>n.tip==='kapi'&&!n.q.d.kilit&&!n.q.kilit).q);O.orman.kes
+A ||| cik ||| O.ag.birak();return 1
+A ||| YENI ||| 1
+B ||| kim ||| return [O.ag.ev,O.ag.v.ev,O.ag.U.size]
+AB ||| - ||| window.R={async E(re,s=0){for(let i=0;i<30&&!T.bul(re).length;i++)await bek(.1);const L=T.bul(re);if(!L.length)return 'YOK: '+T.liste().join(' ; ');const y=T.yer(L[0].a);for(let i=0;i<5;i++){T.bak(y);await bek(.08)}const o=T.odak();O.g.b.add('KeyE');O.g.bas.add('KeyE');await bek(Math.max(.12,s));O.g.b.delete('KeyE');O.g.birak.add('KeyE');await bek(.15);return o},async git(x,z,yaw=0,y){if(O.P.oturan){O.arac.in();await bek(.8)}const yy=y??O.A.h(x,z)+.05;await O.hazirYer(new THREE.Vector3(x,yy,z));O.P.koy(x,yy,z,yaw);await bek(.4);return O.P.p.toArray().map(v=>+v.toFixed(2))},async ic(b,x,y,z,yaw=0){const B=O.W.B[b],q=B.dunya([x,y,z]);return R.git(q.x,q.z,B.yer[3]+yaw,q.y+.06)},async bas(k,s=.1){O.g.b.add(k);O.g.bas.add(k);await bek(s);O.g.b.delete(k);O.g.birak.add(k);await bek(.1)},not:()=>[...document.querySelectorAll('#not div')].map(e=>e.innerText).join(' / '),u:()=>[...O.ag.U.values()][0]};O.sahneY.giris=async()=>{O.sahneY.f=null}; O.sahneY.uyan=async()=>{O.ay.kapak(0);O.ay.perde(0,.01)}; return 1
+A ||| gir ||| O.ay.birlikte('$KOD');await bek(.2);[...document.querySelectorAll('.brl button')].find(b=>/^Gir/.test(b.innerText)).click();for(let i=0;i<120&&O.ag?.v.hal!=='oyun';i++)await bek(.25);await bek(1);return [O.ag?.v.hal,O.ag?.ev,T.canta(),O.P.p.toArray().map(v=>+v.toFixed(1)),O.et.acikKapilar(),O.et.yer.filter(t=>t.u).map(t=>t.id),R.u().ad,document.querySelector('.ne')?.innerText]
+B ||| gece ||| O.hava.s=22.5;O.hava.guncelle(.1,true);O.el.al('fener');await bek(1);O.el.fenerAcik=true;O.P.yaw=2.2;await bek(1);return [R.u().ad,R.u().p.toArray().map(v=>+v.toFixed(1))]
+A ||| foto_geceA ||| await R.git(31,128.6);O.P.yaw=.25;O.P.pitch=-.05;O.env.ekle('fener',1);O.el.al('fener');await bek(1);O.el.fenerAcik=true;await bek(.6);return O.hava.s
+B ||| foto_geceB ||| O.el.fenerAcik=false;T.bak(R.u().K.position);await bek(.4)
+A ||| gunduz ||| return [T.hal().not]
+B ||| son ||| O.son('sessizlik');await bek(4);return [O.bitti,O.sahne]
+A ||| sonA ||| return [O.bitti,O.sahne,O.ay.pen?.ad]
