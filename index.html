@@ -57,6 +57,18 @@
 })();
 </script>
 <style>
+#dev{width:fit-content;max-width:100%;margin:0 0 14px;background:var(--k);font-size:14px}
+#dev span{overflow-wrap:anywhere}
+#ys button:focus-visible{outline:2px solid var(--v);outline-offset:-3px}
+@media(max-width:580px){
+ #dev{width:100%}
+ #ys{scrollbar-width:thin}
+ #ys button{min-height:44px}
+}
+main .bul{margin:0 0 14px;gap:8px}
+main .bul input{min-width:0;font-size:16px}
+main .bul select{min-width:0}
+main .bul :focus-visible{outline:2px solid var(--v,#68dbc4);outline-offset:1px}
 #app-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--k);border:1px solid var(--c);padding:9px 12px;border-radius:15px;margin:4px 0 12px;font-size:14px}
 #app-bar[hidden]{display:none}
 #app-bar span,#app-install{display:flex;align-items:center;gap:10px}
@@ -76,7 +88,15 @@
 <script>
 document.documentElement.dataset.zone='start';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/kryze-worker.js').catch(()=>{});
-</script></head>
+</script><style>
+@media (max-width:360px){
+ #tv .tvust{gap:6px;padding-inline:9px}
+ #tv .tvhead strong{font-size:18px}
+ #tv #tvInstall{display:block!important}
+ #tv #account,#tv #studioBtn{font-size:13px;padding-inline:10px}
+ #tv .tvust:has(#studioBtn:not([hidden])) #studioBtn{grid-column:1/-1;order:5}
+}
+</style></head>
 <body>
 <div id="choose">
 <button id="gamesGo"><svg viewBox="0 0 48 48"><path d="M15 13h18q6 0 8 9l3 12q-1 9-9 3l-6-6H19l-6 6q-8 6-9-3l3-12q2-9 8-9Z"/><path d="M12 22h10m-5-5v10m14-4h.4m4-4h.4"/></svg><b>Kryze Games</b>Oyun için geldim</button>
@@ -112,12 +132,14 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('/kryze-worker.
 <div id="network" role="status" hidden>Bağlantıyı kontrol et. <button class="lnk">Tekrar dene</button></div>
 <div id="ban" role="alert" hidden></div>
 <p id="duy"  role="status" hidden></p>
-<div data-s="oyunlar"><section id="bas"><div class="iskelet" role="status">Oyunlar yükleniyor…</div></section>
-<section id="liste-b"><div class="bs oyun-baslik"><div><h2 id="oyun-bas">Diğer oyunlar</h2><a id="dev" hidden></a></div><img src="/site/img/fern.png" alt="Fern" width="88" height="88"></div><div class="bul" role="search">
-<input id="ara" type="search" placeholder="Oyun veya yapımcı ara" aria-label="Oyun veya yapımcı ara" maxlength="60">
+<div data-s="oyunlar"><div class="bul" role="search">
+<input id="ara" type="search" placeholder="Oyun, tür veya yapımcı ara" aria-label="Oyun, tür veya yapımcı ara" maxlength="60">
 <select id="kategori" aria-label="Kategori"><option value="">Tüm türler</option></select>
 <select id="sirala" aria-label="Koleksiyon"><option value="">Keşfet</option><option value="fav">Favorilerim</option><option value="recent">Son oynadıklarım</option><option value="popular">En çok açtıklarım</option><option value="discuss">En çok konuşulanlar</option><option value="new">Yeniler</option></select>
-</div><p id="bos" role="status" hidden>Bu seçimde oyun yok.</p><button class="lnk" id="temizle" hidden>Filtreleri temizle</button><div class="izg" id="liste"></div></section>
+</div>
+<a id="dev" hidden></a>
+<section id="bas"><div class="iskelet" role="status">Oyunlar yükleniyor…</div></section>
+<section id="liste-b"><div class="bs oyun-baslik"><div><h2 id="oyun-bas" aria-live="polite">Diğer oyunlar</h2></div><img src="/site/img/fern.png" alt="Fern" width="88" height="88"></div><p id="bos" role="status" hidden>Bu seçimde oyun yok.</p><button class="lnk" id="temizle" hidden>Filtreleri temizle</button><div class="izg" id="liste"></div></section>
 <section id="yakinda" hidden><h2>Yakında gelecekler</h2><ul id="yl"></ul></section></div>
 <div data-s="vip"><section id="vip"><div class="bs"><div><h1>VIP üyelikler</h1><p class="ac">TL puanla 30 günlük üyelik al. Aynı paketi yeniden aldığında kalan sürene 30 gün eklenir.</p><p class="ye" id="vip-bakiye"></p></div>
 <form id="kf"><label for="kk">TL puan nasıl alınır?</label><p class="ac">Giriş yap ve geçerli VIP kodunu buraya yaz. Paket fiyatı kadar TL puan hesabına eklenir.</p><div><input id="kk" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX"><button class="dg an">Kodu kullan</button></div><p class="ht" id="kh" role="status"></p></form></div>
@@ -143,14 +165,25 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('/kryze-worker.
 </dialog>
 <dialog id="pen"></dialog>
 <div id="mes" role="status"></div>
-<script src="/cihaz.js?v=ban1" data-site></script><script src="/ayar.js?v=apex4"></script><script type="module" src="/site/site.js?v=ban1"></script>
+<script src="/cihaz.js?v=festival1" data-site></script><script src="/ayar.js?v=apex4"></script><script type="module" src="/site/site.js?v=festival1"></script>
 <script>
 (()=>{
 const root=document.documentElement,game=document.querySelector('#gamesGo'),tv=document.querySelector('#tvGo');
-game.onclick=()=>{root.dataset.zone="games";game.blur();scrollTo(0,0)};
+game.onclick=()=>{
+ if(performance.getEntriesByType('navigation')[0]?.type==='reload'&&location.hash){
+   history.replaceState(history.state,'',location.pathname+location.search);
+   root.dataset.s='oyunlar';
+ }
+ root.dataset.zone="games";dispatchEvent(new Event("bolum"));game.blur();scrollTo(0,0)
+};
 tv.onclick=()=>{root.dataset.zone="tv";document.title='Kryze TV';scrollTo(0,0);
  document.querySelector('#tvInstall').append(document.querySelector('#app-bar'));
- import('/ktv.js?v=20').catch(()=>{document.querySelector('#summary').textContent="TV açılamadı. İnternete bağlanıp yeniden dene."})};
+ document.body.append(document.querySelector('#app-help'),document.querySelector('#app-status'));
+ document.querySelector('#app-bar span').lastChild.textContent='Ana ekrandan izle';
+ document.querySelector('#app-help p').textContent='Çevrimdışı izlemek için önce indirilebilen bölümleri bu cihaza kaydet.';
+ import('/ktv.js?v=21').catch(()=>{const msg=document.querySelector('#summary'),retry=document.createElement('button');
+ msg.textContent='TV açılamadı. İnternet bağlantını kontrol et. ';
+ retry.textContent='Tekrar dene';retry.onclick=()=>location.replace('/?vitrin=yeni');msg.append(retry)})};
 if(new URLSearchParams(location.search).get('vitrin')==='yeni')tv.click();else if(performance.getEntriesByType('navigation')[0]?.type!=='reload'&&(location.hash||location.search.includes('giris')||document.referrer.startsWith(location.origin+'/')&&new URL(document.referrer).pathname!=='/'))game.click();
 })();
 </script></body>

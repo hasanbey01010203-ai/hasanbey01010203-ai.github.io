@@ -11,7 +11,9 @@ modal.onclose=()=>{if(!modal.open){stop();draw()}};$('closeTV').onclick=()=>moda
 function login(){if(modal.open)modal.close();$('giris').click()}
 $('account').onclick=login;
 // Only the local media identifier enters the URL, never a remote address.
-const {titles}=await (await fetch('/tv-list.json?v=5')).json();
+const catalog=await fetch('/tv-list.json?v=5');
+const {titles}=await catalog.json();
+let offlineCatalog=catalog.headers.get('X-Kryze-Offline')==='1';
 function fileFor(id,ext='mp4'){
  if(!/^[a-z0-9-]+$/.test(id))throw Error('Geçersiz dosya adı');
  return '/tv/'+id+'.'+ext;
@@ -131,15 +133,22 @@ function card(parent,item,cls=''){
  el(b,'b',item[1]);el(b,'small',movieInfo(item));return b;
 }
 const keyTV=()=> 'kryze.progress.v1.'+uid;
+function progressRows(){
+ try{
+   const rows=JSON.parse(localStorage.getItem(keyTV()));
+   if(Array.isArray(rows))return rows;
+ }catch{}
+ return [];
+}
 function historyTV(){
  if(!uid)return [];
- try{return JSON.parse(localStorage.getItem(keyTV())||'[]').filter(r=>Number.isFinite(r?.t)&&r.d>r.t&&items.some(x=>x[0]===r.id&&Number.isInteger(r.i)&&r.i>=0&&r.i<(x===original?2:x[5].length)))}catch{return []}
+ try{return progressRows().filter(r=>Number.isFinite(r?.t)&&r.t>=1&&Number.isFinite(r.d)&&r.d>r.t&&items.some(x=>x[0]===r.id&&Number.isInteger(r.i)&&r.i>=0&&r.i<(x===original?2:x[5].length)))}catch{return []}
 }
 function putHistory(records){
- try{if(uid)localStorage.setItem(keyTV(),JSON.stringify([...records.slice(0,40),...JSON.parse(localStorage.getItem(keyTV())||'[]').filter(r=>r?.id&&!items.some(x=>x[0]===r.id)).slice(0,40)]))}catch{}
+ try{if(uid)localStorage.setItem(keyTV(),JSON.stringify([...records.slice(0,40),...progressRows().filter(r=>r?.id&&!items.some(x=>x[0]===r.id)).slice(0,40)]))}catch{}
 }
 function saveTime(item,i,t,d,q,ended=false){
- if(!uid||!(d>0)||!Number.isFinite(d)||(!ended&&!(t>=1)))return;
+ if(!uid||!(d>0)||!Number.isFinite(d)||(!ended&&(!Number.isFinite(t)||t<1)))return;
  if(readSet(hiddenKey()).has(item[0]))changeSet(hiddenKey(),item[0],false);
  const complete=ended||t>=d-1;
  if(!item[6]&&item!==original&&complete!==readSet(doneKey()).has(episodeKey(item,i)))
@@ -174,6 +183,7 @@ function paintRecent(){
  }
 }
 function showcase(lead,list){
+ if(!list.length){lead.hidden=true;return}
  let n=0;lead.hidden=false;
  const wrap=el(lead,'section',null,'tvslide');let nav;
  function slide(k){
@@ -194,7 +204,7 @@ function showcase(lead,list){
  if(list.length>1){
   nav=el(lead,'div',null,'tvnav');nav.setAttribute('role','group');nav.setAttribute('aria-label','Vitrindeki yapımlar');
   list.forEach((t,i)=>{const b=button(nav,'',()=>{paused=true;slide(i)});thumb(b,t);el(b,'span',t[1])});
-  rotation=setInterval(()=>{if(!paused&&!document.hidden&&!modal.open&&!lead.matches(':hover')&&!lead.contains(document.activeElement))slide(n+1)},9000);
+  rotation=setInterval(()=>{if(!paused&&!document.hidden&&!document.querySelector('dialog[open]')&&!lead.matches(':hover')&&!lead.contains(document.activeElement))slide(n+1)},9000);
  }
  slide(0);
 }
@@ -216,10 +226,16 @@ $('genres').parentElement.classList.add('switchTV');
 
 function draw(){clearInterval(rotation);paintRecent();
  const search=clean($('findTV').value.trim());
+ const tokens=search.split(/\s+/);
+ const matches=t=>{
+   const episodes=t===original?eps:t[7]?.episodes.map(e=>[e.name,e.label].join(' '))||t[6]?.episodes.map(e=>e.title)||[];
+   const text=clean([t[1],t[2],t[4],t[7]?.alias,t[7]?.source,story(t)[0],...episodes].join(' '));
+   return tokens.every(word=>text.includes(word));
+ };
  for(const n of $('genres').children)n.setAttribute('aria-pressed',String(n.dataset.k===cat));
  const box=$('covers'),lead=$('lead'),input=$('findTV');
  box.replaceChildren();lead.replaceChildren();lead.hidden=true;$('moreTV').hidden=true;
- input.hidden=cat==='İndirdiklerim';input.placeholder={Keşfet:'Film, dizi, anime ara',Listem:'Listemde ara'}[cat]||cat+' ara';box.className=cat==='Keşfet'&&!search?'raflar':'izgara';$('summary').hidden=false;
+ input.hidden=cat==='İndirdiklerim';input.placeholder=cat==='Listem'?'Listemde ara':'Film, dizi veya anime ara';box.className=cat==='Keşfet'&&!search?'raflar':'izgara';$('summary').hidden=false;
  if(input.hidden){downloads(box);return}
  const saved=readSet(shelfKey());
  if(cat==='Keşfet'&&!search){
@@ -230,13 +246,24 @@ function draw(){clearInterval(rotation);paintRecent();
    shelf(box,'Filmler',items.filter(t=>t[2]==='Film'));shelf(box,'Diziler',items.filter(t=>t[2]==='Dizi'));
    return;
  }
- const list=items.filter(t=>(cat==='Keşfet'||(cat==='Listem'?uid&&saved.has(t[0]):t[2]===cat))&&clean([t[1],t[4],t[7]?.alias,t[7]?.source,story(t)[0]].join(' ')).includes(search));
+ const list=items.filter(t=>cat==='Listem'?uid&&saved.has(t[0]):t[2]===cat);
+ if(search){
+   const results=cat==='Listem'?list.filter(matches):
+     list.concat(items.filter(t=>t[2]!==cat)).filter(matches);
+   $('summary').textContent=results.length?(cat==='Listem'?'Listemde':'Tüm kategorilerde')+' · '+results.length+' sonuç':'Sonuç bulunamadı';
+   for(const t of results){
+     const tile=card(box,t),line=tile.querySelector('small');
+     if(line&&!line.textContent.startsWith(t[2]))line.textContent=t[2]+' · '+line.textContent;
+   }
+   if(!results.length)button(box,'Aramayı temizle',()=>{input.value='';draw();input.focus()},'tv-btn tv-soft');
+   return;
+ }
  if(cat==='Listem'&&!list.length&&!search){
    $('summary').textContent=uid?'Listene henüz bir şey eklemedin.':'Listeni görmek için giriş yap.';
    button(box,uid?'Animelere göz at':'Giriş yap',uid?secAd('Anime'):login);return;
  }
  $('summary').textContent=list.length?({Anime:'Animeler',Film:'Filmler',Dizi:'Diziler',Listem:'Listem',Keşfet:'Sonuçlar'})[cat]+'  ·  '+list.length:'Sonuç bulunamadı';
- if(!search&&list.length&&cat!=='Listem')showcase(lead,list.filter(t=>t!==original).slice(0,8));
+ if(!search&&list.length&&cat!=='Listem')showcase(lead,list.slice(0,8));
  // With a single series, use this row for playable episodes instead of repeating its poster.
  if(!search&&cat==='Anime'&&list.length===1&&list[0][7]){
    const title=list[0];
@@ -253,7 +280,7 @@ function draw(){clearInterval(rotation);paintRecent();
 
 }
 $('findTV').oninput=draw;
-addEventListener('online',draw);addEventListener('offline',draw);
+addEventListener('online',()=>{offlineCatalog=false;draw()});addEventListener('offline',draw);
 function reset(title){
  stop();if(!modal.open)modal.showModal();modal.scrollTop=0;el(detail,'h2',title);
 }
@@ -266,7 +293,10 @@ function intro(label,action){
  button(screen,'Geç',run);timer=setTimeout(run,2100);
 }
 
-let pending=null;
+let pending=null,auth;
+$('pen').addEventListener('close',()=>{
+  if(!auth?.currentUser&&!$('pen').open)pending=null;
+});
 const seasonOf=(item,i)=>item[7]?.episodes[i]?.season||'Bölümler';
 function point(item,i){
  return item[7]?.episodes[i]?.label|| (item[5].length===1?item[4].split(' · ').at(-1):episodeName(item,i));
@@ -382,7 +412,7 @@ let activeIndex=0;
 function openTitle(item,index=startingAt(item)){
  if(item[6]||item===original){
   if(!uid){pending=()=>openTitle(item,index);return login()}
-  reset(item[1]);return item[6]?custom(item,index):space();
+  reset(item[1]);return item[6]?custom(item,index):space(index);
  }
  activeIndex=index;
  const title=heading(item,false);
@@ -507,13 +537,16 @@ function watch(item,index=0,restart=false){
 }
 const eps=['Yörünge','Tutulma'],qualities=[2160,1440,1080,720,144];
 const url=(n,q)=>'/uzay'+(n+1)+'-'+q+'.mp4',storage=user=>caches.open('kryze-tv-media-'+user);
-function space(){
+function space(index){
  el(detail,'p','Kryze orijinal kısa dizisi · 1 sezon · 2 sessiz bölüm · 30 sn / bölüm');
  const poster=el(detail,'img');poster.src=original[3];poster.alt='';poster.style.cssText='width:100%;max-height:220px;object-fit:cover;border-radius:14px';
  if(!uid)return;
- const tools=row(detail),sel=el(tools,'select');sel.ariaLabel='İndirme ve izleme kalitesi';qualities.forEach(q=>sel.add(new Option(q===2160?"4K · 2160p":q+"p",q)));sel.value="1080";
+ const tools=row(detail);
+ watchlistButton(tools,original);
+ const sel=el(tools,'select');sel.ariaLabel='İndirme ve izleme kalitesi';qualities.forEach(q=>sel.add(new Option(q===2160?"4K · 2160p":q+"p",q)));const last=historyTV().find(r=>r.id===original[0]&&r.i===index);
+ sel.value=qualities.includes(Number(last?.q))?String(last.q):'1080';
  button(tools,'Sezon indir',()=>save([0,1],sel.value),'action');
- eps.forEach((name,i)=>{el(detail,'b',(i+1)+'. '+name);const r=row(detail);button(r,'İzle',()=>play(i,sel.value));button(r,'Bölüm indir',()=>save([i],sel.value))});
+ eps.forEach((name,i)=>{el(detail,'b',(i+1)+'. '+name);const r=row(detail);const at=position(original,i);button(r,at?'Devam et · '+timeText(at):'İzle',()=>play(i,sel.value));button(r,'Bölüm indir',()=>save([i],sel.value))});
  el(detail,'p','İndirilenler yalnızca bu cihazda saklanır. Site verilerini silersen kaybolur.').id='savedTV';
 }
 async function save(ids,q){
@@ -564,9 +597,19 @@ async function downloads(box){
 function play(i,q){
  intro('Kozmos · '+eps[i],async()=>{
  const mine=rev,src=url(i,q);let blob;
- try{const r=await (await storage(uid)).match(src);if(r)blob=await r.blob()}catch{}
+ try{
+   const cache=await storage(uid);
+   let r=await cache.match(src);
+   if(!r&&(offlineCatalog||!navigator.onLine)){
+     for(const saved of qualities){
+       r=await cache.match(url(i,saved));
+       if(r){q=saved;break}
+     }
+   }
+   if(r)blob=await r.blob();
+ }catch{}
  if(mine!==rev||!uid)return;
- if(!blob&&!navigator.onLine){el(detail,'p','Bu kalite indirilmedi. İndirdiklerim bölümünden kayıtlı sürümü seç.');return}
+ if(!blob&&!navigator.onLine){el(detail,'p','Bu bölüm cihazda kayıtlı değil. İnternet bağlantını kontrol et.');return}
  const video=el(detail,'video');video.controls=true;video.playsInline=true;video.autoplay=true;video.src=blob?(media=URL.createObjectURL(blob)):src;
  const start=position(original,i);
  video.onloadedmetadata=()=>{if(start)video.currentTime=start};
@@ -673,10 +716,10 @@ function downloadedTV(box,cache,keys){
 
 draw();const catalogReady=initLibrary();
 const F=await import('/site/fb.js');
-const auth=F.getAuth(F.getApps()[0]||F.initializeApp(window.KRYZE.firebase));
+auth=F.getAuth(F.getApps()[0]||F.initializeApp(window.KRYZE.firebase));
 F.onAuthStateChanged(auth,u=>{
  const next=u&&!u.isAnonymous?u.uid:'';
  if(next!==uid&&modal.open){stop();modal.close()}
  uid=next;setupAdmin(uid);$('account').textContent=uid?'Hesabım':'Giriş yap';
- if(uid&&pending){const next=pending;pending=null;next()}if(uid&&!navigator.onLine)cat='İndirdiklerim';draw()
+ if(uid&&pending){const next=pending;pending=null;next()}if(uid&&(offlineCatalog||!navigator.onLine))cat='İndirdiklerim';draw()
 });

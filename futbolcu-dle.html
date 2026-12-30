@@ -1,8 +1,8 @@
 <!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Futbolcu-DLE Pro</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#f6fff9;font:15px system-ui;background:radial-gradient(ellipse at 40% 0,#144849,transparent 64%),#06171e;min-height:100vh}main{max-width:920px;margin:auto;padding:16px}header,nav,.flex{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}header{padding-bottom:14px}strong{font:italic 900 clamp(23px,4vw,36px) system-ui;letter-spacing:-1.5px}em,b{color:#88ffac}button,select,input{border:1px solid #ffffff28;background:#102932;color:white;border-radius:10px;font:600 14px system-ui;padding:11px;cursor:pointer}.on,button:hover{background:#8bffac;color:#092126}#hero{background:linear-gradient(115deg,#0c635a,#06333a);padding:20px;border-radius:20px;border:1px solid #ffffff25;margin:15px 0;display:flex;align-items:center;gap:5%;overflow:hidden;position:relative}#hero:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(110deg,#fff0 0 60px,#ffffff06 61px 120px);pointer-events:none}#kit{width:29%;max-width:196px;aspect-ratio:1;display:grid;place-items:center;background:linear-gradient(90deg,#e2e9eb,#fff 44%,#e4eff0 45% 55%,#fff 56%);clip-path:polygon(32% 5%,41% 14%,59% 14%,68% 5%,100% 22%,90% 47%,78% 42%,78% 96%,22% 96%,22% 42%,10% 47%,0 22%);font:bold clamp(30px,7vw,66px) system-ui;color:#0d403c;transform:rotate(-9deg)}article{width:65%}h1{font-size:clamp(21px,4vw,40px);margin:8px 0;line-height:1.05}p{line-height:1.6}input{display:block;width:100%;font-size:17px;padding:15px;outline-color:#84ffb2;background:#fff;color:#092126}#matches{display:grid;max-height:220px;overflow:auto}#matches button{text-align:left}.line{display:grid;grid-template-columns:1.5fr 1.3fr repeat(4,.7fr);gap:4px;margin-top:6px;font-size:clamp(10px,2.4vw,14px)}.line span{padding:10px 1px;background:#243c48;text-align:center;overflow-wrap:anywhere;border-radius:6px;align-content:center}.line .yes{background:#117052}#list{max-height:55vh;overflow:auto}small{color:#bbdcd5;letter-spacing:1px}dialog{background:#0d2830;color:white;border:1px solid #fff4;border-radius:14px;width:min(96%,800px)}dialog::backdrop{background:#000a}@media(max-width:540px){main{padding:9px}button,select{padding:9px 6px;font-size:12px}#hero{padding:13px}p{font-size:13px}header{justify-content:center}}
-</style><body><script src="/cihaz.js?v=merkez1"></script>
-<main><header><strong>FUTBOLCU-DLE <em>PRO</em></strong><nav><button id=roster>Kadro · 140</button><button id=stats>İstatistik</button><button onclick="info.showModal()">Kurallar</button></nav></header>
+</style><body><script src="/cihaz.js?v=festival1"></script>
+<main><header><a href="/#oyunlar" aria-label="Kryze oyunlarına dön" title="Oyunlara dön" style="font:bold 22px system-ui;text-decoration:none;color:inherit;display:grid;place-items:center;min-width:36px;min-height:38px;border:1px solid #ffffff40;border-radius:12px">‹</a><strong>FUTBOLCU-DLE <em>PRO</em></strong><nav><button id=roster>Kadro · 140</button><button id=stats>İstatistik</button><button onclick="info.showModal()">Kurallar</button></nav></header>
 <div class=flex><nav><button id=series class=on>Seri mod</button><button id=daily>Günlük</button><select id=liga></select></nav><button id=pass>Pas geç</button></div>
 <div id=hero><div id=kit>?</div><article><small id=meta></small><h1 id=titleF></h1><b id=rights></b><p id=hint></p><button id=nextF hidden>Yeni tur</button></article></div>
 <input type=search id=search autocomplete=off placeholder="Futbolcu adı yaz (Arda, Messi, Hagi…)"><div id=matches></div><div id=historyF></div></main>
@@ -37,7 +37,7 @@ function line(row,target){
 }
 function draw(){
  let r=all[game.id],n=game.tries.length,e=!!game.end
- search.value='';matches.replaceChildren();search.hidden=pass.hidden=e;nextF.hidden=!e
+ pass.textContent=dailyMode?'Cevabı göster':'Turu geç';search.value='';matches.replaceChildren();search.hidden=pass.hidden=e;nextF.hidden=!e
  meta.textContent=(dailyMode?'GÜNLÜK':'SERİ')+'  /  '+(duo?'SKOR '+score.win.join(' – '):'ÜST ÜSTE '+score.streak)
  titleF.textContent=e?r[0]:'Gizemli futbolcu'
  rights.textContent=e?game.end:(duo?((n+game.start)%2+1)+'. oyuncu · ':'')+(8-n)+' tahmin hakkı'
@@ -47,8 +47,23 @@ function draw(){
  historyF.replaceChildren(line(['İsim','Kulüp','Mevki','No','Yaş','Ayak']),...game.tries.filter(i=>i>=0).reverse().map(i=>line(all[i],r)))
 }
 search.oninput=()=>{matches.replaceChildren();if(!search.value.trim())return;all.forEach((r,i)=>{if(matches.children.length<8&&!game.tries.includes(i)&&norm(r[0]).includes(norm(search.value.trim()))&&(dailyMode||!+liga.value||r[6]===+liga.value)){let b=document.createElement('button');b.textContent=r[0]+' · '+r[1];b.onclick=()=>pick(i);matches.append(b)}});if(!matches.children.length)matches.textContent='Bu havuzda başka bir isim dene.'}
-search.onkeydown=e=>{if(e.key==='Enter')matches.firstElementChild?.click()}
-pass.onclick=()=>pick(-1);daily.onclick=()=>start(true);series.onclick=()=>{if(dailyMode)start()};liga.onchange=()=>{pool=[];start()};nextF.onclick=()=>start()
+let activeMatch=0;
+search.addEventListener('input',()=>{activeMatch=0;highlight()});
+function highlight(){Array.from(matches.children).forEach((v,i)=>{v.style.outline=i===activeMatch?'2px solid #4bdfba':'';v.style.outlineOffset='-2px'})}
+search.onkeydown=e=>{
+ const count=matches.children.length;
+ if(e.key==='Escape'){search.value='';matches.replaceChildren();return}
+ if(!count)return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();activeMatch=(activeMatch+count+(e.key==='ArrowDown'?1:-1))%count;highlight();matches.children[activeMatch].scrollIntoView({block:'nearest'})}
+ if(e.key==='Enter'&&!e.repeat)matches.children[activeMatch]?.click()
+}
+const skip=document.createElement('dialog');
+skip.setAttribute('aria-labelledby','skip-title');
+skip.innerHTML='<h2 id="skip-title">Günlük turu bitir?</h2><p>Doğru cevap açıklanacak. Yeni günlük tur yarın açılır.</p><form method="dialog"><button value="cancel" autofocus>Vazgeç</button> <button value="end">Cevabı göster</button></form>';
+document.body.append(skip);
+pass.onclick=()=>{if(!dailyMode)return pick(-1);skip.returnValue='';skip.showModal()};
+skip.onclose=()=>{if(skip.returnValue==='end'&&dailyMode&&!game.end)pick(-1)};
+daily.onclick=()=>start(true);series.onclick=()=>{if(dailyMode)start()};liga.onchange=()=>{pool=[];start()};nextF.onclick=()=>start()
 query.oninput=()=>list.replaceChildren(...all.filter(r=>norm(r.join(' ')).includes(norm(query.value))).map(r=>line(r)))
 roster.onclick=()=>{subtitle.textContent='Kadro · 140';query.hidden=false;query.value='';query.oninput();details.showModal()}
 stats.onclick=()=>{query.hidden=true;subtitle.textContent='İstatistik';list.textContent='Oynanan tur '+score.round+' · Galibiyet '+(duo?score.win.join(' – '):score.win[0])+' · Seri '+score.streak;details.showModal()}
