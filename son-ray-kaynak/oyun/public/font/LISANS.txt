@@ -1,0 +1,3 @@
+Tozluca: Rye (Copyright (c) 2010 by Sorkin Type Co) yazı tipinden türetildi; ğ, Ğ, ş, Ş, İ harfleri eklendi. SIL Open Font License 1.1.
+Zilla Slab: Copyright (c) 2017 The Mozilla Foundation. SIL Open Font License 1.1.
+Lisans metni: https://openfontlicense.org

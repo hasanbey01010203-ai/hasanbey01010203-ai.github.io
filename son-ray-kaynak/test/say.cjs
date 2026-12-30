@@ -1,0 +1,8 @@
+const { ac } = require('./ort.cjs');
+(async () => {
+  const p = await ac({ tel: 1 }), c = await p.context().newCDPSession(p); const t = (type, pts) => c.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y, id]) => ({ x, y, id })) });
+  await p.evaluate(() => { O.basla(3); O.git(.5); O.ciz(); }); 
+  await t('touchStart', [[600, 200, 2]]); await t('touchMove', [[520, 190, 2]]); await p.waitForTimeout(150); const a = await p.evaluate(() => [O.oy.o.yaw, O.G.bx]); await p.evaluate(() => O.git(.1)); console.log('bakış', a, await p.evaluate(() => O.oy.o.yaw)); await t('touchEnd', []); await p.waitForTimeout(100);
+  const b = await p.locator('#menud').boundingBox(); console.log(b, await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.outerHTML.slice(0, 80), [b.x + 20, b.y + 20])); await t('touchStart', [[b.x + 20, b.y + 20, 3]]); await t('touchEnd', []); await p.waitForTimeout(500); console.log('pencere', await p.evaluate(() => O.ay.pen?.ad)); await p.screenshot({ path: 'say.png' });
+  console.log(await p.evaluate(() => { O.ay.pen && O.devam(); O.kaliteSec('1'); O.git(.3); const L = []; O.sahne.traverse(o => { if (o.isMesh && o.visible) { const n = (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); L.push([Math.round(n), o.isInstancedMesh ? Object.entries(O.dunya.doga).find(([k, d]) => d.m === o)?.[0] : o.parent?.type + ' ' + (o.castShadow ? 'g' : ''), o.isInstancedMesh ? o.count : '', o.castShadow]); } }); return JSON.stringify(L.sort((a, b) => b[0] - a[0]).slice(0, 28)); })); await p.b.close();
+})();

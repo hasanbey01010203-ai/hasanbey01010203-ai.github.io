@@ -1,7 +1,8 @@
 // Her oyundan önce telif uyarısını onaylatır, sonra sorar: telefon mu, bilgisayar mı; tek kişilik mi, çok oyunculu mu? Site ve bütün oyunlar bu dosyayı kullanır.
 // Oyunlar sonucu window.KRYZE_C içinden okur: { cihaz: 'pc' | 'mobil', mod: 'tek' | 'cok', yeni: bu oyunda seçim ilk kez ya da değişti, guc: 0 zayıf, 1 orta, 2 güçlü ekran kartı }
 (() => {
-  const q = new URLSearchParams(location.search), site = document.currentScript?.dataset.site !== undefined, sec = q.get('cihaz'), davet = !!q.get('oda') || q.get('kur')==='1', mod = davet ? 'cok' : q.get('mod');
+  const OTO = location.pathname.split('/')[1] === 'son-ray'; // cihazı kendisi anlar: yalnız telif onayı istenir
+  const q = new URLSearchParams(location.search), site = document.currentScript?.dataset.site !== undefined, sec = q.get('cihaz') || (OTO ? (matchMedia('(pointer:coarse)').matches ? 'mobil' : 'pc') : null), davet = !!q.get('oda') || q.get('kur')==='1', mod = davet ? 'cok' : q.get('mod') || (OTO ? 'tek' : null);
   const oku = k => { try { return localStorage.getItem(k); } catch { return null; } }, yaz = (k, v) => { try { localStorage.setItem(k, v); } catch { /* gizli pencere */ } };
   const ek = (u, c, m) => { const a = new URL(u, location.href); a.searchParams.set('cihaz', c); a.searchParams.set('mod', m); return a.href; };
   // telif onayı: oyuna her girişte istenir; aynı sekmede sayfa yenilenince tekrar sorulmaz
@@ -13,7 +14,7 @@
   // ortak Roblox tarzı görünüş: oyunun kendi stilinden sonra gelsin diye en sona eklenir
   const stil = () => { if (site || document.querySelector('link[data-rb]')) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/site/roblox.css'; l.dataset.rb = ''; (document.head || document.documentElement).append(l); };
   if (!site) document.documentElement.dataset.rb = { 'hasan-cicek-satranc': 'satranc', 'cicek-moto': 'moto', 'hirt-simulator': 'hirt', 'ucak-atolyesi': 'ucak', 'honey-legends-simulator': 'honey' }[location.pathname.split('/')[1]] || location.pathname.split('/')[1];
-  const SADE = location.pathname.split('/')[1] === 'black-ridge'; // bu oyunun kendi sade görünüşü var
+  const SADE = OTO || location.pathname.split('/')[1] === 'black-ridge'; // bu oyunun kendi sade görünüşü var
   if (SADE) { /* ortak stil eklenmez */ } else if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', stil); } else stil();
   // banlı hesap: işareti site/ban.js yazar, ban bitince ya da yönetici kaldırınca kendiliğinden açılır
   const ban = () => { try { const b = JSON.parse(oku('kryze-ban')); return b && (!b.bit || b.bit > Date.now()) ? b : null; } catch { return null; } };
