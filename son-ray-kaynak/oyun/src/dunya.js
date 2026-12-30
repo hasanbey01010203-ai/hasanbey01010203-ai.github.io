@@ -2,26 +2,30 @@
 import * as THREE from 'three';
 import { Yap, D, renk } from './yap.js';
 import { mal, ag, yaziGeo, yaziMal } from './malzeme.js';
-import { nokta, yer, ters, zemin, hamY, KOL, DS, KM, SON, ARALIK, ZEMIN, rast, tohum, BOLGE, bolgeNo, dereAt, gur, cl, lerp, yum } from './yol.js';
+import { nokta, yer, ters, zemin, hamY, KOL, DS, KM, SON, ARALIK, ZEMIN, rast, tohum, BOLGE, bolgeNo, dereAt, koyler, koyAt, gur, cl, lerp, yum } from './yol.js';
 import { DOGA, istasyon, siginak, kapiKanat, kulube, elektrikDirek, TEL, SIGINAK, R, ahir, araba, degirmen, carkGeo, korkuluk, saman } from './yapilar.js';
 import { kutuKaynak } from './fizik.js';
+import { BINA, SOKAK, KOY_AD, koyPlan, cekmeceGeo } from './kasaba.js';
 export const SIG_AD = ['Lonesome Well', 'Copper Ridge', 'Scorpion Flats', 'Broken Spur', 'Irongate', 'Timberline', 'Frostbite Pass', 'Silver Peak', 'Wolf Hollow', 'Blackwater', 'Mistwood', 'Gallows Creek', 'Ashfall', 'Last Ember'];
 const PAR = 100, V = () => new THREE.Vector3();
 export class Dunya {
   constructor(sahne) {
-    this.g = new THREE.Group(); sahne.add(this.g); this.P = new Map(); this.mer = V(); this.kapilar = new Map(); this.isiklar = []; this.etk = []; this.gorus = [2, 3]; this.doga = {};
+    this.g = new THREE.Group(); sahne.add(this.g); this.P = new Map(); this.Koy = new Map(); this.mer = V(); this.kapilar = new Map(); this.isiklar = []; this.etk = []; this.gorus = [2, 3]; this.doga = {};
     for (const [k, f] of Object.entries(DOGA)) { const y = new Yap(); f(y); const m = new THREE.InstancedMesh(y.geo(), mal, k === 'ot' ? 1100 : k === 'cali' ? 360 : k === 'misir' ? 900 : 260); m.count = 0; m.frustumCulled = false; m.castShadow = k !== 'ot' && k !== 'misir'; m.receiveShadow = true; m.setColorAt(0, new THREE.Color(1, 1, 1)); this.g.add(m); this.doga[k] = { m, kol: y.kol }; }
     { const y = new Yap(); elektrikDirek(y); this.direkGeo = y.geo(); this.direkKol = y.kol; const m = new THREE.InstancedMesh(this.direkGeo, mal, 40); m.count = 0; m.frustumCulled = false; m.castShadow = true; this.g.add(m); this.doga.direk = { m, kol: y.kol }; }
-    kutuKaynak.dunya = (x, z) => { const s = ters(x, z, this._s ??= {}).s, i = Math.floor(s / PAR), L = this._l ??= []; L.length = 0; for (let k = i - 1; k <= i + 1; k++) { const p = this.P.get(k); if (p && (k === i || Math.abs(s - (k > i ? k * PAR : (k + 1) * PAR)) < 14)) L.push(p.kol); } return L; };
+    kutuKaynak.dunya = (x, z) => { const s = ters(x, z, this._s ??= {}).s, i = Math.floor(s / PAR), L = this._l ??= []; L.length = 0; for (let k = i - 1; k <= i + 1; k++) { const p = this.P.get(k); if (p && (k === i || Math.abs(s - (k > i ? k * PAR : (k + 1) * PAR)) < 14)) L.push(p.kol); } for (const t of this.Koy.values()) for (const b of t.bin) if (Math.abs(b.x - x) < b.r + 6 && Math.abs(b.z - z) < b.r + 6) L.push(b.kol); return L; };
+    kutuKaynak.uzun = (a, b) => { const L = []; for (const k of new Set([Math.floor(ters(a.x, a.z, this._s ??= {}).s / PAR), Math.floor(ters(b.x, b.z, this._s).s / PAR)])) { const p = this.P.get(k); if (p) L.push(p.kol); } for (const t of this.Koy.values()) for (const q of t.bin) { const x = q.x - a.x, z = q.z - a.z, dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, e = cl((x * dx + z * dz) / l, 0, l); if (Math.hypot(x - dx / l * e, z - dz / l * e) < q.r + 1) L.push(q.kol); } return L; };
+    this.cekG = {}; for (const t of ['komodin', 'sandik', 'cekmece']) { const y = new Yap(); cekmeceGeo(y, t); this.cekG[t] = y.geo(); this.cekG[t].ortak = 1; }
   }
-  temizle() { for (const k of [...this.P.keys()]) this.sil(k); this.kirli = 1; }
+  temizle() { for (const k of [...this.P.keys()]) this.sil(k); for (const n of [...this.Koy.keys()]) this.koySil(n); this.kirli = 1; }
   // merkez oyuncuya yakın tutulur: uzakta titreme olmaz
-  merkez(x, z) { if (Math.hypot(x - this.mer.x, z - this.mer.z) < 300) return false; this.mer.set(Math.round(x), 0, Math.round(z)); for (const p of this.P.values()) p.g.position.copy(p.o).sub(this.mer); this.dogaKur(); return true; }
+  merkez(x, z) { if (Math.hypot(x - this.mer.x, z - this.mer.z) < 300) return false; this.mer.set(Math.round(x), 0, Math.round(z)); for (const p of this.P.values()) p.g.position.copy(p.o).sub(this.mer); for (const p of this.Koy.values()) p.g.position.copy(p.o).sub(this.mer); this.dogaKur(); return true; }
   guncelle(s, hepsi) {
     this._sonS = s; const i = Math.floor(s / PAR), a = Math.max(-2, i - this.gorus[0]), b = Math.min(Math.floor(SON / PAR) + 3, i + this.gorus[1]); let d = 0;
     for (const k of [...this.P.keys()]) if (k < a - 1 || k > b + 1) { this.sil(k); d = 1; }
     const L = []; for (let k = a; k <= b; k++) if (!this.P.has(k)) L.push(k); L.sort((x, y) => Math.abs(x - i) - Math.abs(y - i)); for (const k of hepsi ? L : L.slice(0, 1)) { this.kur(k); d = 1; }
-    if (this._i !== i) { this._i = i; d = 1; } if (d) { this.isiklar = []; this.etk = []; for (const p of this.P.values()) { this.isiklar.push(...p.isik); this.etk.push(...p.etk); } this.dogaKur(); } return L.length;
+    for (const K of koyler()) { const u = K.s - s, t = this.Koy.get(K.no); if (!t && u < 330 && u > -230) this.koyKur(K); else if (t && (u > 400 || u < -290)) { this.koySil(K.no); d = 1; } } for (const t of this.Koy.values()) while (t.q.length) { t.q.shift()(); d = 1; if (!hepsi) break; }
+    if (this._i !== i) { this._i = i; d = 1; } if (d) { this.isiklar = []; this.etk = []; for (const p of this.P.values()) { this.isiklar.push(...p.isik); this.etk.push(...p.etk); } for (const p of this.Koy.values()) { this.isiklar.push(...p.isik); this.etk.push(...p.etk); } this.dogaKur(); } return L.length;
   }
   sil(k) { const p = this.P.get(k); p.g.traverse(o => o.geometry && o.geometry !== this.direkGeo && o.geometry.dispose()); this.g.remove(p.g); this.P.delete(k); for (const [n, q] of this.kapilar) if (q.par === k) this.kapilar.delete(n); }
   kur(k) {
@@ -29,8 +33,8 @@ export class Dunya {
     g.position.copy(org).sub(this.mer); this.arazi(k, s0, org, p, y); this.ray(k, s0, org, p, y); g.add(ag(y)); g.children[0].govde.castShadow = false; p.kol.push(...this.tasi(y.kol, org));
     // duraklar
     const S = Math.round((s0 + 50) / ARALIK) * ARALIK; for (const m of [S]) { if (Math.floor((m - 50) / PAR) === k || Math.floor(m / PAR) === k) { if (m === 0 && Math.floor((m - 50) / PAR) === k) this.yapi(p, g, 0, y => { const B = {}; istasyon(y, B); return B; }, 'ist0'); if (m > 0 && m < SON && Math.floor((m - 50) / PAR) === k) this.siginakKur(p, g, m); } }
-    if (k === 0 || (k > 3 && k % 10 === 5 && bolgeNo(s0) < 3)) this.ciftlik(p, g, k, r); if (!p.durak) { const j = k % (ARALIK / PAR); if (k >= 0 && (j === 2 || j === 4 || j === 7)) this.kulubeKur(p, g, k, r); this.dogaSec(p, k, s0, r); } else this.dogaSec(p, k, s0, r);
-    this.direkler(p, s0, org, g); this.g.add(g); this.P.set(k, p); this.yeniParca?.(k, p);
+    if (k === 0 || (k > 3 && k % 10 === 5 && bolgeNo(s0) < 3)) this.ciftlik(p, g, k, r); if (!p.durak) { const j = k % (ARALIK / PAR); if (k >= 0 && (j === 1 || j === 4 || j === 6)) this.kulubeKur(p, g, k, r); this.dogaSec(p, k, s0, r); } else this.dogaSec(p, k, s0, r);
+    this.yabani(p, k, r); this.direkler(p, s0, org, g); this.g.add(g); this.P.set(k, p); this.yeniParca?.(k, p);
   }
   tasi(L, o) { for (const k of L) { k.x += o.x; k.y += o.y; k.z += o.z; } return L; }
   // sabit çerçeveli yapı: s konumunda, x = raya göre sağ
@@ -38,7 +42,31 @@ export class Dunya {
     const n = yer(s, u), h = dy ?? (nokta(s).y + ZEMIN), y = new Yap(); y.it(n.x - p.o.x, h, n.z - p.o.z, n.yaw + ry); const M = y.M.clone(), B = f(y) || {}; y.cek(); const a = ag(y); g.add(a); p.kol.push(...this.tasi(y.kol, p.o));
     const d = v => new THREE.Vector3(...v).applyMatrix4(M).add(p.o); for (const q of B.isik || []) if (q) p.isik.push({ p: d(q), g: 1 }); if (B.ates) p.isik.push({ p: d(B.ates), g: 1.6, ates: 1 });
     if (B.telgraf) p.etk.push({ id: 'telgraf' + s, tip: 'telgraf', s, p: d(B.telgraf), r: 1.1 }); if (B.sandik) p.etk.push({ id: 'sandik' + s, tip: 'sandik', s, p: d(B.sandik).setY(d(B.sandik).y + .9), r: 1 }); if (B.kol) p.etk.push({ id: 'kol' + s, tip: 'kapikol', s, p: d(B.kol).setY(d(B.kol).y + 1.25), r: .9 });
-    for (const [t, ...q] of B.esya || []) p.esya.push([t, d(q)]); B.d = d; B.M = M; return B;
+    for (const [t, x, y, z] of B.etk || []) p.etk.push({ id: t + s, tip: t, s, p: d([x, y, z]) }); for (const [t, ...q] of B.esya || []) p.esya.push([t, d(q)]); B.d = d; B.M = M; return B;
+  }
+  // ---- köy: her karede bir bina kurulur, takılma olmaz ----
+  koyKur(K) {
+    const o = nokta(K.s), t = { g: new THREE.Group(), o: new THREE.Vector3(o.x, 0, o.z), kol: [], isik: [], etk: [], esya: [], canli: [], bin: [], q: [], K }, pl = koyPlan(K, tohum), Z = (s, u) => nokta(s).y + zemin(s, u); t.g.position.copy(t.o).sub(this.mer); this.g.add(t.g); this.Koy.set(K.no, t);
+    const topla = (B, s, u, r) => { const n = yer(s, u); t.bin.push({ kol: t.kol.splice(0), x: n.x, z: n.z, r, ...B }); }; let dn = 0;
+    pl.L.forEach((q, i) => t.q.push(() => {
+      const s = K.s + q.s, u = K.yn * q.u, r = rast(tohum * 13 + K.no * 71 + i * 7), B = this.yapi(t, t.g, s, y => { const B = {}; BINA[q.b](y, B, r, K.no); return B; }, 'koy', u, -K.yn * Math.PI / 2 + q.ry, Math.max(Z(s - 4, u), Z(s + 4, u), Z(s, u + 4), Z(s, u - 4)) + .1), yw = nokta(s).yaw - K.yn * Math.PI / 2 + q.ry; topla({ ic: B.ic, c: Math.cos(yw), s: Math.sin(yw), w: B.ic.w, d: B.ic.d, kx: B.ic.kx }, s, u, 10.5);
+      for (const [x, a, z, ry, tur] of B.dolap || []) { const no = (K.no >> 1) * 1e5 + K.no * 100 + dn++, c = new THREE.Group(), m = new THREE.Mesh(this.cekG[tur], mal), h = tur === 'sandik' ? .31 : 0; c.applyMatrix4(B.M); m.castShadow = true; m.position.set(x, a + h, z).add(new THREE.Vector3(0, 0, tur === 'sandik' ? -.3 : 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry)); m.rotation.y = ry; c.add(m); t.g.add(c); const on = .3, D3 = (e, b) => B.d([x + Math.sin(ry) * e, a + b, z + Math.cos(ry) * e]); t.etk.push({ id: 'd' + no, tip: 'dolap', no, p: D3(on, tur === 'sandik' ? .4 : .6), cik: D3(.62, .5), m, tur, ry, z0: m.position.clone(), a: 0 }); }
+      if (B.kasa) { const y = new Yap(); y.kutu(.72, 0, 0, 1.44, 1.6, .14, 0x4b555e, D.metal); y.kutu(.72, .1, .06, 1.2, 1.4, .06, 0x39424a, D.metal); y.sil(.62, .8, .09, .2, .05, R.sari, D.metal, { eks: 'z', n: 14, rx: 0 }); for (let i = 0; i < 4; i++) { const e = i * Math.PI / 4; y.cubuk([.62 - Math.cos(e) * .24, .8 - Math.sin(e) * .24, .16], [.62 + Math.cos(e) * .24, .8 + Math.sin(e) * .24, .16], .035, R.sari, D.metal); } y.kutu(1.12, .85, .1, .24, .32, .04, 0x1b2024, D.metal); for (let i = 0; i < 9; i++) y.kutu(1.05 + (i % 3) * .07, .89 + (i / 3 | 0) * .09, .13, .045, .055, .015, R.krem, 0); y.kutu(.06, .25, .06, .1, .24, .1, R.sari, D.metal); y.kutu(.06, 1.1, .06, .1, .24, .1, R.sari, D.metal); const m = ag(y), c = new THREE.Group(); c.applyMatrix4(B.M); const [x, a, z] = B.kasa; m.position.set(x - .72, a + .15, z + .52); c.add(m); t.g.add(c); t.etk.push({ id: 'kasa' + K.no, tip: 'kasa', no: K.no, p: B.d([x + .3, a + 1.1, z + .7]), cik: B.d([x, a + .1, z + 1.15]), dis: B.d([-2.6, .3, 7.4]), m, a: 0 }); t.kasaP = B.d([x, a, z]); }
+      for (const [tp, x, z] of B.canli || []) t.canli.push([tp || pl.tur(), B.d([x, .3, z]), { koy: K.no }]); this.yeniParca?.('koy' + K.no + '_' + i, { esya: t.esya.splice(0), canli: t.canli.splice(0) });
+    }));
+    pl.S.forEach(([ad, ds, u0, ry], i) => { const f = () => { const s = K.s + ds, u = K.yn * u0, r = rast(tohum + K.no * 37 + i); this.yapi(t, t.g, s, y => { SOKAK[ad](y, r, KOY_AD[K.no]); return ad === 'fener' ? { isik: [[.6, 2.6, 0]] } : {}; }, 'sokak', u, ad === 'levha' ? K.yn * -ry : -K.yn * Math.PI / 2 + ry, Z(s, u)); topla({}, s, u, ad === 'mezarlik' ? 8 : 3.5); }; if (i % 3 && t.q.son) { const g = t.q.son; t.q[t.q.length - 1] = t.q.son = () => { g(); f(); }; } else t.q.push(t.q.son = f); });
+    t.q.push(() => { for (const [tp, ds, u] of pl.C) { const n = yer(K.s + ds, K.yn * u); if (this.bina(n.x, n.z)) continue; t.canli.push([tp, new THREE.Vector3(n.x, n.ry + zemin(K.s + ds, K.yn * u) + .1, n.z), { koy: K.no }]); } this.yeniParca?.('koy' + K.no, { esya: [], canli: t.canli.splice(0) }); t.bitti = 1; });
+  }
+  koySil(n) { const t = this.Koy.get(n); t.g.traverse(o => o.geometry && !o.geometry.ortak && o.geometry.dispose()); this.g.remove(t.g); this.Koy.delete(n); }
+  // bu nokta hangi binanın içinde
+  bina(x, z) { for (const t of this.Koy.values()) for (const b of t.bin) { if (!b.ic) continue; const dx = x - b.x, dz = z - b.z; if (dx * dx + dz * dz > 90) continue; if (Math.abs(dx * b.c - dz * b.s) < b.w && Math.abs(dx * b.s + dz * b.c) < b.d) return b; } return null; }
+  // açılan dolap ve kasalar
+  acilan(S, dt) { for (const t of this.Koy.values()) for (const e of t.etk) { if (!e.m) continue; const h = e.tip === 'kasa' ? S.kasaAcik[e.no] : S.arandi[e.no]; const v = h ? 1 : 0; if (Math.abs(e.a - v) < .002) continue; e.a = lerp(e.a, v, 1 - Math.exp(-dt * 7)); if (e.tip === 'kasa') e.m.rotation.y = -e.a * 1.9; else if (e.tur === 'sandik') e.m.rotation.set(-e.a * 1.5, e.ry, 0, 'YXZ'); else e.m.position.set(e.z0.x + Math.sin(e.ry) * e.a * .24, e.z0.y, e.z0.z + Math.cos(e.ry) * e.a * .24); } }
+  // yaban atları, her 10 km'nin lanetli atı ve tek boynuzlu at
+  yabani(p, k, r) {
+    const s0 = k * PAR, leg = Math.floor(k / 10), j = ((k % 10) + 10) % 10; p.canli = []; if (k < 1 || s0 > SON - 300) return; const q = rast(tohum * 53 + leg * 911), d = dereAt(s0), koy = (tip, s, u, o) => { const n = yer(s, u); p.canli.push([tip, new THREE.Vector3(n.x, n.ry + zemin(s, u) + .1, n.z), o]); }, y1 = q() < .5 ? -1 : 1, y2 = q() < .5 ? -1 : 1, tk = q();
+    const so = d.s > leg * ARALIK + 480 ? d.s - d.w - 42 : d.s + d.w + 42; if (Math.floor(so / PAR) === k) koy('ozel', so, y1 * 27, { bolge: bolgeNo(s0) }); const st = leg * ARALIK + 866; if (Math.floor(st / PAR) === k && (leg === 0 || tk < .3)) koy('tek', st, y2 * 40);
+    if ((j === 1 && (leg === 0 || r() < .6)) || ((j === 5 || j === 9) && r() < .3)) { const n = 2 + (r() * 2 | 0), u = (r() < .5 ? -1 : 1) * (34 + r() * 14), s = s0 + 30 + r() * 30; if (Math.abs(s - dereAt(s).s) > dereAt(s).w + 14) for (let i = 0; i < n; i++) koy('at', s + i * 4, u + (r() - .5) * 8); } if (p.kulube && r() < .7) koy(r() < .8 ? 'zombi' : 'kosan', p.kulube[0] + 4, p.kulube[1] * .75);
   }
   siginakKur(p, g, s) {
     const no = s / KM, B = this.yapi(p, g, s, y => { const B = {}; siginak(y, B, no, SIG_AD[no / 10 - 1]); return B; }); p.durak = s;
@@ -103,11 +131,11 @@ export class Dunya {
   direkYer(s) { const S = Math.round(s / ARALIK) * ARALIK, d = Math.abs(s - S), u = S > 0 && d < 80 ? -27 - 1.5 : -8.6, a = yer(s, u); return { x: a.x, y: a.ry + zemin(s, u), z: a.z, yaw: a.yaw }; }
   dogaSec(p, k, s0, r) {
     const b = bolgeNo(s0), a = {}, B = BOLGE[b], kay = [B.kaya, B.kaya2], d = dereAt(s0 + 50), ekle = (t, s, u, o, rk) => { yer(s, u, a); p.doga.push([t, a.x, a.ry + zemin(s, u), a.z, r() * 6.28, o, rk]); if (this.doga[t].kol.length) for (const q of this.doga[t].kol) p.kol.push({ ...q, x: a.x, z: a.z, y: a.ry + zemin(s, u) + q.y * o, hx: q.hx * o * .85, hy: q.hy * o, hz: q.hz * o * .85, c: 1, s: 0, yaw: 0 }); };
-    const bos = (s, u, m) => { if (Math.abs(u) < 5 + m) return false; const S = Math.round(s / ARALIK) * ARALIK; if (Math.abs(s - S) < 54 + m && Math.abs(u) < 27 + m) return false; if (Math.abs(u + 8.6) < 1.2 + m && Math.abs(u) < 12) return false; if (p.cift && Math.abs(s - p.cift[0]) < 31 + m && Math.abs(u - p.cift[1]) < 15 + m) return false; if (p.kulube && Math.hypot(s - p.kulube[0], u - p.kulube[1]) < 7.5 + m) return false; if (Math.abs(s - d.s) < d.w + m && Math.abs(u) < 60) return false; return true; };
+    const bos = (s, u, m) => { if (Math.abs(u) < 5 + m) return false; const S = Math.round(s / ARALIK) * ARALIK; if (Math.abs(s - S) < 54 + m && Math.abs(u) < 27 + m) return false; if (Math.abs(u + 8.6) < 1.2 + m && Math.abs(u) < 12) return false; if (s > 0) { const K = koyAt(s), v = u * K.yn; if (Math.abs(s - K.s) < 60 + m && v > 6 - m && v < 60 + m) return false; } if (p.cift && Math.abs(s - p.cift[0]) < 31 + m && Math.abs(u - p.cift[1]) < 15 + m) return false; if (p.kulube && Math.hypot(s - p.kulube[0], u - p.kulube[1]) < 7.5 + m) return false; if (Math.abs(s - d.s) < d.w + m && Math.abs(u) < 60) return false; return true; };
     const at = (t, n, m, en, bo, rk, uz = 1.6) => { for (let i = 0; i < n; i++) { const s = s0 + r() * PAR, u = (r() < .5 ? -1 : 1) * (6 + Math.pow(r(), uz) * en); if (bos(s, u, m)) ekle(t, s, u, bo[0] + r() * (bo[1] - bo[0]), rk ? rk[r() * rk.length | 0] : 0xffffff); } };
     if (b === 0) { at('kaktus1', 9, .6, 100, [.75, 1.35]); at('kaktus2', 7, .4, 60, [.7, 1.3]); at('cali', 34, .4, 110, [.7, 1.5], [0x9c9a52, 0xa88a4a, 0x7f8a4c]); at('ot', 130, 0, 46, [.7, 1.4], [0xc7ab5a, 0xb59a4e, 0xd6bb6e]); at('agac', 1.6 * r() + .6, .8, 60, [.8, 1.3]); at('kemik', r() < .5 ? 1 : 0, .5, 26, [.8, 1.2]); }
     else { at('cali', 40, .4, 110, [.7, 1.5], b === 1 ? [0x7f8a4c, 0x94904e] : b === 3 ? [0x46603a, 0x3b5233] : [0x6b625a, 0x574d47]); at('ot', 90, 0, 60, [.8, 1.6], b === 1 ? [0xbda85c, 0xa89a52] : b === 3 ? [0x5b7040, 0x4c6038] : [0x8a7a6a, 0x6d5f55]); at('agac', 6, .8, 90, [.8, 1.6]); }
-    at('kaya1', 6, 1.4, 120, [.6, 1.6], kay); at('kaya2', 20, .5, 100, [.5, 1.6], kay); { const n = r() < .55 ? 1 : 2; for (let i = 0; i < n; i++) { const s = s0 + r() * PAR, u = (r() < .5 ? -1 : 1) * (55 + r() * 110); ekle('kaya3', s, u, .9 + r() * 1.5, kay[0]); } }
+    at('kaya1', 6, 1.4, 120, [.6, 1.6], kay); at('kaya2', 20, .5, 100, [.5, 1.6], kay); { const n = r() < .55 ? 1 : 2; for (let i = 0; i < n; i++) { const s = s0 + r() * PAR, u = (r() < .5 ? -1 : 1) * (55 + r() * 110), K = s > 0 && koyAt(s); if (!K || Math.abs(s - K.s) > 74 || u * K.yn < 0 || Math.abs(u) > 84) ekle('kaya3', s, u, .9 + r() * 1.5, kay[0]); } }
   }
   dogaKur() { // yakın parçaların doğasını toplu çizim listelerine yaz
     const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Vector3(0, 1, 0), s = V(), t = V(), c = new THREE.Color(), n = {}; for (const k in this.doga) n[k] = 0;

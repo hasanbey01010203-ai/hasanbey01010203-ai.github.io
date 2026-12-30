@@ -52,6 +52,14 @@ export function adim(o, dt, a) {
     }
   }
 }
+// uzun ışın: a'dan b'ye ilk kutunun uzaklığı, yoksa -1 (kurşun ve görüş için)
+const _d = v3(), _o = v3(), _q = v3();
+export function isin(a, b) {
+  _d.subVectors(b, a); const L = _d.length(); if (L < .01) return -1; _d.divideScalar(L); let en = L;
+  const bak = (k, o, q) => { const x = k.x - o.x, y = k.y - o.y, z = k.z - o.z, t = Math.max(0, Math.min(en, x * q.x + y * q.y + z * q.z)), R = k.hx + k.hy + k.hz, ex = x - q.x * t, ey = y - q.y * t, ez = z - q.z * t; if (ex * ex + ey * ey + ez * ez > R * R || k.kapali || k.mer) return; const ox = -(x * k.c - z * k.s), oz = -(x * k.s + z * k.c), dx = q.x * k.c - q.z * k.s, dz = q.x * k.s + q.z * k.c; let t0 = 0, t1 = en; for (let i = 0; i < 3; i++) { const p = i ? i === 1 ? -y : oz : ox, r = i ? i === 1 ? q.y : dz : dx, h = i ? i === 1 ? k.hy : k.hz : k.hx; if (Math.abs(r) < 1e-6) { if (Math.abs(p) > h) return; } else { let m = (-h - p) / r, n = (h - p) / r; if (m > n) { const c = m; m = n; n = c; } if (m > t0) t0 = m; if (n < t1) t1 = n; if (t0 > t1) return; } } if (t0 < en) en = t0; };
+  for (let i = 0; i < C.length; i++) { if (Math.hypot(C[i].x - a.x, C[i].z - a.z) > C[i].boy / 2 + 6 + L) continue; _o.copy(a).applyMatrix4(C[i].Mi); _q.copy(_d).transformDirection(C[i].Mi); for (const k of C[i].kol) bak(k, _o, _q); }
+  for (const L_ of kutuKaynak.uzun?.(a, b) || []) for (const k of L_) bak(k, a, _d); return en < L ? en : -1;
+}
 // görüş çizgisi üzerinde kutu var mı (etkileşim duvarın ardından çalışmasın)
 export function kesisir(a, b, atla) { // dünya koordinatı
   const d = _p.subVectors(b, a).clone(), L = d.length(); d.divideScalar(L); const bak = (k, f) => { if (k.kapali || k.mer || k === atla) return false; const o = yerele(f, a, _a).clone(), q = d.clone(); if (f >= 0) q.transformDirection(C[f].Mi); const x = o.x - k.x, y = o.y - k.y, z = o.z - k.z, ox = x * k.c - z * k.s, oz = x * k.s + z * k.c, dx = q.x * k.c - q.z * k.s, dz = q.x * k.s + q.z * k.c; let t0 = 0, t1 = L - .3; for (const [p, r, h] of [[ox, dx, k.hx], [y, q.y, k.hy], [oz, dz, k.hz]]) { if (Math.abs(r) < 1e-6) { if (Math.abs(p) > h) return false; } else { let m = (-h - p) / r, n = (h - p) / r; if (m > n) [m, n] = [n, m]; t0 = Math.max(t0, m); t1 = Math.min(t1, n); if (t0 > t1) return false; } } return t1 > .05; };

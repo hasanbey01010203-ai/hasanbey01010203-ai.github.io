@@ -21,3 +21,10 @@ BİTTİ: telefon+PC aynı odada 0→150; her 10 km kömürle geçilebilir; şifr
 - Grafik sade olabilir ama nesne "iki kutu" olmasın: tarla tarla gibi, her şey ne olduğu belli, biraz daha güzel.
 - Adlar beğenilmedi → özgün İngilizce adlar. Tren NIGHTHAWK, başlangıç Dusthaven, sığınak adları dunya.js SIG_AD. Yönergeler Türkçe kalır.
 - Meslekler: her birinin kendine özel gücü var. Werewolf gece güçlenir, Kızıl Ay'da çok güçlenir. Tablo deger.js MESLEK. Gunslinger, Doctor, Blacksmith silah/can/atölye gelince (3-5. aşama) açılacak; Werewolf pençe hasarı 3. aşamada.
+
+## EK İSTEK 2 (30 Aralık 2026) — sıra değişti
+- Sığınaklar arası yol boş kalmasın: yağmalanan zombi köyleri, öldürülen canavarlar, özel atlar ve tek boynuzlu at; bunların satıldığı yer. Dead Rails'in döngüsü aynen; ad, model, harita, ses özgün.
+- Bu yüzden 3. aşama ile 4. aşamanın yağma/satış kısmı, online odadan (2) önce yapılıyor.
+
+## EK İSTEK 3 (yapıldı): köyler, savaş, satış
+10 km'de iki zombi köyü (yağma, banka kasası), yabani / lanetli / tek boynuzlu atlar, silahlar, can, heybe, sığınakta Trading Post (satış) ve General Store (alışveriş), sığınakta kayıt. Online bundan sonraki aşama.

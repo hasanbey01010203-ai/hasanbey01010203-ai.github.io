@@ -19,16 +19,19 @@ export function yer(s, u, o = {}) { nokta(s, _n); o.x = _n.x + _n.cs * u; o.z = 
 export function ters(x, z, o = {}) { let a = 0, b = N - 1; while (b - a > 1) { const m = a + b >> 1; if (Z[m] > z) a = m; else b = m; } let s = T0 + a * AD; for (let k = 0; k < 7; k++) { nokta(s, _n); const d = (x - _n.x) * _n.sn - (z - _n.z) * _n.cs; s += d * .9; if (Math.abs(d) < 1e-4) break; } nokta(s, _n); o.s = s; o.u = (x - _n.x) * _n.cs + (z - _n.z) * _n.sn; return o; }
 
 // ---- arazi ----
-export let tohum = 1; const DERE = [];
+export let tohum = 1; const DERE = [], KOY = [];
 export function kur(t) {
-  tohum = t; DERE.length = 0; const r = rast(t * 7 + 11);
+  tohum = t; DERE.length = KOY.length = 0; const r = rast(t * 7 + 11);
   for (let i = 0; i < 15; i++) DERE.push({ s: i * ARALIK + 340 + r() * 300, w: 15 + r() * 8, d: 9 + r() * 4 }); // her 10 km'de bir köprü
+  for (let i = 0; i < 30; i++) KOY.push({ no: i, s: (i >> 1) * ARALIK + (i % 2 ? 762 : 250) + (r() - .5) * 22, yn: r() < .5 ? -1 : 1 }); // iki sığınak arasında iki köy
 }
-export const dereler = () => DERE;
+export const dereler = () => DERE, koyler = () => KOY;
+export const koyAt = s => KOY[cl(Math.floor(s / ARALIK) * 2 + (((s % ARALIK) + ARALIK) % ARALIK > 500 ? 1 : 0), 0, 29)];
+const kpad = (s, u) => { if (s < 0) return 0; const k = koyAt(s), d = Math.abs(s - k.s); if (d > 76) return 0; const v = u * k.yn; return (1 - yum((d - 53) / 23)) * (v > 0 ? 1 - yum((v - 60) / 24) : 1 - yum((-v - 12) / 20)); };
 export const dereAt = s => DERE[cl(Math.floor(s / ARALIK), 0, 14)];
 const pad = (s, a) => { const d = Math.abs(s - Math.round(s / ARALIK) * ARALIK); return (1 - yum((d - 52) / 26)) * (1 - yum((a - 32) / 22)); };
 function ham(s, u) {
-  const a = Math.abs(u), p = s > SON - 200 || s < -200 ? 1 : 1 - pad(s, a), k = yum((a - 6) / 26) * p, o = tohum % 977;
+  const a = Math.abs(u), p = s > SON - 200 || s < -200 ? 1 : 1 - Math.max(pad(s, a), kpad(s, u)), k = yum((a - 6) / 26) * p, o = tohum % 977;
   let h = ZEMIN - .16 * yum((a - 2.6) / 1.4) * (1 - yum((a - 5) / 3)) * p; if (k > 0) h += k * ((gur(s / 44 + o, u / 44) - .42) * 5.5 + (gur(s / 15 + 90, u / 15 + o) - .5) * 1.3);
   if (a > 70) h += yum((a - 70) / 110) * (6 + 24 * gur(s / 90 + 33, u / 90 + o)) * (.45 + .55 * p);
   const d = dereAt(s), e = Math.abs(s + (gur(u / 30, o) - .5) * 9 * cl(a / 14) - d.s); if (e < d.w) h -= d.d * yum((d.w - e) / (d.w * .62)); return h;

@@ -8,7 +8,7 @@ export class Oyuncu {
   constructor(kam) { this.K = kam; this.o = { f: -1, p: V(), v: V(), yaw: 0, yer: 0, bas: 0 }; this.pitch = 0; this.can = O_.can; this.egik = new THREE.Quaternion(); this.sal = 0; this.salF = 0; this.dal = 0; this.sars = 0; this.ic = 0; this.goz = V(); this.sur = 0; this.gorus = 75; this.kat = { kos: 1, zipla: 1 }; this.adimS = 0; this.asagi = 0; }
   koy(f, p, yaw = 0) { const o = this.o; o.f = f; o.p.copy(p); o.v.set(0, 0, 0); o.yaw = yaw; o.yer = 0; o.bas = 0; this.pitch = 0; }
   get dunyaYer() { return dunyaya(this.o.f, this.o.p, _a.clone()); }
-  bak(G) { this.o.yaw -= G.bx; this.pitch = cl(this.pitch - G.by * (G.ayar.ters ? -1 : 1), -1.5, 1.5); }
+  bak(G) { const z = this.zum ?? 1; this.o.yaw -= G.bx * z; this.pitch = cl(this.pitch - G.by * z * (G.ayar.ters ? -1 : 1), -1.5, 1.5); }
   // surucu: {p: vagon 0 yereli} ise orada durur
   guncelle(dt, G, serbest, surucu) {
     const o = this.o; if (serbest) this.bak(G); const y = serbest ? G.yon() : { x: 0, y: 0, kos: false }; let hx = 0, hz = 0;
@@ -25,6 +25,6 @@ export class Oyuncu {
     const ek = o.f >= 0 ? _q.setFromRotationMatrix(C[o.f].M) : _q.identity(), yaw = o.f >= 0 ? C[o.f].yaw : 0; _y.setFromAxisAngle(Y, -yaw); const eg = ek.multiply(_y); this.egik.slerp(eg, 1 - Math.exp(-dt * 12)); // vagonun eğimi yumuşak gelir
     const p = dunyaya(o.f, o.p, this.goz); p.y += O_.goz - o.bas + this.dal + Math.abs(Math.sin(this.sal)) * .045 * this.salF; const r = this.sars; this.K.quaternion.copy(this.egik).multiply(_y.setFromEuler(_e.set(this.pitch + (Math.random() - .5) * r * .03, o.yaw + yaw + (Math.random() - .5) * r * .03, Math.cos(this.sal) * .0045 * this.salF - (y.x || 0) * .008, 'YXZ'))); this.K.position.copy(p); // çizimde merkez çıkarılır
     this.icT = (this.icT || 0) - dt; if (this.icT < 0) { this.icT = .18; this.kapali = kesisir(p, _a.copy(p).setY(p.y + 7)) ? 1 : 0; } this.ic = lerp(this.ic, this.kapali || 0, 1 - Math.exp(-dt * 5));
-    const f = this.gorus + (this.kosuyor && this.hizi > 5 ? 5 : 0); if (Math.abs(this.K.fov - f) > .05) { this.K.fov = lerp(this.K.fov, f, 1 - Math.exp(-dt * 8)); this.K.updateProjectionMatrix(); }
+    const f = this.gorus * (this.zum ?? 1) + (this.kosuyor && this.hizi > 5 ? 5 : 0); if (Math.abs(this.K.fov - f) > .05) { this.K.fov = lerp(this.K.fov, f, 1 - Math.exp(-dt * 14)); this.K.updateProjectionMatrix(); }
   }
 }
