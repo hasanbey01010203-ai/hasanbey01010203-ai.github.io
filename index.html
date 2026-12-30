@@ -72,7 +72,7 @@
 @media(max-width:360px){#app-bar img{display:none}}
 @media(display-mode:standalone){#app-bar{display:none}}
 </style>
-<link rel="stylesheet" href="/ktv.css?v=10">
+<link rel="stylesheet" href="/ktv.css?v=20">
 <script>
 document.documentElement.dataset.zone='start';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/kryze-worker.js').catch(()=>{});
@@ -83,10 +83,10 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('/kryze-worker.
 <button id="tvGo"><svg viewBox="0 0 48 48"><rect x="4" y="9" width="40" height="29" rx="6"/><path d="M20 17v13l11-6.5Z M16 43h16"/></svg><b>Kryze TV</b>Film, dizi ve anime için geldim</button>
 </div>
 <div id="tv">
-<div class="tvhead"><strong>KRYZE <i>TV</i></strong><button id="account">Giriş yap</button></div>
-<div id="tvInstall"></div>
+<div class="tvust"><div class="tvhead"><strong>KRYZE <i>TV</i></strong><button id="account">Giriş yap</button></div>
+<div class="tvtools"><input id="findTV" type="search" placeholder="Film, dizi veya anime ara" aria-label="Katalogda ara"><div id="genres"></div></div></div>
 <div id="lead"></div>
-<div class="tvtools"><input id="findTV" type="search" placeholder="Film, dizi veya anime ara" aria-label="Katalogda ara"><div id="genres"></div></div>
+<div id="tvInstall"></div>
 <p id="summary" role="status">Katalog açılıyor…</p><div id="covers"></div><button id="moreTV" hidden>Daha fazla göster</button>
 <dialog id="showTV"><button id="closeTV" aria-label="Kapat">×</button><div id="detail"></div></dialog>
 </div>
@@ -150,7 +150,7 @@ const root=document.documentElement,game=document.querySelector('#gamesGo'),tv=d
 game.onclick=()=>{root.dataset.zone="games";game.blur();scrollTo(0,0)};
 tv.onclick=()=>{root.dataset.zone="tv";document.title='Kryze TV';scrollTo(0,0);
  document.querySelector('#tvInstall').append(document.querySelector('#app-bar'));
- import('/ktv.js?v=10').catch(()=>{document.querySelector('#summary').textContent="TV açılamadı. İnternete bağlanıp yeniden dene."})};
+ import('/ktv.js?v=20').catch(()=>{document.querySelector('#summary').textContent="TV açılamadı. İnternete bağlanıp yeniden dene."})};
 if(new URLSearchParams(location.search).get('vitrin')==='yeni')tv.click();else if(performance.getEntriesByType('navigation')[0]?.type!=='reload'&&(location.hash||location.search.includes('giris')||document.referrer.startsWith(location.origin+'/')&&new URL(document.referrer).pathname!=='/'))game.click();
 })();
 </script></body>
