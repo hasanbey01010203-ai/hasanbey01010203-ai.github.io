@@ -150,7 +150,7 @@ const root=document.documentElement,game=document.querySelector('#gamesGo'),tv=d
 game.onclick=()=>{root.dataset.zone="games";game.blur();scrollTo(0,0)};
 tv.onclick=()=>{root.dataset.zone="tv";document.title='Kryze TV';scrollTo(0,0);
  document.querySelector('#tvInstall').append(document.querySelector('#app-bar'));
- import('/ktv.js?v=20').catch(()=>{document.querySelector('#summary').textContent="TV açılamadı. İnternete bağlanıp yeniden dene."})};
+ import('/ktv.js?v=21').catch(()=>{document.querySelector('#summary').textContent="TV açılamadı. İnternete bağlanıp yeniden dene."})};
 if(new URLSearchParams(location.search).get('vitrin')==='yeni')tv.click();else if(performance.getEntriesByType('navigation')[0]?.type!=='reload'&&(location.hash||location.search.includes('giris')||document.referrer.startsWith(location.origin+'/')&&new URL(document.referrer).pathname!=='/'))game.click();
 })();
 </script></body>

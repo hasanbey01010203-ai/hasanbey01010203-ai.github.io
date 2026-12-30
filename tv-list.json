@@ -1,38 +1,260 @@
 {
-  "titles": [
+ "titles": [
+  {
+   "title": "Pepper & Carrot",
+   "id": "pepper-carrot",
+   "kind": "Anime",
+   "genre": "Fantastik",
+   "cover": "pc-kapak",
+   "source": "Morevna Project",
+   "yil": "2017–2022",
+   "vitrin": 1,
+   "info": "İngilizce",
+   "synopsis": "Genç cadı Pepper ile turuncu kedisi Carrot iksirlerle uğraşır. Planları hiçbir zaman düşündükleri gibi gitmez.",
+   "credits": "Hikâye ve çizim: David Revoy (peppercarrot.com). Canlandırma: Morevna Project. Boyutu küçültüldü.\n3 ve 4. bölüm • CC BY-SA 4.0 • creativecommons.org/licenses/by-sa/4.0/\n6. bölüm • archive.org/details/peppercarrot-ep6 • CC BY-SA 3.0 • creativecommons.org/licenses/by-sa/3.0/",
+   "episodes": [
     {
-      "title":"Morevna", "id":"morevna", "kind":"Anime", "genre":"Bilim kurgu",
-      "cover":"m4", "source":"Morevna Project", "info":"Rusça · 480p",
-      "synopsis":"Marya bir motosiklet buluşmasına gidince Ivan evde yalnız kalır. Kilitli bir kapının ardında keşfettiği sır ikisinin de hayatını değiştirir.",
-      "credits":"Morevna Project • Morevna Episode 3 (3.0.2 RU) ve Episode 4 (4.0.1 RU). Orijinal görüntü ve ses korunarak MP4 dizini öne alındı. Kapaklar bölüm karelerinden alındı. Kaynak ve lisans bilgileri\n3 • archive.org/details/morevna-ep3 • CC BY-SA 3.0 • creativecommons.org/licenses/by-sa/3.0/\n4 • archive.org/details/morevna-ep4 • CC BY-SA 4.0 • creativecommons.org/licenses/by-sa/4.0/",
-      "episodes":[
-        {"id":"m3","n":3,"name":"Gizli oda","duration":617},
-        {"id":"m4","n":4,"name":"Ivan’ın karşılaşması","duration":628}
-      ]
+     "id": "pc3",
+     "n": 3,
+     "name": "Gizli malzemeler",
+     "duration": 205
     },
     {
-      "title":"Les Vampires", "id":"les-vampires", "kind":"Dizi", "genre":"Gizem",
-      "cover":"vamp", "source":"Louis Feuillade", "info":"1915 · Sessiz · İngilizce ara yazılar",
-      "synopsis":"Gazeteci Philippe Guérande, Paris’te iz bırakmadan kaybolan bir suç örgütünün peşine düşer. İlk ipucu bir şatoya uzanır.",
-      "credits":"Louis Feuillade • Les Vampires, 1915. Wikimedia Commons • Kamu malı. La tête coupée ve La Bague qui tue. MP4 uyarlaması.",
-      "episodes":[
-        {"id":"vamp","n":1,"name":"Kesik baş","duration":1864},
-        {"id":"vamp2","n":2,"name":"Ölümcül yüzük","duration":788}
-      ]
+     "id": "pc4",
+     "n": 4,
+     "name": "Dâhice bir fikir",
+     "duration": 215
     },
     {
-      "title":"Ay’a Yolculuk", "id":"lune", "kind":"Film", "genre":"Bilim kurgu",
-      "cover":"lune", "source":"Georges Méliès", "info":"1902 · Sessiz · 13 dk",
-      "synopsis":"Bir grup astronom dev bir topun namlusundan Ay’a fırlatılır. Onları kraterlerin arasında hiç beklemedikleri bir dünya karşılar.",
-      "credits":"Georges Méliès • Le Voyage dans la Lune, 1902. Wikimedia Commons • Kamu malı. MP4 uyarlaması.",
-      "episodes":[{"id":"lune","n":1,"duration":766}]
-    },
-    {
-      "title":"Şeytanın Şatosu", "id":"manoir", "kind":"Film", "genre":"Fantastik",
-      "cover":"manoir", "source":"Georges Méliès", "info":"1896 · Sessiz · 4 dk",
-      "synopsis":"Eski bir şatoya giren iki şövalye kendilerini göz açıp kapayıncaya kadar değişen bir sahnenin ortasında bulur.",
-      "credits":"Georges Méliès • Le Manoir du Diable, 1896. Ngā Taonga kopyası. Wikimedia Commons • Kamu malı. MP4 uyarlaması.",
-      "episodes":[{"id":"manoir","n":1,"duration":217}]
+     "id": "pc6",
+     "n": 6,
+     "name": "İksir yarışması",
+     "duration": 455
     }
-  ]
+   ]
+  },
+  {
+   "title": "Morevna",
+   "id": "morevna",
+   "kind": "Anime",
+   "genre": "Bilim kurgu",
+   "cover": "m4",
+   "source": "Morevna Project",
+   "info": "Rusça · 480p",
+   "synopsis": "Marya bir motosiklet buluşmasına gidince Ivan evde yalnız kalır. Kilitli bir kapının ardında keşfettiği sır ikisinin de hayatını değiştirir.",
+   "credits": "Morevna Project • Morevna Episode 3 (3.0.2 RU) ve Episode 4 (4.0.1 RU). Orijinal görüntü ve ses korunarak MP4 dizini öne alındı. Kapaklar bölüm karelerinden alındı. Kaynak ve lisans bilgileri\n3 • archive.org/details/morevna-ep3 • CC BY-SA 3.0 • creativecommons.org/licenses/by-sa/3.0/\n4 • archive.org/details/morevna-ep4 • CC BY-SA 4.0 • creativecommons.org/licenses/by-sa/4.0/",
+   "episodes": [
+    {
+     "id": "m3",
+     "n": 3,
+     "name": "Gizli oda",
+     "duration": 617
+    },
+    {
+     "id": "m4",
+     "n": 4,
+     "name": "Ivan’ın karşılaşması",
+     "duration": 628
+    }
+   ],
+   "vitrin": 1,
+   "yil": "2016–2019"
+  },
+  {
+   "title": "Sintel",
+   "id": "sintel",
+   "kind": "Film",
+   "genre": "Fantastik",
+   "cover": "sintel",
+   "source": "Blender Foundation",
+   "yil": 2010,
+   "info": "İngilizce",
+   "synopsis": "Yalnız bir kız, yaralı bir yavru ejderhayı iyileştirir. Ejderha kaçırılınca onu bulmak için karlı dağları aşar.",
+   "credits": "© Blender Foundation • archive.org/details/Sintel • CC BY 3.0 • creativecommons.org/licenses/by/3.0/\nBoyutu küçültüldü.",
+   "episodes": [
+    {
+     "id": "sintel",
+     "n": 1,
+     "duration": 888
+    }
+   ],
+   "vitrin": 1
+  },
+  {
+   "title": "Wing It!",
+   "id": "wing",
+   "kind": "Film",
+   "genre": "Komedi",
+   "cover": "wing",
+   "source": "Blender Studio",
+   "yil": 2023,
+   "info": "Konuşmasız",
+   "synopsis": "Bir kedi titizlikle uçak planı çizer, bir köpek ise beklemeden kalkışa geçer. İkisi aynı uçakta yan yana kalır.",
+   "credits": "© Blender Studio • archive.org/details/wing_it • CC BY 4.0 • creativecommons.org/licenses/by/4.0/\nBoyutu küçültüldü.",
+   "episodes": [
+    {
+     "id": "wing",
+     "n": 1,
+     "duration": 238
+    }
+   ],
+   "vitrin": 1
+  },
+  {
+   "title": "Boris Munchausen’in Maceraları",
+   "id": "munchausen",
+   "kind": "Anime",
+   "genre": "Komedi",
+   "cover": "munch",
+   "source": "Konstantin Dmitriev ve öğrencileri",
+   "vitrin": 1,
+   "info": "Rusça · İngilizce altyazı",
+   "synopsis": "Bir grup çocuğun öğretmenleriyle birlikte ücretsiz programlarla çizip seslendirdiği bol hareketli bir macera.",
+   "credits": "Konstantin Dmitriev ve öğrencileri • archive.org/details/TheAdventuresOfBorisMunchausen • CC BY-SA 3.0 • creativecommons.org/licenses/by-sa/3.0/\nBoyutu küçültüldü.",
+   "episodes": [
+    {
+     "id": "munch",
+     "n": 1,
+     "duration": 838
+    }
+   ]
+  },
+  {
+   "title": "Caminandes",
+   "id": "caminandes",
+   "kind": "Dizi",
+   "genre": "Komedi",
+   "cover": "cam3",
+   "source": "Pablo Vazquez ve Blender Foundation",
+   "yil": "2013–2016",
+   "vitrin": 1,
+   "info": "Konuşmasız",
+   "synopsis": "Patagonyalı lama Koro’nun başı hep dertte: önce bir yol, sonra bir çit, en sonunda da inatçı bir penguen.",
+   "credits": "© Pablo Vazquez, Blender Foundation • caminandes.com • CC BY 3.0 • creativecommons.org/licenses/by/3.0/\nBoyutu küçültüldü.",
+   "episodes": [
+    {
+     "id": "cam1",
+     "n": 1,
+     "name": "Yolun karşısı",
+     "duration": 90
+    },
+    {
+     "id": "cam2",
+     "n": 2,
+     "name": "Çitin ardı",
+     "duration": 146
+    },
+    {
+     "id": "cam3",
+     "n": 3,
+     "name": "Penguen",
+     "duration": 150
+    }
+   ]
+  },
+  {
+   "title": "Spring",
+   "id": "spring",
+   "kind": "Film",
+   "genre": "Fantastik",
+   "cover": "spring",
+   "source": "Blender Animation Studio",
+   "yil": 2019,
+   "info": "Konuşmasız",
+   "synopsis": "Çoban bir kız ve köpeği, baharı getirmek için dağların kadim ruhlarıyla karşılaşır.",
+   "credits": "© Blender Animation Studio • archive.org/details/spring_blenderopenmovie • CC BY 4.0 • creativecommons.org/licenses/by/4.0/\nBoyutu küçültüldü.",
+   "episodes": [
+    {
+     "id": "spring",
+     "n": 1,
+     "duration": 464
+    }
+   ],
+   "vitrin": 1
+  },
+  {
+   "title": "Big Buck Bunny",
+   "id": "bunny",
+   "kind": "Film",
+   "genre": "Komedi",
+   "cover": "bunny",
+   "source": "Blender Foundation",
+   "yil": 2008,
+   "info": "Konuşmasız",
+   "synopsis": "Koca yürekli bir tavşan, ormanın üç yaramaz kemirgenine unutamayacakları bir ders verir.",
+   "credits": "© Blender Foundation • archive.org/details/big-buck-bunny-720p-h264_202403 • peach.blender.org • CC BY 3.0 • creativecommons.org/licenses/by/3.0/\nBoyutu küçültüldü.",
+   "episodes": [
+    {
+     "id": "bunny",
+     "n": 1,
+     "duration": 597
+    }
+   ],
+   "vitrin": 1
+  },
+  {
+   "title": "Les Vampires",
+   "id": "les-vampires",
+   "kind": "Dizi",
+   "genre": "Gizem",
+   "cover": "vamp",
+   "source": "Louis Feuillade",
+   "info": "Sessiz · İngilizce ara yazılar",
+   "synopsis": "Gazeteci Philippe Guérande, Paris’te iz bırakmadan kaybolan bir suç örgütünün peşine düşer. İlk ipucu bir şatoya uzanır.",
+   "credits": "Louis Feuillade • Les Vampires, 1915. Wikimedia Commons • Kamu malı. La tête coupée ve La Bague qui tue. MP4 uyarlaması.",
+   "episodes": [
+    {
+     "id": "vamp",
+     "n": 1,
+     "name": "Kesik baş",
+     "duration": 1864
+    },
+    {
+     "id": "vamp2",
+     "n": 2,
+     "name": "Ölümcül yüzük",
+     "duration": 788
+    }
+   ],
+   "yil": 1915
+  },
+  {
+   "title": "Ay’a Yolculuk",
+   "id": "lune",
+   "kind": "Film",
+   "genre": "Bilim kurgu",
+   "cover": "lune",
+   "source": "Georges Méliès",
+   "info": "Sessiz",
+   "synopsis": "Bir grup astronom dev bir topun namlusundan Ay’a fırlatılır. Onları kraterlerin arasında hiç beklemedikleri bir dünya karşılar.",
+   "credits": "Georges Méliès • Le Voyage dans la Lune, 1902. Wikimedia Commons • Kamu malı. MP4 uyarlaması.",
+   "episodes": [
+    {
+     "id": "lune",
+     "n": 1,
+     "duration": 766
+    }
+   ],
+   "yil": 1902
+  },
+  {
+   "title": "Şeytanın Şatosu",
+   "id": "manoir",
+   "kind": "Film",
+   "genre": "Fantastik",
+   "cover": "manoir",
+   "source": "Georges Méliès",
+   "info": "Sessiz",
+   "synopsis": "Eski bir şatoya giren iki şövalye kendilerini göz açıp kapayıncaya kadar değişen bir sahnenin ortasında bulur.",
+   "credits": "Georges Méliès • Le Manoir du Diable, 1896. Ngā Taonga kopyası. Wikimedia Commons • Kamu malı. MP4 uyarlaması.",
+   "episodes": [
+    {
+     "id": "manoir",
+     "n": 1,
+     "duration": 217
+    }
+   ],
+   "yil": 1896
+  }
+ ]
 }

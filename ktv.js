@@ -11,7 +11,7 @@ modal.onclose=()=>{if(!modal.open){stop();draw()}};$('closeTV').onclick=()=>moda
 function login(){if(modal.open)modal.close();$('giris').click()}
 $('account').onclick=login;
 // Only the local media identifier enters the URL, never a remote address.
-const {titles}=await (await fetch('/tv-list.json?v=5')).json();
+const {titles}=await (await fetch('/tv-list.json?v=6')).json();
 function fileFor(id,ext='mp4'){
  if(!/^[a-z0-9-]+$/.test(id))throw Error('Geçersiz dosya adı');
  return '/tv/'+id+'.'+ext;
