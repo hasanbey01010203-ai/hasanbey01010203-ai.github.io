@@ -1,0 +1,71 @@
+// Oyuncunun kendi bedeni: bacak adımları, eğilme, eşyayı kavrayan eller, geri tepme
+import * as THREE from 'three/webgpu';
+import { Iskelet, kumas, ikiKemik, usYap, cerceve, hizYaz, hareketHiz } from './canlilik.js';
+const V = (x, y, z) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), M4 = () => new THREE.Matrix4(), clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp, PI = Math.PI;
+// Tutuşlar. Hepsi "kavrama düğümü" G uzayında (kamera: -z ileri, +x sağ). g: düğümün kameradaki yeri, e: eşyanın düğümdeki konumu/dönüşü (Euler YXZ), sag/sol: [bilek yeri, parmak yönü, avuç yönü, [baş,işaret,orta,yüzük,serçe kıvrımı]]
+const B = (p, f, n, k) => ({ p: V(...p), f: V(...f).normalize(), n: V(...n).normalize(), k });
+export const TUT = {
+  bos: { g: [0, -.6, -.2], sag: null, sol: null },
+  fener: { g: [.20, -.27, -.44], d: [0, .06, 0], e: [[0, -.155, 0], [0, PI, 0], 1], sag: B([.055, .052, .075], [-.55, -.10, -.82], [-.20, -.97, .02], [.75, 1.05, 1.1, 1.12, 1.15]) },
+  cakmak: { g: [.17, -.16, -.40], e: [[0, 0, 0], [0, .5, 0], 1.15], sag: B([.05, -.075, .075], [-.35, .6, -.72], [-.85, -.12, .1], [.35, .9, 1.1, 1.15, 1.2]) },
+  pusula: { g: [.05, -.13, -.36], d: [.62, 0, 0], e: [[0, .012, .035], [0, PI, 0], 1.25], sag: B([.040, -.046, .150], [-.20, .0, -.98], [-.05, .99, .0], [.32, .06, .06, .08, .12]) },
+  levye: { g: [.23, -.20, -.42], d: [-.35, .1, -.12], e: [[0, -.16, 0], [0, PI, 0], 1.1], sag: B([.055, -.070, .060], [-.25, .28, -.9], [-.98, .0, .1], [.7, 1.2, 1.25, 1.28, 1.3]) },
+  balta: { g: [.23, -.20, -.42], d: [-.3, .1, -.12], e: [[0, -.10, 0], [0, PI, 0], 1.45], sag: B([.055, -.070, .060], [-.25, .28, -.9], [-.98, .0, .1], [.7, 1.15, 1.2, 1.22, 1.25]) },
+  bicak: { g: [.22, -.24, -.40], d: [-1.0, .3, 0], e: [[0, -.05, 0], [0, PI, 0], 1.1], sag: B([.05, -.075, .06], [-.25, .3, -.9], [-.98, .0, .1], [.8, 1.2, 1.25, 1.28, 1.3]) },
+  tabanca: { g: [.13, -.17, -.44], nis: [0, -.062, -.40], e: [[0, -.075, 0], [0, PI / 2, 0], 1.0], sag: B([.022, -.062, .145], [-.10, .22, -.97], [-.97, .02, .0], [-.5, .95, 1.15, 1.2, 1.24]), sol: B([-.065, -.080, .100], [.30, .12, -.94], [.93, .15, .30], [-.5, 1.0, 1.05, 1.08, 1.1]) },
+  tufek: { om: -.42, g: [.11, -.15, -.30], nis: [0, -.084, -.16], e: [[0, -.10, 0], [0, PI / 2, 0], 1], sag: B([.030, -.045, .30], [-.10, .16, -.98], [-.98, -.10, .0], [.45, .6, 1.1, 1.14, 1.18]), sol: B([-.022, -.068, .02], [.20, .10, -.97], [.38, .92, .08], [.35, .85, .95, 1.0, 1.0]) },
+  durbun: { g: [.02, -.17, -.36], nis: [0, -.03, -.16], e: [[0, -.03, 0], [0, 0, 0], 1], sag: B([.115, -.055, .09], [-.35, .3, -.9], [-.9, .2, .1], [.4, .75, .8, .8, .8]), sol: B([-.115, -.055, .09], [.35, .3, -.9], [.9, .2, .1], [.4, .75, .8, .8, .8]) },
+  olta: { g: [.18, -.32, -.36], d: [-.85, 0, 0], e: [[0, -.22, 0], [0, 0, 0], 1], sag: B([.05, -.06, .06], [-.25, .28, -.9], [-.98, .0, .1], [.7, 1.15, 1.2, 1.22, 1.25]), sol: B([-.06, .12, .06], [.3, .25, -.9], [.98, .0, .1], [.7, 1.15, 1.2, 1.22, 1.25]) },
+  mesale: { g: [.27, -.26, -.46], d: [-.25, 0, -.18], e: [[0, -.16, 0], [0, 0, 0], 1], sag: B([.05, -.075, .055], [-.25, .28, -.9], [-.98, .0, .1], [.7, 1.15, 1.2, 1.22, 1.25]) },
+  fisek: { g: [.25, -.22, -.44], d: [-.3, 0, -.3], e: [[0, -.08, 0], [0, 0, 0], 1], sag: B([.05, -.075, .055], [-.25, .28, -.9], [-.98, .0, .1], [.7, 1.2, 1.24, 1.26, 1.28]) },
+  kagit: { g: [0, -.13, -.42], sag: B([.155, -.13, .06], [-.25, .62, -.7], [-.62, -.1, -.75], [.25, .5, .55, .6, .6]), sol: B([-.155, -.13, .06], [.25, .62, -.7], [.62, -.1, -.75], [.25, .5, .55, .6, .6]) },
+  tasi: { g: [0, -.30, -.60], sag: B([.20, -.02, .14], [-.35, .2, -.9], [-.85, .3, -.1], [.3, .5, .5, .5, .5]), sol: B([-.20, -.02, .14], [.35, .2, -.9], [.85, .3, -.1], [.3, .5, .5, .5, .5]) },
+  telsiz: { g: [-.17, -.12, -.36], d: [0, .35, .1], sol: B([-.045, -.045, .075], [.2, .55, -.8], [.9, .05, -.25], [.4, .9, 1.0, 1.05, 1.1]) },
+  uzan: { g: [.10, -.14, -.55], sag: B([.05, -.04, .12], [-.12, .1, -1], [-.3, -.9, 0], [.15, .25, .3, .35, .4]) },
+  ic: { g: [.04, -.12, -.30], d: [.4, 0, 0], sag: B([.07, -.05, .09], [-.3, .3, -.9], [-.95, .0, .1], [.5, .9, 1.0, 1.05, 1.1]) },
+};
+const PRM = [1, 2, 3, 4, 5];
+export class Beden {
+  constructor(Y, kal, depo) { this.Y = Y; this.kal = kal; this.depo = depo; }
+  async kur(S) {
+    const g = await this.Y.model('canli/oyuncu.glb'), M = {}; const s = this.s = new Iskelet(g.scene, n => M[n] ??= kumas(this.Y, n, this.kal)); this.M = M; this.kok = s.kok; S.add(s.kok); const kf = s.ag_('kafa'); if (kf) kf.layers.set(1); for (const m of s.ag) m.userData.kendi = 1;
+    this.us = { sagK: usYap(), solK: usYap(), sagB: usYap(), solB: usYap() }; this.el = {}; const R = s.R;
+    for (const [y, i] of [['Sol', 1], ['Sag', -1]]) { const f = R['p31' + y].clone().sub(R['el' + y]).normalize(), a = R['p21' + y].clone().sub(R['p51' + y]).normalize(), n = V(0, 0, 0).crossVectors(f, a).normalize(); if (n.x * i > 0) n.negate(); n.addScaledVector(f, -n.dot(f)).normalize(); const q0 = cerceve(Q(), f, n).invert(); const kv = PRM.map(p => { const d = R[`p${p}2${y}`].clone().sub(R[`p${p}1${y}`]).normalize(); return p === 1 ? V(0, 0, 0).crossVectors(d, a.clone().negate().addScaledVector(n, .75)).normalize() : V(0, 0, 0).crossVectors(d, n).normalize(); }); this.el[y] = { f, n, q0, kv, k: [0, 0, 0, 0, 0], d: R['el' + y].clone().sub(R['on' + y]).normalize() }; }
+    this.G = new THREE.Group(); this.G.rotation.order = 'YXZ'; S.add(this.G); this.tutus = 'bos'; this.es = null; this.g = V(0, -.6, -.2); this.gd = new THREE.Euler(0, 0, 0, 'YXZ'); this.nis = 0; this.tep = { z: 0, r: 0, v: 0, w: 0 }; this.kal_ = 0; this.sal = V(0, 0, 0); this.faz = 0; this.ek = V(0, 0, 0); this.ekD = V(0, 0, 0); this.cekil = 0; this.gG = M4(); this.solH = null; this.oncYaw = 0; this.sway = V(0, 0, 0); this.eg = 0; this.kos = 0; this.G2 = new THREE.Group(); this.G2.rotation.order = 'YXZ'; S.add(this.G2); this.ikinci = null; return this;
+  }
+  async al(ad, model, sinif) { // elde tutulan eşya
+    if (this.es) { this.G.remove(this.es); this.es = null; } this.ad = ad; this.tutus = TUT[sinif] ? sinif : 'bos'; this.kal_ = 0; const no = this.no = (this.no || 0) + 1; if (!model) return null; const g = await this.depo.tekil(model, hareketHiz); if (no !== this.no) return null; const e = TUT[sinif].e || [[0, 0, 0], [0, 0, 0], 1]; const w = new THREE.Group(); w.position.set(...e[0]); w.rotation.set(...e[1], 'YXZ'); w.scale.setScalar(e[2]); w.add(g); w.userData.parca = g.userData.parca; this.G.add(w); this.es = w; w.traverse(o => { if (o.isMesh) o.castShadow = false; }); return w;
+  }
+  tepme(k) { this.tep.v += 1.7 * k; this.tep.w += 5.2 * k; }
+  // o: {p (ayak yeri), yaw, pitch, K, dt, hiz, yerde, com (çömelme 0-1), nis, kos, bak:{dx,dy}, oturuyor, direksiyon}
+  guncelle(o) {
+    const { dt, K } = o, s = this.s, R = s.R, k = s.k, T = TUT[this.tutus], us = this.us, cy = Math.cos(o.yaw), sy = Math.sin(o.yaw), D = (a, b, h) => a + (b - a) * (1 - Math.exp(-h * dt));
+    // gövde
+    const kok = this.kok, asag = clamp(-o.pitch / 1.1, 0, 1), geri = lerp(.13, .262, asag * asag) + o.com * .06, by = o.yaw + PI; kok.position.set(o.p.x + sy * geri * (o.oturuyor ? .3 : 1), o.p.y, o.p.z + cy * geri * (o.oturuyor ? .3 : 1)); kok.rotation.set(0, by, 0); if (o.kokM) o.kokM.decompose(kok.position, kok.quaternion, h4); kok.updateMatrixWorld(true);
+    this.faz += o.hiz * dt * (o.hiz > 3.4 ? 1.9 : 2.35) * (o.geri ? -1 : 1); const yr = clamp(o.hiz / 1.6, 0, 1), ks = clamp((o.hiz - 2.6) / 2, 0, 1), f = this.faz; this.eg = D(this.eg, clamp(-o.pitch, -.4, 0) * .22 + ks * .16 + o.com * .42, 8);
+    const kal = k.kalca, ky = R.kalca.y - o.com * .40 - .012 * yr - Math.abs(Math.sin(f)) * .022 * yr; kal.position.set(Math.sin(f) * .015 * yr, o.oturuyor ? .50 : ky, o.oturuyor ? -.05 : -o.com * .14); const ty = Math.sin(f) * .10 * yr; kal.quaternion.setFromEuler(EU.set(o.com * .25, ty, 0)); k.bel.quaternion.setFromEuler(EU.set(this.eg * .5, -ty * 1.2, 0)); k.gogus.quaternion.setFromEuler(EU.set(this.eg * .5, -ty * .6 + (this.om = D(this.om || 0, T.om || 0, 6)), 0)); k.boyun.quaternion.identity(); k.bas.quaternion.setFromEuler(EU.set(-o.pitch * .7, 0, 0));
+    const pK = kal.position, qK = q1.copy(kal.quaternion), qB = q2.copy(qK).multiply(k.bel.quaternion), qG = q3.copy(qB).multiply(k.gogus.quaternion), pB = p1.copy(R.bel).sub(R.kalca).applyQuaternion(qK).add(pK), pG = p2.copy(R.gogus).sub(R.bel).applyQuaternion(qB).add(pB);
+    // bacaklar
+    for (const [y, i, u] of [['Sol', 1, us.solB], ['Sag', -1, us.sagB]]) {
+      const a = f + (i > 0 ? 0 : PI), ad = lerp(.27, .50, ks) * yr, c = Math.cos(a), sn = Math.sin(a), h = h1.set(R['ayak' + y].x * (o.com ? 1.15 : .82), R['ayak' + y].y + Math.max(0, sn) * lerp(.07, .20, ks) * yr, c * ad + .02 - (o.com * .10) * (i > 0 ? -1.6 : 1.8)); let ay = Math.max(0, sn) * .5 * yr - (c > .6 ? .25 * yr : 0) + (o.com && i < 0 ? .7 * o.com : 0); if (o.com && i < 0) h.y += .06 * o.com; if (!o.yerde) { h.y += .16 + i * .05; h.z += i * .1; ay = .5; } if (o.oturuyor) { h.set(i * .16, .22, i > 0 ? .62 : .66); ay = -.35; }
+      if (o.zemin) h.y += clamp(o.zemin(i), -.25, .3); u.A.copy(R['bacak' + y]).sub(R.kalca).applyQuaternion(qK).add(pK); u.Qp.copy(qK); u.rd = ILERI; ikiKemik(s, 'bacak' + y, 'diz' + y, 'ayak' + y, h, h2.set(i * .12, 0, 1), u); k['ayak' + y].quaternion.copy(q4.copy(u.Qb).invert()).multiply(q5.setFromEuler(EU.set(ay, i * .12, 0)));
+    }
+    // kavrama düğümü: salınım, nişan, geri tepme
+    const nis = this.nis = D(this.nis, o.nis && T.nis ? 1 : 0, 11); this.kal_ = D(this.kal_, o.cek ? 0 : 1, 7); this.kos = D(this.kos, ks * (o.nis ? 0 : 1), 7); const t = this.tep; t.v += (-t.z * 260 - t.v * 21) * dt; t.z += t.v * dt; t.w += (-t.r * 210 - t.w * 17) * dt; t.r += t.w * dt;
+    const G = this.G, ge = 1 - nis * .82, g0 = T.g, g1 = T.nis || T.g, sw = this.sway; sw.x = D(sw.x, clamp(-(o.dx || 0) * .0016, -.05, .05), 9); sw.y = D(sw.y, clamp((o.dy || 0) * .0016, -.05, .05), 9); const nf = Math.sin(o.t * 1.5) * (.0035 + (o.yorgun || 0) * .006) * (1 - nis * .5), ttr = (o.titre || 0) * .004;
+    const gx = lerp(g0[0], g1[0], nis) + Math.sin(f) * .013 * yr * ge * (1 + ks) + sw.x * ge + Math.sin(o.t * 31) * ttr, gy = lerp(g0[1], g1[1], nis) - Math.abs(Math.cos(f)) * .012 * yr * ge * (1 + ks) + sw.y * ge + nf - (1 - this.kal_) * .42 - this.kos * .05 + Math.sin(o.t * 37) * ttr, gz = lerp(g0[2], g1[2], nis) + t.z * .035 + this.cekil + this.kos * .05; const d = T.d || SIFIR; G.position.set(gx + this.ek.x, gy + this.ek.y, gz + this.ek.z); G.rotation.set(d[0] * ge + t.r * .035 + sw.y * 1.4 * ge + this.ekD.x - (1 - this.kal_) * .9 - this.kos * .35, d[1] * ge + sw.x * 1.6 * ge + this.ekD.y + this.kos * .35, d[2] * ge + Math.sin(f) * .02 * yr * ge + this.ekD.z);
+    K.updateMatrixWorld(); G.updateMatrix(); G.matrixAutoUpdate = false; G.matrix.premultiply(K.matrixWorld); G.matrixWorldNeedsUpdate = true; G.updateMatrixWorld(true); if (this.es) this.es.visible = this.kal_ > .03 && !o.gizle;
+    // eller
+    const Mi = m1.copy(kok.matrixWorld).invert(), el = (y, i, u, h, Gm, serbest) => {
+      const E = this.el[y]; u.A.copy(R['kol' + y]).sub(R.gogus).applyQuaternion(qG).add(pG); u.Qp.copy(qG); u.rd = DIRSEK; let P, qH;
+      if (h) { m2.multiplyMatrices(Mi, Gm); P = h1.copy(h.p).applyMatrix4(m2); const F = h2.copy(h.f).transformDirection(m2), N = h3.copy(h.n).transformDirection(m2); N.addScaledVector(F, -N.dot(F)).normalize(); qH = cerceve(q4, F, N).multiply(E.q0); } else { const a = f + (i > 0 ? PI : 0), c = Math.cos(a) * yr; P = h1.set(i * (.27 + ks * .02), lerp(.90, 1.10, ks) - o.com * .30 + Math.abs(c) * .03, .06 + c * lerp(.17, .30, ks)); if (serbest) P.copy(serbest); qH = cerceve(q4, h2.set(-i * .05, -1 + ks * .55, .18 + ks * .8 + c * .2).normalize(), h3.set(-i, 0, .1).addScaledVector(h2, 0)).multiply(E.q0); }
+      ikiKemik(s, 'kol' + y, 'on' + y, 'el' + y, P, h ? h4.set(i * .55, -1, -.25) : h4.set(i * .25, -.1, -1), u); const r = q5.copy(u.Qb).invert().multiply(qH); if (r.w < 0) r.set(-r.x, -r.y, -r.z, -r.w); const tw = r.x * E.d.x + r.y * E.d.y + r.z * E.d.z, a = clamp(2 * Math.atan2(tw, r.w), -1.9, 1.9); k['bur' + y].quaternion.setFromAxisAngle(E.d, a * .55); k['el' + y].quaternion.copy(q6.copy(k['bur' + y].quaternion).invert()).multiply(r);
+      const kv = h?.k || [.35, .45, .5, .55, .6]; for (let p = 0; p < 5; p++) { const c = E.k[p] = D(E.k[p], kv[p] + (p === 1 && y === 'Sag' ? (o.tetik || 0) * .35 : 0), 14), ax = E.kv[p]; k[`p${p + 1}1${y}`].quaternion.setFromAxisAngle(ax, c * (p ? .95 : .45)); k[`p${p + 1}2${y}`].quaternion.setFromAxisAngle(ax, c * (p ? 1.3 : .6)); k[`p${p + 1}3${y}`].quaternion.setFromAxisAngle(ax, c * (p ? .85 : .7)); }
+    };
+    let sol = T.sol, solG = G.matrixWorld; if (this.ikinci) { const T2 = TUT[this.ikinci]; const g = this.G2; g.position.set(T2.g[0] + sw.x, T2.g[1] + nf + (this.iki_ = D(this.iki_ ?? -.3, 0, 8)), T2.g[2]); g.rotation.set(...(T2.d || SIFIR)); g.updateMatrix(); g.matrixAutoUpdate = false; g.matrix.premultiply(K.matrixWorld); g.updateMatrixWorld(true); sol = T2.sol; solG = g.matrixWorld; } else this.iki_ = -.3;
+    if (o.direksiyon) { el('Sag', -1, us.sagK, o.direksiyon.sag, o.direksiyon.M); el('Sol', 1, us.solK, o.direksiyon.sol, o.direksiyon.M); } else { el('Sag', -1, us.sagK, o.uzan && !T.sag ? o.uzan : T.sag && this.kal_ > .02 ? T.sag : null, o.uzan && !T.sag ? o.uzan.M : G.matrixWorld); el('Sol', 1, us.solK, o.solEl || sol, o.solEl ? o.solEl.M : solG); }
+    kok.updateMatrixWorld(true); hizYaz(kok); hizYaz(G);
+  }
+  isik(gok, r, g, b) { for (const o of [this.kok, this.G, this.G2]) { o.userData.gok = gok; (o.userData.lam ??= new THREE.Color()).setRGB(r, g, b); } if (this.es) this.es.traverse(m => { const a = m.geometry?.attributes.isg; if (a && a.array[0] !== undefined) { const A = a.array; if (Math.abs(A[0] - gok) + Math.abs(A[1] - r) < .02) return; for (let i = 0; i < A.length; i += 4) { A[i] = gok; A[i + 1] = r; A[i + 2] = g; A[i + 3] = b; } a.needsUpdate = true; } }); }
+}
+const EU = new THREE.Euler(0, 0, 0, 'YXZ'), q1 = Q(), q2 = Q(), q3 = Q(), q4 = Q(), q5 = Q(), q6 = Q(), p1 = V(0, 0, 0), p2 = V(0, 0, 0), h1 = V(0, 0, 0), h2 = V(0, 0, 0), h3 = V(0, 0, 0), h4 = V(0, 0, 0), m1 = M4(), m2 = M4(), ILERI = V(0, 0, 1), DIRSEK = V(0, -.25, -1).normalize(), SIFIR = [0, 0, 0];

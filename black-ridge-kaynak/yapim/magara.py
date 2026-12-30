@@ -48,8 +48,8 @@ for i in range(74):
 u=(ax[0]+OX+W/2)/C; v=(ax[2]+OZ+W/2)/C; i0=u.astype(int);j0=v.astype(int);fx=(u-i0)[:,None];fz=(v-j0)[None,:]; h=lambda a,b:H[np.ix_(j0+b,i0+a)].T; T=(h(0,0)*(1-fx)+h(1,0)*fx)*(1-fz)+(h(0,1)*(1-fx)+h(1,1)*fx)*fz-OY; T=T.astype(np.float32)[:,None,:]
 yer=(Y-(T-.55))*.6
 kutle=9.
-for c,r in [((-3.0,.9,.1),(1.7,2.3,1.7)),((3.1,1.0,-.1),(1.8,2.6,1.6)),((-1.8,3.7,-.7),(2.2,1.5,1.5)),((1.6,4.0,-.9),(2.5,1.6,1.6)),((-3.9,.2,1.5),(1.2,.9,1.1)),((3.9,.1,1.4),(1.3,.8,1.2)),((0,5.0,-2.4),(3.6,1.7,1.7))]: kutle=np.minimum(kutle,(np.sqrt(((X-c[0])/r[0])**2+((Y-c[1])/r[1])**2+((Z-c[2])/r[2])**2)-1)*min(r))
-kati=np.minimum(yer,kutle+N1*1.05+N2*1.4); alan=smax(kati,-hav,.12) # <0 kaya
+for c,r in [((-3.0,.9,-.2),(1.4,2.3,1.5)),((3.1,1.0,-.4),(1.5,2.6,1.4)),((-1.8,3.7,-1.0),(2.4,1.2,1.4)),((1.6,4.0,-1.2),(2.7,1.3,1.5)),((0,5.0,-2.6),(3.9,1.7,1.7))]: kutle=np.minimum(kutle,(np.sqrt(((X-c[0])/r[0])**2+((Y-c[1])/r[1])**2+((Z-c[2])/r[2])**2)-1)*min(r))
+S1=gur(1.15,1.); kati=np.minimum(yer,kutle+N1*1.5+N2*2.6+(np.abs(S1)-.55)*.42); alan=smax(kati,-hav,.12) # <0 kaya
 print('alan',time.time()-t0); vv,ff,_,_=marching_cubes(alan,0,spacing=(V,)*3); vv=vv+lo
 # gizli (arazinin altındaki) dış kabuğu at
 def Th(x,z): u=(x+OX+W/2)/C;v=(z+OZ+W/2)/C;i=u.astype(int);j=v.astype(int);a=u-i;b=v-j; return (H[j,i]*(1-a)+H[j,i+1]*a)*(1-b)+(H[j+1,i]*(1-a)+H[j+1,i+1]*a)*b-OY
@@ -62,7 +62,7 @@ if g.face_normals.shape[0]: # yön: normal havaya baksın
     if s<.5: g.invert(); c.invert()
 # gömülü ışık
 from trimesh.ray.ray_pyembree import RayMeshIntersector
-R=RayMeshIntersector(g); P=np.asarray(g.vertices);Nn=np.asarray(g.vertex_normals); K=56; ii=np.arange(K)+.5; ph=np.pi*(1+5**.5)*ii; ct=np.sqrt(1-ii/K); st=np.sqrt(ii/K); D=np.stack([st*np.cos(ph),ct,st*np.sin(ph)],1)
+R=RayMeshIntersector(g); P=np.asarray(g.vertices);Nn=np.nan_to_num(np.array(g.vertex_normals)); Nn[np.linalg.norm(Nn,axis=1)<.5]=[0,1,0]; K=56; ii=np.arange(K)+.5; ph=np.pi*(1+5**.5)*ii; ct=np.sqrt(1-ii/K); st=np.sqrt(ii/K); D=np.stack([st*np.cos(ph),ct,st*np.sin(ph)],1)
 up=np.where(np.abs(Nn[:,1:2])>.9,[[1.,0,0]],[[0,1.,0]]); T1=np.cross(up,Nn);T1/=np.linalg.norm(T1,axis=1,keepdims=True);T2=np.cross(Nn,T1); ao=np.zeros(len(P));gk=np.zeros(len(P))
 for d in D:
     w=T1*d[0]+Nn*d[1]+T2*d[2]; o=P+Nn*.04; loc,ir,_=R.intersects_location(o,w,multiple_hits=False); ds=np.full(len(P),99.); ds[ir]=np.linalg.norm(loc-o[ir],axis=1); ao+=np.clip(ds/2.4,0,1)**.7; gk+=(ds>40)*np.clip(w[:,1]*.8+.45,0,1)
