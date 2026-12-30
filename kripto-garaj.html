@@ -683,7 +683,16 @@
         pencere() {
           A.once?.(); if (document.pointerLockElement) document.exitPointerLock(); let d = S.pen; if (!d) { d = S.pen = E('dialog'); d.id = 'kop'; for (const t of ['keydown', 'keyup', 'keypress', 'pointerdown', 'mousedown', 'touchstart']) d.addEventListener(t, e => e.stopPropagation()); d.addEventListener('click', e => { if (e.target === d) d.close(); }); d.addEventListener('close', () => A.sonra?.()); document.body.append(d); }
           const b = (y, f, c) => { const x = E('button', c, y); x.type = 'button'; x.onclick = f; return x; }, kap = b('Kapat', () => d.close()), ht = E('p', 'ht');
-          if (oda) { const ul = E('ul'); ul.append(E('li', '', adim() + ' (sen)'), ...[...K.values()].map(k => { const l = E('li', '', k.ad + (A.bilgi?.(k) ? ', ' + A.bilgi(k) : '')); if (A.eylem) { l.className = 'ey'; l.append(b(A.eylem[0], () => { d.close(); A.eylem[1](k); })); } return l; })); const sz = E('div', 'sz'); (A.sozler || []).forEach((y, i) => sz.append(b(y, () => { S.soz(i); d.close(); }))); const L = [E('h2', '', kd === 'HERKES' ? 'Herkese açık oda' : 'Oda kodu')]; if (kd !== 'HERKES') { L.push(E('div', 'kd', kd), E('p', '', 'Arkadaşın aynı oyunda Online düğmesine basıp bu kodu yazsın. Kodu gönderdikten sonra oyuna geri dön, ekran açık kalsın.')); } const alt = E('div', 's'); if (kd !== 'HERKES') alt.append(b('Bağlantıyı kopyala', async e => { const u = new URL(location.href); u.search = ''; u.searchParams.set('oda', kd); try { await navigator.clipboard.writeText(u.href); e.target.textContent = 'Kopyalandı'; } catch { e.target.textContent = 'Kopyalanamadı'; } })); alt.append(b('Odadan çık', () => { S.cik(); S.pencere(); })); d.replaceChildren(...L, ul, sz, alt, kap); }
+          if (oda) { const ul = E('ul'); ul.append(E('li', '', adim() + ' (sen)'), ...[...K.values()].map(k => { const l = E('li', '', k.ad + (A.bilgi?.(k) ? ', ' + A.bilgi(k) : '')); if (A.eylem) { l.className = 'ey'; l.append(b(A.eylem[0], () => { d.close(); A.eylem[1](k); })); } return l; })); const sz = E('div', 'sz'); (A.sozler || []).forEach((y, i) => sz.append(b(y, () => { S.soz(i); d.close(); }))); const L = [E('h2', '', kd === 'HERKES' ? 'Herkese açık oda' : 'Oda kodu')]; if (kd !== 'HERKES') { L.push(E('div', 'kd', kd), E('p', '', 'Arkadaşın aynı oyunda Online düğmesine basıp bu kodu yazsın. Kodu gönderdikten sonra oyuna geri dön, ekran açık kalsın.')); } const alt = E('div', 's'); if (kd !== 'HERKES') alt.append(b('Bağlantıyı kopyala', async e => { const u = new URL(location.href); u.search = ''; u.searchParams.set('oda', kd); try { await navigator.clipboard.writeText(u.href); e.target.textContent = 'Kopyalandı'; } catch { e.target.textContent = 'Kopyalanamadı'; } })); if(kd!=='HERKES'){
+            const dest=E('div');
+            alt.append(b('Arkadaş çağır',async e=>{
+              e.target.disabled=true;
+              try{await (await import('/site/sosyal.js?v=1')).invite(dest,kd)}
+              catch{dest.textContent='Oda kodunu paylaşabilirsin.'}
+              e.target.disabled=false;
+            })); L.push(dest);
+          }
+          alt.append(b('Odadan çık', () => { S.cik(); S.pencere(); })); d.replaceChildren(...L, ul, sz, alt, kap); }
           else {
             const h = KryzeOnline.hesapAdi(), i = E('input'); i.maxLength = A.oyun==='kripto-garaj'?9:5; i.placeholder = 'Kod'; i.autocapitalize = 'characters'; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Oda kodu'); i.value = new URLSearchParams(location.search).get('oda')?.slice(0, i.maxLength) || ''; const kilit = async (f, y) => { const B = [...d.querySelectorAll('button')]; B.forEach(x => (x.disabled = true)); ht.textContent = ''; const t = y.textContent; y.textContent = 'Bağlanıyor'; const bz = setTimeout(() => { ht.textContent = 'Biraz uzun sürüyor. Arkadaşının oyunu ekranda açık kalsın.'; }, 6000); try { await f(); clearTimeout(bz); S.pencere(); } catch (e) { clearTimeout(bz); ht.textContent = e.message; B.forEach(x => (x.disabled = false)); y.textContent = t; } };
             const g = b('Gir', () => kilit(() => S.gir(i.value), g)), o = b('Oda kur', () => kilit(() => S.gir(kod(5), false, true), o), 'an'), a = b('Herkesle oyna', () => kilit(() => S.gir('', 1), a)), s1 = E('div', 's'), s2 = E('div', 's'); s1.append(o, a);
@@ -703,6 +712,11 @@
             }
              s2.append(i, g); i.onkeydown = e => { if (e.key === 'Enter') g.click(); };
             d.replaceChildren(E('h2', '', 'Arkadaşlarınla oyna'), E('p', '', `Adın: ${adim()}.` + (h ? '' : ' Kryze hesabın varsa onun adı görünür.')), s1, E('label', '', 'Arkadaşının oda kodu'), s2, ht, kap);
+            const params=new URL(location.href);
+            if(params.searchParams.get('kur')==='1'&&!i.value){
+              params.searchParams.delete('kur');history.replaceState(history.state,'',params);
+              queueMicrotask(()=>(window.RTCPeerConnection?o:s1.querySelector('button'))?.click());
+            }
           }
           if (!d.open) d.showModal();
         },

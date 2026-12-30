@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>KRYZE · Oyun merkezi kurulumu</title>
+<style>
+*{box-sizing:border-box}body{font:17px/1.55 system-ui;background:#0c2427;color:#f6f1e4;margin:6vh auto;padding:18px;max-width:700px}
+h1{line-height:1.1;color:#f3c64b}li{padding-bottom:10px}button,a{display:inline-block;font:inherit;font-weight:650;background:#f3c64b;color:#0c2427;padding:12px 18px;margin:6px 0;text-decoration:none;border:0;border-radius:14px;cursor:pointer}a{background:#194143;color:#f6f1e4}textarea{width:100%;padding:16px;color:#d1efea;background:#122e31;border-radius:15px;border:1px solid #457572}
+code{overflow-wrap:anywhere;color:#ffdd7c}
+</style>
+<h1>Oyun merkezi kurulumu</h1>
+<p>Arkadaşlık, davetler, çevrim içi oyuncular ve turnuva için Firebase proje yöneticisi erişimi gerekir. Bu sayfa hiçbir kuralı kendiliğinden yayımlamaz.</p>
+<ol>
+<li><a href="https://console.firebase.google.com/project/kryze-f1ce2/firestore/databases/-default-/rules" target="_blank" rel="noopener">Firebase kurallarını aç ↗</a><br>Mevcut kuralların bir kopyasını sakla. Tamamını değiştirme.</li>
+<li>Canlı kurallarda <code>match /databases/{d}/documents</code> bloğu ve <code>giris()</code>, <code>k()</code>, <code>banli(v)</code> işlevleri bulunmalı. Eksikse veya <code>clubLinks</code>, <code>clubLive</code> ya da <code>league</code> zaten varsa bu parçayı doğrudan ekleme.</li>
+<li>Aşağıdaki bölümü <code>documents</code> bloğunun içine, son iki kapanış parantezinden hemen önce ekle. Diğer bölümleri, özellikle Honey Legends kurallarını koru.</li>
+<li>Değişiklikleri gözden geçir. Yalnız bu bölüm eklendiyse Firebase’de <b>Yayınla</b> düğmesine bas. Ardından KRYZE’yi yenile.</li>
+</ol>
+<button id="copy" disabled>Yeni kuralları kopyala</button>
+<p role="status" id="state"></p>
+<textarea id="rules" readonly rows="12" aria-label="Yalnızca oyun merkezi kuralları"></textarea>
+<script>
+const button=document.getElementById('copy'),rules=document.getElementById('rules'),message=document.getElementById('state');
+fetch('./firestore.rules',{cache:'no-store'}).then(async res=>{
+ if(!res.ok)throw Error();
+ const block=(await res.text()).match(/^    \/\/ KRYZE oyun merkezi\.[\s\S]*?^    \/\/ KRYZE oyun merkezi sonu$/m);
+ if(!block)throw Error();
+ rules.value=block[0]+'\n';button.disabled=false;
+}).catch(()=>{message.textContent='Kurallar alınamadı. Tekrar yüklemeyi dene.'});
+button.onclick=async()=>{
+ try{await navigator.clipboard.writeText(rules.value);message.textContent='Oyun merkezi bölümü kopyalandı.'}
+ catch{rules.focus();rules.select();message.textContent='Seçili metni kopyala.'}
+};
+</script>
+</html>

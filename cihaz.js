@@ -1,7 +1,7 @@
 // Her oyundan önce telif uyarısını onaylatır, sonra sorar: telefon mu, bilgisayar mı; tek kişilik mi, çok oyunculu mu? Site ve bütün oyunlar bu dosyayı kullanır.
 // Oyunlar sonucu window.KRYZE_C içinden okur: { cihaz: 'pc' | 'mobil', mod: 'tek' | 'cok', yeni: bu oyunda seçim ilk kez ya da değişti, guc: 0 zayıf, 1 orta, 2 güçlü ekran kartı }
 (() => {
-  const q = new URLSearchParams(location.search), site = document.currentScript?.dataset.site !== undefined, sec = q.get('cihaz'), davet = !!q.get('oda'), mod = davet ? 'cok' : q.get('mod');
+  const q = new URLSearchParams(location.search), site = document.currentScript?.dataset.site !== undefined, sec = q.get('cihaz'), davet = !!q.get('oda') || q.get('kur')==='1', mod = davet ? 'cok' : q.get('mod');
   const oku = k => { try { return localStorage.getItem(k); } catch { return null; } }, yaz = (k, v) => { try { localStorage.setItem(k, v); } catch { /* gizli pencere */ } };
   const ek = (u, c, m) => { const a = new URL(u, location.href); a.searchParams.set('cihaz', c); a.searchParams.set('mod', m); return a.href; };
   // telif onayı: oyuna her girişte istenir; aynı sekmede sayfa yenilenince tekrar sorulmaz
@@ -23,6 +23,8 @@
     const k = E('button', kapanir ? 'Tamam' : 'Ana sayfaya dön', 'min-height:44px;padding:0 22px;border:0;border-radius:99px;background:#f3c64b;color:#17240f;font:600 15px Archivo,system-ui,sans-serif;cursor:pointer'); k.onclick = () => { if (kapanir) d.close(); else location.href = '/'; }; d.oncancel = e => { if (!kapanir) e.preventDefault(); }; d.onclose = () => { if (kapanir) d.remove(); else d.showModal(); }; document.body.append(d); d.showModal();
   }
   function sor(bitti, kapanir, onayda, yalniz, yol = location.href) {
+    const params=new URL(yol,location.href).searchParams;
+    const room=!!params.get('oda')||params.get('kur')==='1';
     stil();
     const tel = matchMedia('(pointer:coarse)').matches, d = document.createElement('dialog'); d.setAttribute('aria-labelledby', 'kc-b');
     d.innerHTML = `<style>#kc{margin:auto;width:min(620px,calc(100vw - 28px));padding:clamp(20px,5vw,34px);background:#171a20;color:#eceef1;border:1px solid #2a2e37;border-radius:14px;font:16px/1.45 Archivo,system-ui,sans-serif;color-scheme:dark}#kc::backdrop{background:#07080bdd}#kc *{box-sizing:border-box}#kc h2{margin:0 0 18px;font:800 clamp(22px,5vw,29px)/1.1 Archivo,system-ui,sans-serif;font-stretch:125%;color:#eceef1}#kc .kc-actions:empty{display:none!important}#kc{max-height:90dvh;overflow:auto}#kc .k{display:grid;grid-template-columns:1fr 1fr;gap:14px}#kc button{all:unset;box-sizing:border-box;cursor:pointer;padding:20px;border:1px solid #3a3f4a;border-radius:10px;background:#0f1115;color:#eceef1}#kc button:hover{border-color:#a0a6b1}#kc button:focus-visible{outline:3px solid #f0c33c;outline-offset:3px}#kc svg{display:block;height:52px;margin-bottom:14px;color:#f0c33c}#kc b{display:block;font-size:19px;margin-bottom:3px}#kc span,#kc p{color:#a0a6b1;font-size:14px}#kc p{margin:16px 0 0}#kc .tl{margin:0 0 20px;color:#eceef1;font-size:16.5px}#kc [data-o]{text-align:center;padding:14px}#kc [data-o] b{margin:0}#kc [data-o='1']{background:#f0c33c;border-color:#f0c33c;color:#17130a}#kc .tl b{margin:10px 0 0;font-size:18px}@media(max-width:430px){#kc .k{gap:10px}#kc button{padding:15px 13px}#kc b{font-size:16px}}</style>
@@ -51,7 +53,7 @@
       if(kapanir)action('Vazgeç',()=>d.close());
       d.querySelector(`[data-m=${oku('kryze-mod') === 'cok' ? 'cok' : 'tek'}]`).focus(); };
     // Hızlı giriş de aynı onay ve kayıt yolunu izler.
-    if(!yalniz && !(davet && !site)) {
+    if(!yalniz && !(room)) {
       const device=tel?'mobil':'pc', quick=document.createElement('button');
       quick.type='button';quick.dataset.quick=device;
       quick.style.cssText='grid-column:1/-1;text-align:center;padding:12px;background:#254844;font-weight:700';
@@ -61,7 +63,7 @@
     d.id = 'kc'; d.addEventListener('click', e => { const b = e.target.closest?.('button'); if(b?.dataset.quick){
       if(!KENDI(yol))onayda();
       yaz('kryze-cihaz',b.dataset.quick);yaz('kryze-mod','tek');bitti(b.dataset.quick,'tek');return;
-    } else if (b?.dataset.o) { if (b.dataset.o === '0') { if (kapanir) d.close(); else location.href = '/'; return; } onayda(); if (yalniz) return; devices(); } else if (b?.dataset.c) { cih = b.dataset.c; yaz('kryze-cihaz', cih); if (davet && !site) bitti(cih, 'cok'); else ikinci(); } else if (b?.dataset.m) { yaz('kryze-mod', b.dataset.m); bitti(cih, b.dataset.m); } else if (e.target === d && kapanir){
+    } else if (b?.dataset.o) { if (b.dataset.o === '0') { if (kapanir) d.close(); else location.href = '/'; return; } onayda(); if (yalniz) return; devices(); } else if (b?.dataset.c) { cih = b.dataset.c; yaz('kryze-cihaz', cih); if (room) bitti(cih, 'cok'); else ikinci(); } else if (b?.dataset.m) { yaz('kryze-mod', b.dataset.m); bitti(cih, b.dataset.m); } else if (e.target === d && kapanir){
       const r=d.getBoundingClientRect();
       if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
     } }); d.addEventListener('cancel', e => { if (!kapanir) e.preventDefault(); }); d.addEventListener('close', () => { if (kapanir) d.remove(); else d.showModal(); });
@@ -222,6 +224,31 @@
     const count=book[recentId]?.count;
     book[recentId]={time:Date.now(),count:Number.isSafeInteger(count)&&count>0?count+1:1};
     yaz(key,JSON.stringify(book));yaz('kryze-son-oyun',recentId);
+  }
+  if(recentId){
+    import('/site/sezon.js?v=1').then(x=>x.track(recentId,user)).catch(()=>{});
+  }
+  if(recentId && !SADE){
+    // Dört tarayıcı aşaması. Dosya boyutunu ya da oyunun iç yükleyicisini tahmin etmiyoruz.
+    const tips={apex:'Virajdan önce yavaşla, çıkışta gaz ver.',moto:'Kalkışta gazı kademeli artır.',honey:'Çantandaki poleni kovanda bala çevir.',
+      abyssal:'Atış için basılı tut. Isırma işaretinde çek.',ucak:'Hızlanınca burnu hafifçe kaldır.',ulke:'Önce başkentinin yerini seç.',
+      'kripto-garaj':'İlk kartını garajdaki boş yuvaya tak.','blood-mirror':'Fenerini yak ve ayna kırıklarını ara.',
+      hirt:'İlk görevini haritadan seç.',yilan:'İlk elmayı alınca yukarı dön.',satranc:'Bir merkez piyonuyla başla.',
+      'yildiz-avcisi':'Kırmızı meteorlardan uzak dur.'};
+    const tip=document.createElement('aside');
+    tip.id='kryze-loading';tip.role='status';
+    tip.style.cssText='position:fixed;z-index:2147483600;bottom:8vh;left:50%;transform:translateX(-50%);width:min(340px,90vw);padding:14px 18px;border-radius:16px;border:1px solid #47706d;background:#0c2528f5;color:white;pointer-events:none;font:14px/1.4 system-ui;box-sizing:border-box;box-shadow:0 10px 35px #0005';
+    const name=document.createElement('strong'),bar=document.createElement('progress');bar.max=4;
+    bar.style.cssText='display:block;width:100%;height:8px;accent-color:#f3c64b;margin:8px 0';
+    name.style.color='#ffda73';tip.append(name,bar,tips[recentId]||'Farklı oyunlar dene, haftalık keşif görevini tamamla.');
+    const stage=n=>{bar.value=n;name.textContent='Sayfa hazırlığı · %'+25*n};
+    stage(1);
+    const show=()=>{if(document.body){document.body.append(tip);return}requestAnimationFrame(show)};
+    show();
+    document.addEventListener('DOMContentLoaded',()=>stage(2),{once:true});
+    addEventListener('load',()=>{stage(3);requestAnimationFrame(()=>requestAnimationFrame(()=>{stage(4);setTimeout(()=>tip.remove(),500)}))},{once:true});
+    addEventListener('pointerdown',()=>tip.remove(),{once:true,capture:true});
+    setTimeout(()=>tip.remove(),20000);
   }
   if(!game){remember();return}
   // İlk açılışta menüye yönlendir. Açılış filmi menüden izlenebilir.
