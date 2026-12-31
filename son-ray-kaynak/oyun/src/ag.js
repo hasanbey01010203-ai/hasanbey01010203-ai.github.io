@@ -6,8 +6,8 @@ import { cl, lerp, ters } from './yol.js';
 import { COK, CANLI, ESYA, MESLEK, SILAH } from './deger.js';
 import { mal } from './malzeme.js';
 import { eldeGeo } from './esya.js';
-export const SURUM = 2, RENKY = ['#ff8a72', '#86c2f5', '#ffd05a', '#93dc8e'];
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), simdi = () => performance.now() / 1000, r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000, TIP = Object.keys(CANLI), SIL = [0, 'kurek', 'tabanca', 'pompali', 'tufek', 'balta', 'sargi', 'tonik', 'bicak', 'kilic', 'cekic', 'durbunlu', 'makineli', 'dinamit', 'molotof'], Yaw = f => f < 0 ? 0 : C[f].yaw, sayi = L => Array.isArray(L) && L.every(Number.isFinite);
+export const SURUM = 3, RENKY = ['#ff8a72', '#86c2f5', '#ffd05a', '#93dc8e'];
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), simdi = () => performance.now() / 1000, r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000, TIP = Object.keys(CANLI), SIL = [0, 'kurek', 'tabanca', 'pompali', 'tufek', 'balta', 'sargi', 'tonik', 'bicak', 'kilic', 'cekic', 'durbunlu', 'makineli', 'dinamit', 'molotof', 'kazma'], Yaw = f => f < 0 ? 0 : C[f].yaw, sayi = L => Array.isArray(L) && L.every(Number.isFinite);
 export const paketle = v => v?.isVector3 ? { _: [r3(v.x), r3(v.y), r3(v.z)] } : Array.isArray(v) ? v.map(paketle) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(q => q[1] !== undefined).map(([k, x]) => [k, paketle(x)])) : typeof v === 'number' ? r3(v) : v;
 export const coz = (v, d = 0) => { if (d > 5 || typeof v === 'function') return null; if (typeof v === 'string') return v.slice(0, 80); if (!v || typeof v !== 'object') return v; if (Array.isArray(v._)) return sayi(v._) && v._.length === 3 ? V(...v._) : V(); if (Array.isArray(v)) return v.slice(0, 40).map(x => coz(x, d + 1)); return Object.fromEntries(Object.entries(v).slice(0, 20).map(([k, x]) => [k, coz(x, d + 1)])); };
 // uzaktaki cihazın saati: gösterilen an = son gelen an - gecikme payı. Pay, mesajların geliş düzenine göre ayarlanır
@@ -35,14 +35,14 @@ class Ag {
   // tren yerini aldıktan sonra: dünya yerleri, görünüş, eldeki yük
   sonra(dt) {
     const S = this.S, O = this.O; for (const id of [...this.A.keys()]) if (!S.kisi[id]) this.arkSil(id);
-    for (const m of this.A.values()) { const k = S.kisi[m.kid]; dunyaya(m.f, m.p, m.w); if (O.sim.konuk) { k.w = m.w; k.f = m.f; } const ol = k.can <= 0 || k.yat > 0; m.hal = ol ? 'ol' : 'bos'; m.t = ol ? m.t + dt : 0; m.vur = Math.max(0, m.vur - dt); m.atT = Math.max(0, m.atT - dt); m.aci = Math.max(0, m.aci - dt); m.no = k.no || 0; m.gor = 'j' + k.is + (k.is === 'werewolf' && S.gece ? 'G' : '') + '_' + m.no; m.tut = k.tasi; m.kd = k.kurek; const e = S.esya.get(k.tasi); if (e) { const y = m.yaw + Yaw(m.f); e.elde = { p: V(m.w.x - Math.sin(y) * .6, m.w.y + 1.2 - ESYA[e.tip].h * .6, m.w.z - Math.cos(y) * .6), yaw: y }; } }
+    for (const m of this.A.values()) { const k = S.kisi[m.kid]; dunyaya(m.f, m.p, m.w); if (O.sim.konuk) { k.w = m.w; k.f = m.f; } const ol = k.can <= 0 || k.yat > 0; m.hal = ol ? 'ol' : 'bos'; m.t = ol ? m.t + dt : 0; m.vur = Math.max(0, m.vur - dt); m.atT = Math.max(0, m.atT - dt); m.aci = Math.max(0, m.aci - dt); m.no = k.no || 0; m.gor = 'j' + k.is + (k.is === 'werewolf' && S.gece ? 'G' : '') + '_' + m.no; m.tut = k.tasi; const e = S.esya.get(k.tasi); if (e) { const y = m.yaw + Yaw(m.f); e.elde = { p: V(m.w.x - Math.sin(y) * .6, m.w.y + 1.2 - ESYA[e.tip].h * .6, m.w.z - Math.cos(y) * .6), yaw: y }; } }
     S.oyn = [...this.A.values()]; if (O.sim.konuk) for (const m of S.canli.values()) dunyaya(m.f, m.p, m.w);
   }
   // canlılar çizim listesine yazıldıktan sonra: eldeki silah ve ad yazısı
   ciz() {
     const O = this.O, S = this.S, K = O.kam, g = O.oy.goz, qi = K.quaternion.clone().invert(), ty = Math.tan(K.fov * Math.PI / 360);
     for (const m of this.A.values()) {
-      const k = S.kisi[m.kid]; if (!k) continue; const ad = m.hal === 'ol' || m.sur || m.tut || S.tren.kule === m.kid ? 0 : m.sil === 'kurek' && m.kd ? 'kurekD' : m.sil; if (!m.mesh) { m.mesh = new THREE.Mesh(eldeGeo('kurek'), mal); m.mesh.matrixAutoUpdate = false; m.mesh.castShadow = true; m.mesh.frustumCulled = false; O.dunya.g.add(m.mesh); } m.mesh.visible = !!ad && !!m.elM; if (m.mesh.visible) { m.mesh.geometry = eldeGeo(ad); m.mesh.matrix.multiplyMatrices(m.elM, EL); m.mesh.matrixWorldNeedsUpdate = true; }
+      const k = S.kisi[m.kid]; if (!k) continue; const ad = m.hal === 'ol' || m.sur || m.tut || S.tren.kule === m.kid ? 0 : m.sil; if (!m.mesh) { m.mesh = new THREE.Mesh(eldeGeo('kurek'), mal); m.mesh.matrixAutoUpdate = false; m.mesh.castShadow = true; m.mesh.frustumCulled = false; O.dunya.g.add(m.mesh); } m.mesh.visible = !!ad && !!m.elM; if (m.mesh.visible) { m.mesh.geometry = eldeGeo(ad); m.mesh.matrix.multiplyMatrices(m.elM, EL); m.mesh.matrixWorldNeedsUpdate = true; }
       _a.copy(m.w); _a.y += m.hal === 'ol' ? .9 : 2.12; _a.sub(g); const u = _a.length(); _a.applyQuaternion(qi); const on = _a.z < -.3; O.ay.etiket(m.kid, on ? .5 + _a.x / (-_a.z * ty * K.aspect) / 2 : -1, on ? .5 - _a.y / (-_a.z * ty) / 2 : -1, k.ad, RENKY[m.no], k.yat > 0 ? 'Yerde, ' + Math.ceil(k.yat) + ' sn' : u > 26 ? Math.round(u) + ' m' : '', k.yat > 0, m.soz && m.sozT > simdi() ? m.soz : '');
     }
   }
@@ -85,7 +85,7 @@ export class Kurucu extends Ag {
   yeniden() { const sim = this.O.sim; this.basladi = 1; this.sifirla(); sim.cok = 1; sim.kisi('ben').ad = this.ad; sim.kisi('ben').no = 0; for (const p of this.P.values()) { sim.gir(p.id, p.ad, p.is).no = p.no; p.tam = simdi(); p.iz = []; p.sonT = -1; p.saat = new Saat(); this.tamYolla(p); } for (const [i, b] of [...this.B]) { this.B.delete(i); this.katil(i, b.j); } }
   // ---- gidenler ----
   yay(ad, b) { if (this.basladi && this.P.size && this.ol.length < 400) this.ol.push([ad, paketle(b)]); }
-  kYaz(k) { return { is: k.is, ad: k.ad, no: k.no || 0, kurek: k.kurek, tasi: k.tasi, can: Math.ceil(k.can), yat: k.yat > 0 ? Math.ceil(k.yat) : 0, sok: k.sok > 0 ? 1 : 0, zehir: k.zehir > 0 ? 1 : 0, canta: k.canta, adet: k.adet, sarj: k.sarj, mermi: k.mermi, heybe: k.heybe, heybeMax: k.heybeMax }; }
+  kYaz(k) { return { is: k.is, ad: k.ad, no: k.no || 0, tasi: k.tasi, can: Math.ceil(k.can), yat: k.yat > 0 ? Math.ceil(k.yat) : 0, sok: k.sok > 0 ? 1 : 0, zehir: k.zehir > 0 ? 1 : 0, canta: k.canta, adet: k.adet, sarj: k.sarj, mermi: k.mermi, heybe: k.heybe, heybeMax: k.heybeMax }; }
   eYaz(e) { const p = e.p, L = [e.id, e.tip, e.f, r2(p.x), r2(p.y), r2(p.z), r2(e.yaw), e.kim || 0, e.gor || 0, e.no || 0, e.n || 0, e.yan > 0 ? 1 : 0]; while (L[L.length - 1] === 0 && L.length > 7) L.pop(); return L; }
   ackler() { const a = {}; for (const p of this.P.values()) a[p.id] = p.ack; return a; }
   genel(tam) { const S = this.S, g = {}; for (const a of SAY) if (tam || this.G[a] !== S[a]) g[a] = this.G[a] = S[a]; for (const h of HAR) { const o = AL(S, h), e = this.G[h]; for (const a in o) { const v = h === 'kapi' ? Math.ceil(o[a] * 20) / 20 : o[a]; if (tam || e[a] !== v) { e[a] = v; (g[h] ??= {})[a] = v; } } } return g; }
@@ -119,8 +119,8 @@ export class Kurucu extends Ag {
 }
 
 // ---- KONUK ----
-const TAH = new Set(['sur', 'gaz', 'fren', 'duduk', 'kurekle', 'ocak', 'kurekBosalt', 'bosalt', 'al', 'birak', 'ates', 'sarj', 'kule']), KOL = new Set(['sur', 'gaz', 'fren', 'duduk', 'kule']), OCAK = new Set(['kurekle', 'ocak', 'kurekBosalt', 'bosalt']);
-const KEN = new Set(['kurekle', 'ocak', 'bosalt', 'dolu', 'al', 'birak', 'kol', 'fren', 'duduk', 'ates', 'sal', 'attim', 'kizdi']); // konuğun kendi yaptığı, sesi zaten çalınmış olaylar
+const TAH = new Set(['sur', 'gaz', 'fren', 'duduk', 'bosalt', 'al', 'birak', 'ates', 'sarj', 'kule']), KOL = new Set(['sur', 'gaz', 'fren', 'duduk', 'kule']), OCAK = new Set(['bosalt']);
+const KEN = new Set(['ocak', 'bosalt', 'dolu', 'al', 'birak', 'kol', 'fren', 'duduk', 'ates', 'sal', 'attim', 'kizdi']); // konuğun kendi yaptığı, sesi zaten çalınmış olaylar
 export class Konuk extends Ag {
   constructor(O, oda, kod, ad, is) { super(O, oda, kod, ad); this.is = is; this.temizle(); this.bagla(oda); this.jz = setInterval(() => this.sor(), 1200); this.sor(); }
   temizle() { this.anL = []; this.saat = new Saat(); this.q = []; this.sq = this.ack = 0; this.sK = this.sG = this.sO = 0; this.sKt = this.sGt = this.sOt = 0; this.esq = new Map(); this.kapH = {}; this.tQ = 0; }

@@ -19,16 +19,18 @@ export function yer(s, u, o = {}) { nokta(s, _n); o.x = _n.x + _n.cs * u; o.z = 
 export function ters(x, z, o = {}) { let a = 0, b = N - 1; while (b - a > 1) { const m = a + b >> 1; if (Z[m] > z) a = m; else b = m; } let s = T0 + a * AD; for (let k = 0; k < 7; k++) { nokta(s, _n); const d = (x - _n.x) * _n.sn - (z - _n.z) * _n.cs; s += d * .9; if (Math.abs(d) < 1e-4) break; } nokta(s, _n); o.s = s; o.u = (x - _n.x) * _n.cs + (z - _n.z) * _n.sn; return o; }
 
 // ---- arazi ----
-export let tohum = 1; const DERE = [], KOY = [], TUNEL = [], ENGEL = []; export const SU = -1.6; // bataklık su yüzeyi, ray üstüne göre
+export let tohum = 1; const DERE = [], KOY = [], TUNEL = [], ENGEL = [], MDN = []; export const SU = -1.6; // bataklık su yüzeyi, ray üstüne göre
 export function kur(t) {
-  tohum = t; DERE.length = KOY.length = TUNEL.length = ENGEL.length = 0; const r = rast(t * 7 + 11), r2 = rast(t * 19 + 5);
+  tohum = t; DERE.length = KOY.length = TUNEL.length = ENGEL.length = MDN.length = 0; const r = rast(t * 7 + 11), r2 = rast(t * 19 + 5);
   for (let i = 0; i < 15; i++) { const a = r(), b = r(), c = r(), g = i / 3 | 0; DERE.push(g === 2 ? { s: i * ARALIK + 372 + a * 26, w: 36, d: 25 } : g === 3 ? { s: i * ARALIK + 350 + a * 280, w: 22 + b * 8, d: 5.5 } : { s: i * ARALIK + 340 + a * 300, w: 15 + b * 8, d: 9 + c * 4 }); } // her 10 km'de bir köprü; dağda uzun ve yüksek
   for (let i = 6; i < 9; i++) TUNEL.push({ a: i * ARALIK + 496, b: i * ARALIK + 496 + 4 * Math.round(28 + r2() * 11) }); // karlı dağın üç tüneli
   // raydaki engeller: ilk 10 km'de yok, sonra gittikçe çok
   for (let i = 1; i < 15; i++) { const g = i / 3 | 0, Y = [118 + r2() * 30, 884 + r2() * 40, 556 + r2() * 44], n = i < 4 ? 1 : i < 9 ? 2 : 3, x = r2(); for (let j = 0; j < n; j++) { const q = n === 1 ? +(x < .5) : j, s = i * ARALIK + Y[q], T = [['agac'], ['agac', 'barikat'], ['kaya', 'agac'], ['agac', 'agac', 'barikat'], ['barikat', 'kaya']][g], tip = T[r2() * T.length | 0], d = DERE[i]; if (Math.abs(s - d.s) < d.w + 18) continue; ENGEL.push({ no: i * 10 + q, s, tip }); } }
   for (let i = 0; i < 30; i++) KOY.push({ no: i, s: (i >> 1) * ARALIK + (i % 2 ? 762 : 250) + (r() - .5) * 22, yn: r() < .5 ? -1 : 1 }); // iki sığınak arasında iki köy
+  // madenler: her 10 km'de 3 kömür, 2 demir, 1-2 altın, 1 elmas. köyün karşı yakasında, köprüden uzakta
+  const r3 = rast(t * 23 + 9); for (let i = 0; i < 15; i++) { const d = DERE[i], A = KOY[i * 2].yn, B = KOY[i * 2 + 1].yn, k = () => r3() < .5 ? -1 : 1; [['komur', 322, 11, -A], ['komur', 478, 11.5, k()], ['komur', 690, 11, -B], ['demir', 206, 15, -A], ['demir', 834, 14, -B], ['altin', 712, 22, -B], ['elmas', 602, 30, k()], ...(i ? [['altin', 885, 18, k()]] : [])].forEach(([tip, m, u, y], j) => { let s = i * ARALIK + m + r3() * 12; if (Math.abs(s - d.s) < d.w + 14) s = d.s + (s < d.s ? -1 : 1) * (d.w + 15); MDN.push({ no: 1000 + i * 10 + j, s, u: y * (u + r3() * u * .25), tip }); }); }
 }
-export const dereler = () => DERE, koyler = () => KOY, tuneller = () => TUNEL, engeller = () => ENGEL, tunelAt = (s, m = 0) => { for (const t of TUNEL) if (s >= t.a - m && s <= t.b + m) return t; return null; };
+export const dereler = () => DERE, koyler = () => KOY, tuneller = () => TUNEL, engeller = () => ENGEL, madenler = () => MDN, tunelAt = (s, m = 0) => { for (const t of TUNEL) if (s >= t.a - m && s <= t.b + m) return t; return null; };
 // bölge payı: n. bölgenin içinde 1, sınırda yumuşar
 const BB = 30 * KM, pay = (n, s) => { const x = s - n * BB; return x < -80 || x > BB + 80 ? 0 : yum((x + 80) / 160) * (1 - yum((x - BB + 80) / 160)); };
 export const koyAt = s => KOY[cl(Math.floor(s / ARALIK) * 2 + (((s % ARALIK) + ARALIK) % ARALIK > 500 ? 1 : 0), 0, 29)];
@@ -61,3 +63,5 @@ export const BOLGE = [
   { ad: 'The Scorched Land', tr: 'Yanık topraklar. Direklere yaklaşma', kum: 0x54443e, kum2: 0x3d3230, kaya: 0x3b3336, kaya2: 0x2a2528, sis: 0xc08a6c, gor: .74, hava: 3, su: 0xff6a1e }
 ];
 export const bolgeNo = s => cl(Math.floor(s / (30 * KM)), 0, 4);
+// basılan yer: arazi ve üstündeki ray yatağı (taş + travers). köprüde tabliyenin kendi kutusu var
+export function basilan(s, u) { const z = zemin(s, u), a = Math.abs(u); if (a > 2.05 || s > SON || s < BAS) return z; const d = dereAt(s); if (Math.abs(s - d.s) < d.w + 1.5) return z; return Math.max(z, a < 1.27 ? -.15 : a < 1.47 ? -.25 : lerp(-.25, -.6, (a - 1.47) / .58)); }

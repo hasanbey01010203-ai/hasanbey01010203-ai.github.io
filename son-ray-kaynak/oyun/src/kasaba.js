@@ -75,7 +75,7 @@ export const BINA = {
     y.kutu(0, .15, -4.9, 5.4, .3, 2.6, R.tahta, D.tahta, { k: 1 }); y.kutu(0, .45, -5, 1.8, .95, .7, R.koyu, D.tahta, { k: 1 }); y.kutu(0, 1.4, -5, 2, .05, .84, R.beyaz, D.bez); y.kutu(0, 1.9, -6.3, .16, 1.9, .1, R.koyu, D.tahta); y.kutu(0, 3, -6.3, 1.1, .16, .1, R.koyu, D.tahta); for (const i of [-1, 1]) { y.kutu(i * 2.6, 1.7, -6.32, .8, 1.6, .05, [0x7a9ad0, 0xd08a5a][+(i > 0)], D.isik); y.kutu(i * 2.6, 2.4, -6.28, .8, .06, .04, R.koyuDemir, 0); y.kutu(i * 2.6, 1.7, -6.28, .06, 1.6, .04, R.koyuDemir, 0); }
     fener(y, 0, 3, 0); B.isik = [[0, 3, 0], [0, 2.2, -4.4]]; dolap(y, B, -3.6, .15, -3, Math.PI / 2, 'sandik'); B.esya = [['samdan', -.6, 1.46, -5], ['samdan', .6, 1.46, -5], ['kitap', 0, 1.46, -4.9], ...(r() < .35 ? [['heykel', 0, 1.46, -5.2]] : [])]; B.canli = [[0, 0, -2], [0, -2.4, 4.6], [0, 2.2, 1]];
   },
-  ahir(y, B, r) { y.kutu(0, -2, 0, 7.4, 2.02, 9.4, R.tas, D.tas, { k: 1 }); ahir(y); B.ic = { w: 3.5, d: 4.5, kx: 0 }; saman(y, -2.2, .06, -3, .2); saman(y, -2.1, .68, -3, .4); fener(y, 0, 2.6, 0); B.isik = [[0, 2.7, 0]]; dolap(y, B, 2.6, .06, -3.4, -.4, 'sandik'); B.esya = [['cuval', 1.2, .1, -3.2], ['odun', 2.4, .1, .6], ['fici', -2.4, .1, 1.6]]; B.canli = [[0, .4, -.6]]; }
+  ahir(y, B, r) { y.kutu(0, -2, 0, 7.4, 2.02, 9.4, R.tas, D.tas, { k: 1 }); ahir(y); B.ic = { w: 3.5, d: 4.5, kx: 0 }; saman(y, -2.2, .06, -3, .2); saman(y, -2.1, .68, -3, .4); fener(y, 0, 2.6, 0); B.isik = [[0, 2.7, 0]]; dolap(y, B, 2.6, .06, -3.4, -.4, 'sandik'); B.esya = [['komur', 1.2, .1, -3.2], ['odun', 2.4, .1, .6], ['fici', -2.4, .1, 1.6]]; B.canli = [[0, .4, -.6]]; }
 };
 // sokak süsleri (yapı değil, düz model)
 export const SOKAK = {

@@ -2,9 +2,10 @@
 import * as THREE from 'three';
 import { Yap, D, renk } from './yap.js';
 import { mal, ag, yaziGeo, yaziMal } from './malzeme.js';
-import { nokta, yer, ters, zemin, hamY, KOL, DS, KM, SON, ARALIK, ZEMIN, rast, tohum, BOLGE, bolgeNo, dereAt, koyler, koyAt, gur, cl, lerp, yum, engeller, tuneller, tunelAt, suY, SU, direkU } from './yol.js';
-import { DOGA, istasyon, siginak, kapiKanat, kulube, elektrikDirek, TEL, SIGINAK, R, ahir, araba, degirmen, carkGeo, korkuluk, saman, fener, ENGELCIZ } from './yapilar.js';
+import { nokta, yer, ters, zemin, hamY, KOL, DS, KM, SON, ARALIK, ZEMIN, rast, tohum, BOLGE, bolgeNo, dereAt, koyler, koyAt, gur, cl, lerp, yum, engeller, madenler, tuneller, tunelAt, suY, SU, direkU } from './yol.js';
+import { DOGA, istasyon, siginak, madenCiz, kapiKanat, kulube, elektrikDirek, TEL, SIGINAK, R, ahir, araba, degirmen, carkGeo, korkuluk, saman, fener, ENGELCIZ } from './yapilar.js';
 import { kutuKaynak } from './fizik.js';
+import { MADEN } from './deger.js';
 import { BINA, SOKAK, KOY_AD, koyPlan, cekmeceGeo, tur } from './kasaba.js';
 export const SIG_AD = ['Lonesome Well', 'Copper Ridge', 'Scorpion Flats', 'Broken Spur', 'Irongate', 'Timberline', 'Frostbite Pass', 'Silver Peak', 'Wolf Hollow', 'Blackwater', 'Mistwood', 'Gallows Creek', 'Ashfall', 'Last Ember'];
 const PAR = 100, V = () => new THREE.Vector3(), TUN_AD = ['WOLFJAW', 'WHITEOUT', 'DEVIL’S THROAT'], ADET = { ot: 1100, cali: 360, misir: 900, cam: 210, saz: 300, cicekler: 240 }, KUCUK = { ot: 1, misir: 1, cicekler: 1, saz: 1, nilufer: 1, catlak: 1 };
@@ -35,7 +36,7 @@ export class Dunya {
     // duraklar
     const S = Math.round((s0 + 50) / ARALIK) * ARALIK; for (const m of [S]) { if (Math.floor((m - 50) / PAR) === k || Math.floor(m / PAR) === k) { if (m === 0 && Math.floor((m - 50) / PAR) === k) this.yapi(p, g, 0, y => { const B = {}; istasyon(y, B); return B; }, 'ist0'); if (m > 0 && m < SON && Math.floor((m - 50) / PAR) === k) this.siginakKur(p, g, m); } }
     if (k === 0 || (k > 3 && k % 10 === 5 && bolgeNo(s0) < 3)) this.ciftlik(p, g, k, r); if (!p.durak) { const j = k % (ARALIK / PAR); if (k >= 0 && (j === 1 || j === 4 || j === 6)) this.kulubeKur(p, g, k, r); this.dogaSec(p, k, s0, r); } else this.dogaSec(p, k, s0, r);
-    this.yabani(p, k, r); this.direkler(p, s0, org, g); for (const e of engeller()) if (Math.floor(e.s / PAR) === k) this.engelKur(p, g, k, e); this.g.add(g); this.P.set(k, p); this.yeniParca?.(k, p);
+    this.yabani(p, k, r); this.direkler(p, s0, org, g); for (const e of engeller()) if (Math.floor(e.s / PAR) === k) this.engelKur(p, g, k, e); for (const e of madenler()) if (Math.floor(e.s / PAR) === k) this.madenKur(p, g, k, e); this.g.add(g); this.P.set(k, p); this.yeniParca?.(k, p);
   }
   tasi(L, o) { for (const k of L) { k.x += o.x; k.y += o.y; k.z += o.z; } return L; }
   // sabit çerçeveli yapı: s konumunda, x = raya göre sağ
@@ -51,6 +52,9 @@ export class Dunya {
   }
   // ---- raydaki engel: kırılınca kaybolur ----
   engelKur(p, g, k, e) { const n = p.kol.length, b = bolgeNo(e.s); this.yapi(p, g, e.s, y => { ENGELCIZ[e.tip](y, rast(tohum + e.no), b); return {}; }, 'engel'); const m = g.children[g.children.length - 1], w = nokta(e.s); this.engelM.set(e.no, { par: k, m, kol: p.kol.slice(n), p: new THREE.Vector3(w.x, w.y + .6, w.z), tip: e.tip, s: e.s }); p.etk.push({ id: 'engel' + e.no, tip: 'engel', no: e.no, et: e.tip, s: e.s, p: new THREE.Vector3(w.x, w.y + .5, w.z) }); if (e.tip === 'barikat') for (const [ds, u] of [[4, 4.6], [6, -5.2], [9, 6]].slice(0, b > 2 ? 3 : 2)) { const q = yer(e.s + ds, u); p.canli.push(['haydut', new THREE.Vector3(q.x, q.ry + zemin(e.s + ds, u) + .1, q.z), {}]); } }
+  madenKur(p, g, k, e) { const n = p.kol.length, b = bolgeNo(e.s), q = yer(e.s, e.u), h = Math.max(q.ry + zemin(e.s, e.u), b === 3 ? q.ry + SU : -1e9); this.yapi(p, g, e.s, y => { madenCiz(y, e.tip, e.no, b); return {}; }, 'maden', e.u, e.u > 0 ? -Math.PI / 2 : Math.PI / 2, h - .12); const P = new THREE.Vector3(q.x, h + .75, q.z), pr = new THREE.Sprite(this.madenIsik(e.tip)), M = g.children[g.children.length - 1]; pr.scale.setScalar(5.2); pr.position.copy(P).sub(p.o); pr.position.y += .2; M.add(pr); this.engelM.set(e.no, { pr, o: p.o, par: k, m: M, kol: p.kol.slice(n), p: P, tip: e.tip, s: e.s }); p.etk.push({ id: 'maden' + e.no, tip: 'maden', no: e.no, mt: e.tip, s: e.s, p: P }); }
+  // madenin çevresindeki ışıltı: her türün tek malzemesi, ana döngüde yanıp söner
+  madenIsik(t) { return (this.mIsik ??= {})[t] ??= (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(.35, 'rgba(255,255,255,.28)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), color: MADEN[t].renk[0], transparent: true, depthWrite: false, blending: t === 'komur' ? THREE.NormalBlending : THREE.AdditiveBlending, opacity: .6 }); })(); }
   engelGoster(S) { for (const [n, q] of this.engelM) { const v = S.engel[n] === 0; if (q.v !== v) { q.v = v; q.m.visible = !v; for (const k of q.kol) k.kapali = v; } } }
   // ---- su: dağda ve bozkırda ırmak, bataklıkta her yan, yanık toprakta kor ırmağı ----
   su(k, s0, org, p, y) {
@@ -160,7 +164,8 @@ export class Dunya {
   direkYer(s) { const u = direkU(s), a = yer(s, u); return { x: a.x, y: a.ry + zemin(s, u), z: a.z, yaw: a.yaw }; }
   dogaSec(p, k, s0, r) {
     const b = bolgeNo(s0), a = {}, B = BOLGE[b], kay = [B.kaya, B.kaya2], d = dereAt(s0 + 50), ekle = (t, s, u, o, rk) => { yer(s, u, a); p.doga.push([t, a.x, a.ry + zemin(s, u), a.z, r() * 6.28, o, rk]); if (this.doga[t].kol.length) for (const q of this.doga[t].kol) p.kol.push({ ...q, x: a.x, z: a.z, y: a.ry + zemin(s, u) + q.y * o, hx: q.hx * o * .85, hy: q.hy * o, hz: q.hz * o * .85, c: 1, s: 0, yaw: 0 }); };
-    const bos = (s, u, m) => { if (Math.abs(u) < 5 + m || Math.abs(u) < 9 + m && tunelAt(s, 9)) return false; const S = Math.round(s / ARALIK) * ARALIK; if (Math.abs(s - S) < 54 + m && Math.abs(u) < 27 + m) return false; if (Math.abs(u + 8.6) < 1.2 + m && Math.abs(u) < 12) return false; if (s > 0) { const K = koyAt(s), v = u * K.yn; if (Math.abs(s - K.s) < 60 + m && v > 6 - m && v < 60 + m) return false; } if (p.cift && Math.abs(s - p.cift[0]) < 31 + m && Math.abs(u - p.cift[1]) < 15 + m) return false; if (p.kulube && Math.hypot(s - p.kulube[0], u - p.kulube[1]) < 7.5 + m) return false; if (Math.abs(s - d.s) < d.w + m && Math.abs(u) < 60) return false; return true; };
+    const bos = (s, u, m) => { if (mdn.some(e => Math.abs(s - e.s) < 2.4 + m * 1.5 && Math.abs(u - e.u) < 2.4 + m * 1.5)) return false; if (Math.abs(u) < 5 + m || Math.abs(u) < 9 + m && tunelAt(s, 9)) return false; const S = Math.round(s / ARALIK) * ARALIK; if (Math.abs(s - S) < 54 + m && Math.abs(u) < 27 + m) return false; if (Math.abs(u + 8.6) < 1.2 + m && Math.abs(u) < 12) return false; if (s > 0) { const K = koyAt(s), v = u * K.yn; if (Math.abs(s - K.s) < 60 + m && v > 6 - m && v < 60 + m) return false; } if (p.cift && Math.abs(s - p.cift[0]) < 31 + m && Math.abs(u - p.cift[1]) < 15 + m) return false; if (p.kulube && Math.hypot(s - p.kulube[0], u - p.kulube[1]) < 7.5 + m) return false; if (Math.abs(s - d.s) < d.w + m && Math.abs(u) < 60) return false; return true; };
+    const mdn = madenler().filter(e => e.s > s0 - 6 && e.s < s0 + PAR + 6);
     const at = (t, n, m, en, bo, rk, uz = 1.6) => { for (let i = 0; i < n; i++) { const s = s0 + r() * PAR, u = (r() < .5 ? -1 : 1) * (6 + Math.pow(r(), uz) * en); if (bos(s, u, m)) ekle(t, s, u, bo[0] + r() * (bo[1] - bo[0]), rk ? rk[r() * rk.length | 0] : 0xffffff); } };
     if (b === 0) { at('kaktus1', 9, .6, 100, [.75, 1.35]); at('kaktus2', 7, .4, 60, [.7, 1.3]); at('cali', 34, .4, 110, [.7, 1.5], [0x9c9a52, 0xa88a4a, 0x7f8a4c]); at('ot', 130, 0, 46, [.7, 1.4], [0xc7ab5a, 0xb59a4e, 0xd6bb6e]); at('agac', 1.6 * r() + .6, .8, 60, [.8, 1.3]); at('kemik', r() < .5 ? 1 : 0, .5, 26, [.8, 1.2]); }
     else if (b === 1) { at('kavak', 7, 1.6, 100, [.8, 1.5], [0xffffff, 0xf2f0c8, 0xe8f0d0], 1.1); at('cicekler', 30, .2, 60, [.8, 1.5]); at('cali', 26, .4, 110, [.7, 1.4], [0x8fa552, 0x7d9448, 0xa3a85a]); at('ot', 150, 0, 50, [.9, 1.9], [0xc2c065, 0xa9b458, 0xd8c870]); }

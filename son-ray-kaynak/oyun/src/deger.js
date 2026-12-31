@@ -3,8 +3,8 @@ export const TREN = {
   hiz: 10.4,        // en yüksek hız m/sn → 150 km duraksız ≈ 25 dk
   geri: 3.2, ivme: .85, surtun: .16, sonuk: .42, fren: 2.6,
   ocakMax: 10,      // ocağın aldığı kömür
-  yakit: .1,        // tam gazda saniyede yanan kömür → 10 km ≈ 10 kürek
-  komurMax: 40, can: 100, bosFren: 2.5, // trende kimse yokken fren kaç sn sonra tutar
+  yakit: .1,        // tam gazda saniyede yanan kömür → 10 km ≈ 10 kömür
+  komurMax: 20, can: 100, bosFren: 2.5, // trende kimse yokken fren kaç sn sonra tutar
   calis: .25,       // bozulan tren canının bu kadarı dolunca yeniden çalışır
   elOnar: 4, elSinir: .35, hurda: 40, onarDolar: .4 // elle onarım: yarım saniyede can ve üst sınır; hurda başına can; atölyede can başına $
 };
@@ -17,11 +17,15 @@ export const PARCA = {
 };
 // ---- RAYDAKİ ENGELLER ---- can: elle kırmak için, hasar: tam hızla çarpınca trene
 export const RAYDA = { agac: { ad: 'Devrik ağaç', can: 90, hasar: 18 }, barikat: { ad: 'Haydut barikatı', can: 130, hasar: 28 }, kaya: { ad: 'Kaya yığını', can: 170, hasar: 36 } }, EL_KIR = 16; // elle yarım saniyede kırılan
-export const KOMUR = { baslangicOcak: 3, baslangicVagon: 9, cuval: 3, odun: 1, sandikCuval: 2 }; // sandık: 2 çuval = 6 kürek ≈ yolun %60'ı
+export const KOMUR = { baslangicOcak: 3, baslangicVagon: 2, sandik: 4 }; // vagonda 2 tek kömürle başlanır; sandıktan 4 çıkar, gerisi yoldaki damarlardan ve kulübelerden
+// ---- MADEN ---- yol kenarında parlar. can: kırmak için, ver: çıkan, n: kaç tane. KAZ: aletin bir vuruşta kırdığı
+export const MADEN = { komur: { ad: 'Kömür damarı', can: 88, ver: 'komur', n: 3, renk: [0xffffff, 0xaebccb] }, demir: { ad: 'Demir madeni', can: 132, ver: 'demirc', n: 2, renk: [0xffb27a, 0xffe0c4] }, altin: { ad: 'Altın madeni', can: 198, ver: 'altinc', n: 2, renk: [0xffd23c, 0xfff2a8] }, elmas: { ad: 'Elmas madeni', can: 300, ver: 'elmas', n: 1, renk: [0x6ff0ff, 0xe8ffff] } };
+export const KAZ = { kurek: 22, kazma: 60, cekic: 30, balta: 22, bos: 7 };
 export const OYUNCU = { yuru: 4.6, kos: 7.4, zipla: 6.1, ivme: 46, havaIvme: 11, r: .34, h: 1.75, goz: 1.6, basamak: .5, tirman: 3.1, can: 100, erisim: 2.7 };
 export const GUN = { sure: 600, basla: .31 }; // bir gün + gece = 10 dakika
 export const YERCEKIMI = 17;
 export const ESYA = { // taşınabilir nesneler. deger: satış $, komur: vagona da olur, yakit: yalnız ocağa, cep: heybeye girer
+  komur: { ad: 'Kömür', r: .17, h: .24, komur: 1, cep: 1, deger: 2 }, demirc: { ad: 'Demir cevheri', r: .18, h: .22, cep: 1, deger: 10 }, altinc: { ad: 'Altın cevheri', r: .18, h: .22, cep: 1, deger: 24 }, elmas: { ad: 'Elmas', r: .14, h: .2, cep: 1, deger: 90 }, kazma: { ad: 'Kazma', r: .3, h: .1, silah: 1 },
   cuval: { ad: 'Kömür çuvalı', r: .3, h: .52, komur: 3, deger: 8 }, odun: { ad: 'Odun', r: .3, h: .26, komur: 1, deger: 2 },
   fici: { ad: 'Fıçı', r: .34, h: .86, yakit: 1, deger: 4 }, sandik: { ad: 'Tahta sandık', r: .38, h: .66, yakit: 1, deger: 4 }, fener: { ad: 'Gaz lambası', r: .16, h: .42, deger: 6 },
   altin: { ad: 'Altın külçe', r: .16, h: .12, cep: 1, deger: 50 }, gumus: { ad: 'Gümüş külçe', r: .16, h: .12, cep: 1, deger: 25 }, heykel: { ad: 'Altın at heykeli', r: .16, h: .36, cep: 1, deger: 45 }, tablo: { ad: 'Yağlı boya tablo', r: .3, h: .1, cep: 1, deger: 30, yakit: .5 },
@@ -38,7 +42,7 @@ export const ESYA = { // taşınabilir nesneler. deger: satış $, komur: vagona
 };
 // ---- SİLAHLAR ---- hasar can cinsinden, kafa: kafadan çarpan, ara: iki atış arası sn, sac: saçılma, dolum sn
 export const SILAH = {
-  bos: { ad: 'Yumruk', hasar: 9, ara: .42, menzil: 1.9 }, kurek: { ad: 'Kürek', hasar: 24, ara: .55, menzil: 2.5, yk: 1 }, bicak: { ad: 'Bowie', hasar: 30, ara: .28, menzil: 2.1, yk: 1 }, cekic: { ad: 'Çekiç', hasar: 36, ara: .5, menzil: 2.3, yk: 1 }, balta: { ad: 'Balta', hasar: 42, ara: .55, menzil: 2.4, yk: 1 }, kilic: { ad: 'Saber', hasar: 66, ara: .55, menzil: 2.9, yk: 1 }, pence: { ad: 'Pençe', hasar: 46, ara: .34, menzil: 2.6 },
+  bos: { ad: 'Yumruk', hasar: 9, ara: .42, menzil: 1.9 }, kurek: { ad: 'Kürek', hasar: 24, ara: .55, menzil: 2.5, yk: 1 }, kazma: { ad: 'Kazma', hasar: 34, ara: .55, menzil: 2.5, yk: 1 }, bicak: { ad: 'Bowie', hasar: 30, ara: .28, menzil: 2.1, yk: 1 }, cekic: { ad: 'Çekiç', hasar: 36, ara: .5, menzil: 2.3, yk: 1 }, balta: { ad: 'Balta', hasar: 42, ara: .55, menzil: 2.4, yk: 1 }, kilic: { ad: 'Saber', hasar: 66, ara: .55, menzil: 2.9, yk: 1 }, pence: { ad: 'Pençe', hasar: 46, ara: .34, menzil: 2.6 },
   tabanca: { ad: 'Coyote', hasar: 34, kafa: 2.2, ara: .3, sarjor: 6, dolum: 1.6, menzil: 70, sac: .012, tepme: .03, zum: .82 },
   pompali: { ad: 'Thunderclap', hasar: 15, kafa: 1.5, tane: 8, ara: .8, sarjor: 5, dolum: 2.3, menzil: 32, sac: .055, tepme: .075, zum: .85 },
   tufek: { ad: 'Longhorn', hasar: 78, kafa: 2.2, ara: .75, sarjor: 8, dolum: 2.2, menzil: 150, sac: .006, tepme: .05, zum: .5 },
@@ -77,13 +81,13 @@ export const TUR = [
 ], CAN_ART = .025; // her 10 km'de canavar canı artışı
 export const SURU = { enCok: 30, gunduz: 3, gece: 9, kizil: 16, bolge: [0, 1, 2, 2, 4], trenAra: 2.3, atli: [70, 60], buyuk: [95, 9],  koy: 7, koyArt: 1, koyEnCok: 15, ray: 5 }; // bolge: bölge başına ek zombi, trenAra: trene vuruş arası sn, atli: atlı haydutların en az arası ve oynaması, buyuk: büyük sürünün arası sn ve sayısı. koy: ilk köydeki zombi, her 10 km'de artan; ray: tren bu hızın üstünde ezer
 // ---- DÜKKÂN ---- [ürün, fiyat, adet, ilk çıktığı sığınak]
-export const DUKKAN = [['mermi', 12, 12, 1], ['sargi', 15, 1, 1], ['cuval', 14, 1, 1], ['tonik', 40, 1, 1], ['balta', 45, 1, 1], ['pompali', 110, 1, 1], ['fisek', 18, 6, 1], ['tufek', 180, 1, 2], ['tufekM', 22, 8, 2], ['heybe', 60, 6, 1], ['hurda', 16, 1, 1], ['bicak', 30, 1, 1], ['dinamit', 34, 1, 2], ['molotof', 26, 1, 2], ['kilic', 150, 1, 4], ['durbunlu', 320, 1, 5], ['makineli', 440, 1, 7]];
+export const DUKKAN = [['mermi', 12, 12, 1], ['sargi', 15, 1, 1], ['komur', 5, 1, 1], ['kazma', 60, 1, 1], ['tonik', 40, 1, 1], ['balta', 45, 1, 1], ['pompali', 110, 1, 1], ['fisek', 18, 6, 1], ['tufek', 180, 1, 2], ['tufekM', 22, 8, 2], ['heybe', 60, 6, 1], ['hurda', 16, 1, 1], ['bicak', 30, 1, 1], ['dinamit', 34, 1, 2], ['molotof', 26, 1, 2], ['kilic', 150, 1, 4], ['durbunlu', 320, 1, 5], ['makineli', 440, 1, 7]];
 
 // ---- MESLEKLER: her birinin kendine özel gücü. acik: 0 olanlar silah/can/atölye gelince açılır ----
 export const MESLEK = {
   engineer: { ad: 'Engineer', tr: 'Makinist', guc: 'Kolu tutarken tren %15 hızlı gider, fren iki kat güçlü tutar.', acik: 1, hiz: 1.15, fren: 2 },
-  fireman: { ad: 'Fireman', tr: 'Ateşçi', guc: 'Attığı her kürek bir buçuk kürek sayılır.', acik: 1, kurek: 1.5 },
-  miner: { ad: 'Miner', tr: 'Madenci', guc: 'Gece alnındaki lamba yanar. Kömür sandığından 1 çuval fazla çıkarır.', acik: 1, cuval: 1 },
+  fireman: { ad: 'Fireman', tr: 'Ateşçi', guc: 'Ocağa attığı her kömür bir buçuk kömür sayılır.', acik: 1, kurek: 1.5 },
+  miner: { ad: 'Miner', tr: 'Madenci', guc: 'Gece alnındaki lamba yanar. Madeni iki kat hızlı kırar, kömür sandığından 2 kömür fazla çıkarır.', acik: 1, sandik: 2, kaz: 2 },
   scout: { ad: 'Scout', tr: 'İzci', guc: 'Hızlı koşar, yüksek zıplar. Uzaktaki eşyaların üstünde ışık görür.', acik: 1, kos: 1.22, zipla: 1.15, goz: 45 },
   werewolf: { ad: 'Werewolf', tr: 'Kurt adam', guc: 'Gece pençeleri çıkar: çok hızlı koşar, yükseğe zıplar, pençesi baltadan güçlüdür. Kızıl Ay çıkınca hepsi ikiye katlanır.', acik: 1, gece: { kos: 1.35, zipla: 1.25, pence: 1 }, kizil: { kos: 1.75, zipla: 1.55, pence: 2 } },
   gunslinger: { ad: 'Gunslinger', tr: 'Silahşor', guc: 'Silahını iki kat hızlı doldurur, altıpatları %30 sert vurur. 18 fazla mermiyle başlar.', acik: 1, dolum: .5, tabanca: 1.3, mermi: 18 },

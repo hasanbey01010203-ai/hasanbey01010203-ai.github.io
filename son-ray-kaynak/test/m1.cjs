@@ -1,0 +1,5 @@
+const { ac } = require('./ort.cjs'); (async () => { const p = await ac({ w: 1100, h: 620 }); const H = []; p.on('pageerror', e => H.push(e.message));
+ const r = await p.evaluate(async () => { const Y = await import('/src/yol.js'); O.basla(7); O.git(.3); const m = Y.madenler(); const say = {}; for (const q of m) { const k = Math.floor(q.s / Y.ARALIK); (say[k] ??= {})[q.tip] = (say[k][q.tip] || 0) + 1; } window.MD = m; return { n: m.length, ilk: m.slice(0, 8), say0: say[0], komur: O.sim.S.tren.komur, ocak: O.sim.S.tren.ocak }; }); console.log(JSON.stringify(r));
+ // her maden havada mı, suda mı, bir kutuyla çakışıyor mu
+ const ek = await p.evaluate(async () => { const Y = await import('/src/yol.js'); const L = []; for (const q of MD) { const h = [-1.3, 0, 1.3].map(a => { const p = Y.yer(q.s + a, q.u); return p.ry + Y.zemin(q.s + a, q.u); }); const eg = Math.max(...h) - Math.min(...h); const k = Y.koyAt(q.s), t = Y.tunelAt(q.s); if (eg > 1 || (t && t.s != null)) L.push([q.no, q.tip, +eg.toFixed(2), !!t]); } return L; }); console.log('eğimli/tünel', JSON.stringify(ek).slice(0, 900));
+ await p.b.close(); console.log('hata', H.length, H[0]); })();

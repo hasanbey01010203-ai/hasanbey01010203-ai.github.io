@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Yap, D } from './yap.js';
 import { mal } from './malzeme.js';
-import { esyaGeo, SILAHCIZ, kurekCiz, kurekKomur } from './esya.js';
+import { esyaGeo, SILAHCIZ, kurekCiz } from './esya.js';
 import { R } from './yapilar.js';
 import { cl, lerp, yum } from './yol.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), TEN = 0xd9a47c;
@@ -12,8 +12,7 @@ export class Eller {
     this.s = new THREE.Scene(); this.k = new THREE.PerspectiveCamera(75, 1, .01, 8); this.g = new THREE.Group(); this.s.add(this.g); const gg = kolGeo(0x4d6b8a); { const k = 0x5a4a3e, y = new Yap(); y.kutu(0, -.09, -.12, .19, .17, .22, k, D.bez); y.kutu(0, -.1, -.4, .22, .21, .42, k, D.bez); y.kutu(0, -.1, -.78, .19, .18, .4, 0x4d6b8a, D.bez); for (let i = 0; i < 4; i++) { const x = -.072 + i * .048; y.kutu(x, -.085, .01, .04, .1, .1, 0x3c3029, 0); y.cubuk([x, -.03, .06], [x, -.075, .19], .026, 0xeae2cf, 0, { dar: .4 }); } y.cubuk([.1, .0, -.1], [.08, -.03, .06], .05, 0x3c3029); for (let i = 0; i < 26; i++) { const z = -.08 - (i * .618 % 1) * .5, e = i * 2.4; y.kutu(Math.cos(e) * .1, -.01 + Math.sin(e) * .1, z, .03, .1, .03, i % 3 ? k : 0x74604f, 0, { dar: .1, rx: -.9, rz: -Math.cos(e) * .8, alt: 0 }); } this.kurtG = y.geo(); this.kurtG.rotateY(Math.PI); this.insanG = gg; } this.sag = new THREE.Mesh(gg, mal); this.sol = new THREE.Mesh(gg, mal); this.sol.scale.x = -1; this.sol.geometry = gg; this.g.add(this.sag, this.sol);
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x886644, 1.5); this.gun = new THREE.DirectionalLight(0xffffff, 2); this.ates = new THREE.DirectionalLight(0xff7a30, 0); this.s.add(this.hemi, this.gun, this.ates); this.ates.position.set(0, -.2, -1);
     const y = new Yap(); kurekCiz(y); this.kurek = new THREE.Mesh(y.geo(), mal); this.g.add(this.kurek);
-    const k = new Yap(); kurekKomur(k); this.komur = new THREE.Mesh(k.geo(), mal); this.kurek.add(this.komur);
-    this.sil = {}; for (const a in SILAHCIZ) { const y = new Yap(); SILAHCIZ[a](y); const m = new THREE.Mesh(y.geo(), mal); m.visible = false; this.g.add(m); this.sil[a] = m; } { const y = new Yap(); for (let i = 0; i < 5; i++) { const e = i * 1.257; y.cubuk([0, 0, 0], [Math.cos(e) * .1, Math.sin(e) * .1, -.09], .05, i % 2 ? 0xffe9a0 : 0xffb040, D.isik, { dar: .1 }); } y.cubuk([0, 0, .02], [0, 0, -.26], .07, 0xfff6d0, D.isik, { dar: .1 }); this.alev = new THREE.Mesh(y.geo(), mal); this.alev.visible = false; this.g.add(this.alev); } this.yuk = new THREE.Mesh(esyaGeo('cuval'), mal); this.g.add(this.yuk); this.an = null; this.p = V(.2, -.34, -.62); this.q = new THREE.Quaternion(); this.cek = 1; this.sway = V(); this.eld = null;
+    this.sil = {}; for (const a in SILAHCIZ) { const y = new Yap(); SILAHCIZ[a](y); const m = new THREE.Mesh(y.geo(), mal); m.visible = false; this.g.add(m); this.sil[a] = m; } { const y = new Yap(); for (let i = 0; i < 5; i++) { const e = i * 1.257; y.cubuk([0, 0, 0], [Math.cos(e) * .1, Math.sin(e) * .1, -.09], .05, i % 2 ? 0xffe9a0 : 0xffb040, D.isik, { dar: .1 }); } y.cubuk([0, 0, .02], [0, 0, -.26], .07, 0xfff6d0, D.isik, { dar: .1 }); this.alev = new THREE.Mesh(y.geo(), mal); this.alev.visible = false; this.g.add(this.alev); } this.yuk = new THREE.Mesh(esyaGeo('komur'), mal); this.g.add(this.yuk); this.an = null; this.p = V(.2, -.34, -.62); this.q = new THREE.Quaternion(); this.cek = 1; this.sway = V(); this.eld = null;
   }
   oynat(ad, sure) { this.an = { ad, t: 0, s: sure }; }
   kol(m, hedef, omuz) { m.visible = true; m.position.copy(hedef); m.lookAt(_a.copy(hedef).multiplyScalar(2).sub(omuz)); m.rotateY(Math.PI); } // elin arkası omza bakar
@@ -22,7 +21,7 @@ export class Eller {
     const a = this.an; let f = 0; if (a) { a.t += dt / a.s; f = Math.min(1, a.t); if (a.t >= 1) this.an = null; }
     this.sway.x = lerp(this.sway.x, cl(-d.bx * 1.6, -.09, .09), 1 - Math.exp(-dt * 10)); this.sway.y = lerp(this.sway.y, cl(d.by * 1.6, -.07, .07), 1 - Math.exp(-dt * 10)); const sx = Math.sin(d.sal) * .016 * d.salF, sy = -Math.abs(Math.cos(d.sal)) * .02 * d.salF;
     if (this.kurt !== d.kurt) { this.kurt = d.kurt; this.sag.geometry = this.sol.geometry = d.kurt ? this.kurtG : this.insanG; this.cek = 1; } const sec = d.sur ? 'sur' : d.yuk ? 'yuk' : d.silah ? d.silah : d.kurek ? 'kurek' : 'bos'; if (sec !== this.eld) { this.eld = sec; this.cek = 1; } this.cek = Math.max(0, this.cek - dt * 4.2); const inis = yum(this.cek) * .5;
-    this.g.position.set(this.sway.x + sx, this.sway.y + sy - inis + d.dy * .3, 0); for (const a in this.sil) this.sil[a].visible = a === sec; this.alev.visible = false; this.kurek.visible = sec === 'kurek'; this.yuk.visible = sec === 'yuk'; this.komur.visible = !!d.dolu; const oS = V(.4, -.62, .12), oL = V(-.4, -.62, .12);
+    this.g.position.set(this.sway.x + sx, this.sway.y + sy - inis + d.dy * .3, 0); for (const a in this.sil) this.sil[a].visible = a === sec; this.alev.visible = false; this.kurek.visible = sec === 'kurek'; this.yuk.visible = sec === 'yuk'; const oS = V(.4, -.62, .12), oL = V(-.4, -.62, .12);
     { const o = this.sil[sec] ? .66 : 1; this.sag.scale.setScalar(o); this.sol.scale.setScalar(o); }
     if (this.sil[sec]) {
       const m = this.sil[sec], T = sec === 'tabanca', at = SAP[sec]; if (d.durbun) { m.visible = this.sag.visible = this.sol.visible = false; this.p.set(...at.n); return; } const n = d.nis || 0; if (YAKIN[sec]) {
@@ -35,9 +34,7 @@ export class Eller {
       this.kol(this.sag, V(.004, -.045, .05).applyQuaternion(this.q).add(this.p), V(.36, -.6, .22)); const sl = V(...at.e); if (dl > 0) { const w = Math.sin(dq * 26) * .035; sl.lerp(V(-.05, -.12 + w, -.02), Math.min(1, dl * 1.6)); } if (sec === 'pompali' && g < 1) sl.z += Math.sin(cl((g - .35) / .5) * Math.PI) * .13; if (T && dl < .05) this.kol(this.sol, _b.set(-.012, -.075, .055).applyQuaternion(this.q).add(this.p), oL); else this.kol(this.sol, sl.applyQuaternion(this.q).add(this.p), oL);
       if (a?.ad === 'ates' && a.t * a.s < .055) { this.alev.visible = true; this.alev.position.set(0, at.u[0], at.u[1]).applyQuaternion(this.q).add(this.p); this.alev.quaternion.copy(this.q); this.alev.rotateZ(Math.random() * 6); this.alev.scale.setScalar(T ? 1 : 1.7); }
     } else if (sec === 'kurek') {
-      const P = V(.27, -.4, -.66), E = [.1, .36, .12]; if (d.dolu) { P.set(.17, -.37, -.66); E[0] = .02; E[1] = .2; E[2] = 0; }
-      if (a?.ad === 'al') { const k = Math.sin(f * Math.PI); P.z -= .34 * k; P.y -= .1 * k; E[0] = lerp(E[0], -.42, k); E[1] *= 1 - k; }
-      if (a?.ad === 'at') { const g = f < .3 ? -f / .3 * .3 : Math.sin((f - .3) / .7 * Math.PI) * 1; P.z -= .42 * g; P.y += .06 * Math.max(0, g); E[0] += .1 * g; E[2] = -1.5 * yum(cl((f - .3) / .25)) * (1 - yum(cl((f - .65) / .35))); this.komur.visible = f < .42; }
+      const P = V(.27, -.4, -.66), E = [.1, .36, .12];
       if (a?.ad === 'vur') { const g = f < .28 ? -yum(f / .28) : lerp(-1, 1, yum((f - .28) / .24)) * (f > .52 ? 1 - yum((f - .52) / .48) : 1); P.x -= .2 * g; P.z -= .16 * Math.max(0, g); P.y += .14 * -Math.min(0, g); E[1] += -.95 * -g * -1; E[0] += .55 * -Math.min(0, g) - .5 * Math.max(0, g); E[2] = -.7 * g; }
       const k = 1 - Math.exp(-dt * (a ? 34 : 13)); this.p.lerp(P, k); this.q.slerp(_q.setFromEuler(_e.set(E[0], E[1], E[2], 'YXZ')), k); this.kurek.position.copy(this.p); this.kurek.quaternion.copy(this.q);
       this.kol(this.sag, V(.01, 0, .36).applyQuaternion(this.q).add(this.p), oS); this.kol(this.sol, V(-.01, 0, -.2).applyQuaternion(this.q).add(this.p), oL);
@@ -52,6 +49,6 @@ export class Eller {
 const SAP = { tabanca: { p: [.16, -.17, -.5], n: [0, -.0905, -.46], e: [-.01, -.07, .05], u: [.052, -.32], t: [.07, .4] }, pompali: { p: [.17, -.19, -.46], n: [0, -.079, -.34], e: [0, -.03, -.46], u: [.045, -.8], t: [.13, .22] }, tufek: { p: [.16, -.19, -.48], n: [0, -.093, -.34], e: [0, -.04, -.4], u: [.034, -1.08], t: [.1, .16] },
   durbunlu: { p: [.17, -.2, -.46], n: [0, -.109, -.2], e: [0, -.045, -.46], u: [.036, -1.22], t: [.14, .2] }, makineli: { p: [.17, -.2, -.46], n: [0, -.118, -.3], e: [0, -.09, -.46], u: [.04, -.78], t: [.022, .02] } };
 // yakın dövüş: beldeki yer ve açı
-const YAKIN = { balta: { p: [.27, -.3, -.42], e: [.75, .2, -.1] }, cekic: { p: [.27, -.31, -.42], e: [.8, .25, -.1] }, bicak: { p: [.24, -.27, -.44], e: [.35, .25, -.2] }, kilic: { p: [.28, -.32, -.42], e: [.7, .35, -.25] } };
-const YUKB = { altin: .9, gumus: .9, heykel: .9, saat: 1, samdan: .85, vazo: .85, kitap: .85, mermi: .9, fisek: .9, tufekM: .9, sargi: 1, tonik: 1, kagit: .9, tabanca: 1, pompali: .7, tufek: .6, balta: .8, tablo: .6, bicak: 1, kilic: .7, cekic: .9, durbunlu: .6, makineli: .7, dinamit: 1, molotof: 1, hurda: .8 };
+const YAKIN = { kazma: { p: [.27, -.32, -.44], e: [.7, .2, -.1] }, balta: { p: [.27, -.3, -.42], e: [.75, .2, -.1] }, cekic: { p: [.27, -.31, -.42], e: [.8, .25, -.1] }, bicak: { p: [.24, -.27, -.44], e: [.35, .25, -.2] }, kilic: { p: [.28, -.32, -.42], e: [.7, .35, -.25] } };
+const YUKB = { komur: 1.1, demirc: 1.1, altinc: 1.1, elmas: 1.2, kazma: .8, altin: .9, gumus: .9, heykel: .9, saat: 1, samdan: .85, vazo: .85, kitap: .85, mermi: .9, fisek: .9, tufekM: .9, sargi: 1, tonik: 1, kagit: .9, tabanca: 1, pompali: .7, tufek: .6, balta: .8, tablo: .6, bicak: 1, kilic: .7, cekic: .9, durbunlu: .6, makineli: .7, dinamit: 1, molotof: 1, hurda: .8 };
 const _a = V(), _b = V(), _c = V(), _q = new THREE.Quaternion(), _e = new THREE.Euler();

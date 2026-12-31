@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { Yap, D } from './yap.js';
 import { ag, mal } from './malzeme.js';
 import { nokta, cl, lerp } from './yol.js';
-import { PARCA } from './deger.js';
+import { PARCA, TREN } from './deger.js';
+import { esyaGeo } from './esya.js';
 import { R, fener } from './yapilar.js';
 import { C } from './fizik.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), GOV = 0x2e3f47, KAB = 0xa3372a, PIR = 0xe0a83a, KRE = 0xecdcb2, OD_ = 0x7a4a2c, YUK = 0x3f7060, YUK2 = 0x376353;
@@ -122,7 +123,7 @@ export class Tren {
     // hareketli kollar ve ibreler
     const cubuk = (h, k) => { const y = new Yap(); y.kutu(0, 0, 0, .05, h, .05, R.demir, D.metal); y.kutu(0, h - .02, 0, .1, .16, .1, k, 0); return ag(y); }; const B = this.V[0].B; this.gazM = cubuk(.46, R.kizil); this.gazM.position.copy(B.gaz); this.frenM = cubuk(.42, PIR); this.frenM.position.copy(B.frenK); this.V[0].g.add(this.gazM, this.frenM);
     this.ibre = B.ibre.map((p, i) => { const y = new Yap(); y.kutu(0, -.02, 0, .018, i ? .18 : .15, .01, R.kizil); const m = new THREE.Mesh(y.geo(), mal); m.position.copy(p); this.V[0].g.add(m); return m; });
-    { const y = new Yap(), k = this.V[1].B; y.kutu(0, 0, 0, 1.96, 1.2, 4.3, R.komur, D.komur, { dar: .7, darz: .82, alt: 0 }); for (let i = 0; i < 14; i++) y.kutu(-.7 + (i * 37 % 14) / 10, 1.1, -1.6 + (i * 53 % 32) / 10, .3, .22, .3, 0x33343c, D.komur, { ry: i, rx: i * .7 }); this.yigin = new THREE.Mesh(y.geo(), mal); this.yigin.position.copy(k.yigin); this.V[1].g.add(this.yigin); this.yiginK = { x: -.52, y: 1.3, z: .05, hx: .95, hy: .05, hz: 2.1, c: 1, s: 0, yaw: 0 }; this.V[1].C.kol.push(this.yiginK); }
+    { const k = this.V[1].B, G = esyaGeo('komur'); this.yigin = new THREE.Group(); this.yigin.position.copy(k.yigin); for (let i = 0; i < TREN.komurMax; i++) { const m = new THREE.Mesh(G, mal), q = i % 8, kt = i / 8 | 0; m.castShadow = true; m.scale.setScalar(1.25); m.position.set((q % 2 ? .3 : -.3) + Math.sin(i * 5) * .07 + kt * .08, kt * .22, -1.75 + (q >> 1) * .5 + kt * .2); m.rotation.set(0, i * 2.4, 0); this.yigin.add(m); } this.V[1].g.add(this.yigin); }
     // makineli kule: gövdesi döner, namlusu kalkar
     { const y = new Yap(), h = new THREE.Group(), n = new THREE.Group(); y.kutu(0, 0, 0, .5, .1, .5, 0x3d474f, D.metal); for (const i of [-1, 1]) y.kutu(i * .22, .08, 0, .07, .42, .2, 0x3d474f, D.metal); y.kutu(0, .1, .52, .1, .1, .7, R.koyuDemir, D.metal); y.sil(0, .06, .95, .2, .1, KAB, D.bez, { n: 10 }); y.yuz3([-.62, .1, -.3], [.62, .1, -.3], [.62, .82, -.36], 0x59656e, D.metal); y.kutu(-.44, .05, -.32, .46, .85, .05, 0x59656e, D.metal); y.kutu(.44, .05, -.32, .46, .85, .05, 0x59656e, D.metal); const g = ag(y); h.add(g); h.position.set(0, 4.58, 0);
       const z = new Yap(); for (let i = 0; i < 6; i++) { const e = i * 1.047; z.sil(Math.cos(e) * .055, Math.sin(e) * .055, -1.25, .022, 1.05, 0x6d767e, D.metal, { eks: 'z', n: 8 }); } for (const q of [-1.2, -.75, -.3]) z.sil(0, 0, q, .095, .05, PIR, D.metal, { eks: 'z', n: 12 }); z.sil(0, 0, -.24, .13, .5, 0x8f6a2c, D.metal, { eks: 'z', n: 12 }); z.kutu(0, .12, -.02, .1, .2, .2, 0x8f6a2c, D.metal); z.kutu(.2, -.03, .1, .16, .05, .05, R.demir, D.metal); z.kutu(.28, -.1, .1, .05, .14, .05, OD_, D.tahta); for (const i of [-1, 1]) z.cubuk([i * .07, -.02, .24], [i * .14, -.06, .46], .05, OD_, D.tahta); n.add(ag(z)); n.position.set(0, .42, 0); h.add(n); this.kule = h; this.namlu = n; h.visible = false; this.V[2].g.add(h); this.V[2].B.koltuk = V(0, 3.95, 1.02); this.V[2].B.kule = V(0, 4.95, .2); }
@@ -148,7 +149,7 @@ export class Tren {
     for (let i = 0; i < this.V.length; i++) { const v = this.V[i], c = v.C, s = T.s - v.on; nokta(s + v.t.b, a); nokta(s - v.t.b, b); const dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z, L = Math.hypot(dx, dz), yaw = Math.atan2(-dx, -dz), sal = Math.sin(s * .42 + i) * .0035 * hz + Math.sin(s * .17 + i * 2) * .003 * hz; p.set((a.x + b.x) / 2, (a.y + b.y) / 2 + Math.abs(Math.sin(s * .26 + i)) * .008 * hz, (a.z + b.z) / 2); e.set(Math.atan2(dy, L), yaw, sal, 'YXZ'); c.M.compose(p, q.setFromEuler(e), bir); c.Mi.copy(c.M).invert(); c.yaw = yaw; c.x = p.x; c.y = p.y; c.z = p.z; c.v.set(-Math.sin(yaw) * T.v, dy / L * T.v, -Math.cos(yaw) * T.v); v.g.position.copy(p).sub(this.D.mer); v.g.quaternion.copy(q); for (const m of v.tk) m.rotation.x = -T.s / m.userData.r; }
     const u = -T.s / .7; for (const m of this.kol) m.position.set(m.userData.i * .99, .7 + Math.cos(u + (m.userData.i > 0 ? 1.57 : 0)) * .36, -.1 + Math.sin(u + (m.userData.i > 0 ? 1.57 : 0)) * .36);
     this.gazM.rotation.x = lerp(this.gazM.rotation.x, .45 - T.gaz * 1.1, 1 - Math.exp(-dt * 14)); this.frenM.rotation.x = lerp(this.frenM.rotation.x, T.fren ? .5 : -.4, 1 - Math.exp(-dt * 12)); this.ibre[0].rotation.z = lerp(2.2, -2.2, cl(T.ocak / (T.parca?.ocak ? PARCA.ocak.max : 10))); this.ibre[1].rotation.z = lerp(2.2, -2.2, cl(Math.abs(T.v) / 12)) + Math.sin(t * 31) * .015 * hz;
-    const k = cl(T.komur / 40), h = T.komur > 0 ? .16 + k * .95 : .01; this.yigin.visible = T.komur > .01; this.yigin.scale.y = lerp(this.yigin.scale.y, h, 1 - Math.exp(-dt * 6)); this.yiginK.hy = h * .6; this.yiginK.y = 1.27 + h * .6;
+    { const n = Math.floor(T.komur + .01); this.yigin.children.forEach((m, i) => { m.visible = i < n; }); }
     this.ates.intensity = T.ocak > .02 ? (1.6 + 3 * cl(T.ocak / 5)) * (.85 + .15 * Math.sin(t * 13) * Math.sin(t * 7.3)) : .2;
   }
 }

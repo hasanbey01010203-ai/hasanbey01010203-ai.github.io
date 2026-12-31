@@ -1,7 +1,7 @@
 // Çerçeveli hareket: her cisim ya dünyada (f = -1) ya da bir vagonun kendi koordinatında (f = 0,1,2…) yaşar.
 // Tren üstünde titreme ve kayma bu yüzden olmaz: vagonun içindeki yer, tren ne yaparsa yapsın sabittir.
 import * as THREE from 'three';
-import { ters, zemin, nokta } from './yol.js';
+import { ters, basilan, nokta } from './yol.js';
 import { YERCEKIMI } from './deger.js';
 export const C = []; // vagon çerçeveleri: { M, Mi, yaw, v:Vector3 (dünya hızı), kol:[], boy, x,y,z }
 export const kutuKaynak = { dunya: () => [] };
@@ -30,7 +30,7 @@ function yatay(k, x, z, r, it) {
 }
 const _i = { x: 0, z: 0 };
 // toprak yüksekliği, cismin çerçevesinde
-export function toprak(f, p) { const w = dunyaya(f, p, _a); ters(w.x, w.z, _t); const y = nokta(_t.s, _n).y + zemin(_t.s, _t.u); if (f < 0) return y; w.y = y; return yerele(f, w, _b).y; }
+export function toprak(f, p) { const w = dunyaya(f, p, _a); ters(w.x, w.z, _t); const y = nokta(_t.s, _n).y + basilan(_t.s, _t.u); if (f < 0) return y; w.y = y; return yerele(f, w, _b).y; }
 /* cisim: { f, p, v, yaw?, yer }  a: { r, h, basamak, istek:{x,z} (çerçevede istenen yön), tirman } */
 export function adim(o, dt, a) {
   const { r, h } = a, bas = a.basamak ?? .3; let kal = dt; o.merdiven = 0; o.carp = 0;
