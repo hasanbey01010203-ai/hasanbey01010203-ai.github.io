@@ -7,7 +7,8 @@ export class Zeka {
   sira(d, h) { let n = 0; for (const q of this.oy.dl) if (q !== d && q.bot && q.bot.sal === h && q.canli && this.oy.t < (q.bot.salT || 0)) n++; return n < (d.bot.kac ?? 2); }
   guncelle(d, dt) {
     const g = d.gd, b = d.bot, oy = this.oy; g.mx = g.mz = 0; g.blok = 0; g.yuru = 0; if (!d.canli || !d.hazir) return; const s = b.sev ?? .3; b.k = (b.k || 0) - dt; if (b.k <= 0) { b.k = .3; b.h = this.hedef(d); } const h = b.h && b.h.canli ? b.h : (b.h = null); d.hdf2 = h;
-    if (b.uyu && !h) { this.don(d, dt); return; } if (!h) { this.don(d, dt); return; }
+    if (b.poz > 0) { b.poz -= dt; if (!b.pz) { b.pz = 1; d.hareket(7); } if (h && h.p.distanceTo(d.p) > 4 && d.st === 'serbest') return; b.poz = 0; d.har = 0; } if (b.sev_ && d.st === 'serbest' && d.yer) { b.sev_ = 0; if (Math.random() < .75) { d.hareket(sec([0, 2, 3, 4, 7])); b.sv = rs(2.2, 3.4); } } if (b.sv > 0) { b.sv -= dt; if (!h || h.p.distanceTo(d.p) > 6) return; b.sv = 0; }
+    if (!h) { this.don(d, dt); return; }
     const x = h.p.x - d.p.x, z = h.p.z - d.p.z, u = Math.hypot(x, z), a = Math.atan2(x, z), er = 1.75 * (d.k.erim || 1) * d.olc; b.t = (b.t || 0) - dt;
     if (d.st === 'vurus') { if (u < er + 1.4 && d.stT > d.vk.v + .06 && !b.kn) { b.kn = 1; if (Math.random() < .55 + s * .42) { g.vur = 1; if (d.vn === 2 && Math.random() < s * .35) g.zipla = 1; } } return; } b.kn = 0; g.zipla = 0;
     if (d.st === 'hasar' || d.st === 'savrul') { if (!b.kcs) { b.kcs = 1; if (Math.random() < (s - .35) * .32) { g.mx = -Math.sin(a); g.mz = -Math.cos(a); g.atil = 1; } } return; } b.kcs = 0; if (d.st !== 'serbest' && d.st !== 'blok') return;
