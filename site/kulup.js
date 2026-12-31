@@ -1,5 +1,6 @@
-import {day,week,monday,midnight,read,write,key,stats,profile,missions,total} from './sezon.js?v=1';
-import {links,beat,scoreRef,roomGames,openGames,validCode,linkName,pair} from './sosyal.js?v=2';
+import {day,week,monday,midnight,read,write,key,stats,profile,missions,total,points,streak,DAILY} from './sezon.js?v=2';
+import {top,post,leave,joined} from './sira.js?v=1';
+import {links,beat,roomGames,openGames,validCode,linkName,pair} from './sosyal.js?v=3';
 
 const make=(tag,cl='',...children)=>{
   const n=document.createElement(tag);n.className=cl;n.append(...children);return n;
@@ -104,11 +105,14 @@ function landscape(){
 
 export function mount({auth,games,login}){
   const root=document.getElementById('kulup'),panel=make('dialog'),content=make('div','kbody'),caption=make('h2'),
-    close=btn('×',()=>panel.close(),'kx'),notice=make('output'),live=make('div','kfestival'),nav=make('div','kbar');
+    close=btn('×',()=>panel.close(),'kx'),notice=make('output'),live=make('div','kfestival'),today=make('section','ktoday'),nav=make('div','kbar');
   panel.id='kpanel';caption.id='ktitle';panel.setAttribute('aria-labelledby','ktitle');close.ariaLabel='Kapat';
   panel.append(make('div','khead',caption,close),content,notice);
-  root.replaceChildren(nav,live);document.body.append(panel);
-  const labels=['Arkadaşlar','Görevler','Turnuva','Takvim','Profilim'],profileBtn=btn('Profil',()=>open(4),'kprofile');
+  today.setAttribute('aria-label','Günün görevleri ve haftalık sıralama');
+  root.replaceChildren(nav,live);
+  // En yeni oyun üstte kalsın: kart, öne çıkan oyunun hemen altında durur.
+  document.getElementById('liste-b').before(today);document.body.append(panel);
+  const labels=['Arkadaşlar','Görevler','Sıralama','Takvim','Profilim'],profileBtn=btn('Profil',()=>open(4),'kprofile');
   const level=make('div','klevel'),hud=make('div','khud',landscape(),level);
   profileBtn.prepend(icon(4));
   profileBtn.ariaLabel='Oyuncu profili';
@@ -116,7 +120,7 @@ export function mount({auth,games,login}){
     const b=btn(text,()=>open(i),'kquick');b.prepend(icon(i));return b;
   });
   nav.append(hud,make('div','kshortcuts',profileBtn,...buttons));
-  let account={},user='konuk',view=-1,stops=[],weekStop=null,watchStop=null,unHoney=null,roster=null,activity=null,league=null;
+  let account={},user='konuk',view=-1,stops=[],watchStop=null,unHoney=null,roster=null,activity=null,board=null,boardAt=0,sentAt=0,boardBusy=false;
   let currentDay=day(),festival=null,source=null,mode='',lastBeat=0,ending=0,seen=0;
   const list=()=>games(),find=id=>list().find(o=>o.id===id);
   const getName=()=>account.ad||'Misafir',styleKey=()=> 'kryze-style:'+user,visibility=()=> 'kryze-visible:'+user;
@@ -137,8 +141,54 @@ export function mount({auth,games,login}){
     const value=p.xp%100;
     level.replaceChildren(make('b','','Seviye '+p.level),bar(value,100,'Bir sonraki seviye'),
       make('span','kxp',make('strong','',String(value)),' / 100 XP'));
-    buttons[1].classList.toggle('done',missions(s).some(([,x,n])=>x>=n));
-    notify();
+    buttons[1].classList.toggle('done',missions(s).slice(0,DAILY).every(([,x,n])=>x>=n));
+    notify();home();
+  }
+  const title=([name,,,,,id])=>id?name+': '+(find(id)?.ad||''):name;
+  // Ana sayfadaki kart: bugünün üç görevi ve haftanın ilk üçü.
+  function home(){
+    const s=stats(user),list=missions(s).slice(0,DAILY),n=streak(s),left=make('div','kcol'),right=make('div','kcol');
+    left.append(row(heading('Bugünün görevleri'),clock(midnight(s.day+1))));
+    for(const m of list){
+      const [,x,max,xp,unit,id]=m,done=x>=max,line=make('div','kline'+(done?' ok':''),
+        row(make('b','',(done?'✓ ':'')+title(m)),small(done?'+'+xp+' XP alındı':Math.min(x,max)+'/'+max+' '+unit+' · +'+xp+' XP')),bar(x,max,title(m)));
+      if(!done&&id&&find(id)){const a=anchor(find(id),'');a.className='kcover';a.ariaLabel=find(id).ad+' oyna';line.append(a)}
+      left.append(line);
+    }
+    left.append(small(n?n+' gün üst üste geldin. '+(s.seri.g===s.day?'Yarın da uğra, seri büyüsün.':'Bugün 1 dakika oyna, serin bozulmasın.'):'Her gün 1 dakika oyna, seri bonusu kazan.'));
+    right.append(row(heading('Haftanın sıralaması'),clock(monday(s.week+1))),...places(3));
+    today.replaceChildren(left,right);
+  }
+  // Sıralama satırları. Ana sayfada ilk 3, pencerede ilk 20; üye daha gerideyse kendi satırı da eklenir.
+  function places(max){
+    const out=[],line=(v,i)=>out.push(make('div','kline kplace'+(v.uid===user?' me':''),make('b','',(i+1)+'. '+v.ad),small(v.p.toLocaleString('tr-TR')+' puan')));
+    if(!board)out.push(small(board===null?'Sıralama yükleniyor…':'Sıralama alınamadı. İnternetini kontrol et.'));
+    else{
+      board.slice(0,max).forEach(line);
+      const i=board.findIndex(v=>v.uid===user);
+      if(i>=max)line(board[i],i);
+      if(!board.length)out.push(small('Bu hafta henüz kimse yok. İlk sen ol!'));
+      if(!account.uid)out.push(row(small('Sıralamaya girmek için hesabına giriş yap.'),connectPrompt()));
+      else if(i<0){
+        const b=btn('Sıralamaya katıl',()=>act(b,()=>send(true),'Sıralamadasın.'),'ka');
+        out.push(row(small('Katılınca adın ve puanın herkese görünür.'),b));
+      }
+    }
+    return out;
+  }
+  async function send(first){
+    const a={...account,...auth()};
+    if(!a.uid||a.uid!==user||(!first&&(Date.now()-sentAt<120000||!joined(a.uid)||[...document.querySelectorAll('textarea')].some(t=>t.value.trim()))))return;
+    sentAt=Date.now();
+    try{await post(a,points(stats(a.uid)),first)}
+    catch(e){if(!first)return;throw e.code==='permission-denied'?{custom:'Biraz önce yorum yazdın. 20 saniye sonra tekrar dene.'}:e}
+    await refresh(true);
+  }
+  async function refresh(force){
+    if(!account.db||boardBusy||!online()||(!force&&Date.now()-boardAt<180000))return;
+    boardBusy=true;boardAt=Date.now();
+    try{board=await top(account)}catch{board=board||false;boardAt-=150000}finally{boardBusy=false}
+    home();if(view===2)open(2);
   }
   function invite(v){
     const stamp=v.t?.toMillis?.(),game=find(v.game);
@@ -161,12 +211,11 @@ export function mount({auth,games,login}){
   }
   function open(i){
     view=i;msg('');caption.textContent=labels[i];content.replaceChildren();
-    weekStop?.();weekStop=null;
     [friends,tasks,tournament,calendar,identity][i]();
     if(!panel.open)panel.showModal();
     panel.scrollTop=0;
   }
-  panel.onclose=()=>{weekStop?.();weekStop=null;view=-1};
+  panel.onclose=()=>{view=-1};
   panel.onclick=e=>{if(e.target===panel&&e.clientX<panel.getBoundingClientRect().left)panel.close()};
   function identity(){
     const s=stats(user),p=profile(s),pref=look(p);
@@ -183,16 +232,17 @@ export function mount({auth,games,login}){
     if(!paths.length)content.append(small('İlk oyunundan sonra süreler burada görünecek.'));
   }
   function tasks(){
-    const s=stats(user);
-    missions(s).forEach(([name,x,n,xp,unit],i)=>{
-      if(i===0||i===2)content.append(row(heading(i?'Haftalık':'Günlük'),clock(i?monday(s.week+1):midnight(s.day+1))));
-      const done=x>=n;
-      content.append(make('div','kmission',row(make('b','',name),make('b','kgold','+'+xp+' XP')),bar(x,n,name),
-        small(done?'Tamamlandı · XP eklendi':Math.min(x,n)+' / '+n+' '+unit+(unit==='oyun'?' · Her birinde 1 dakika oyna':''))));
+    const s=stats(user),n=streak(s);
+    missions(s).forEach((m,i)=>{
+      const [,x,max,xp,unit]=m,done=x>=max;
+      if(i===0||i===DAILY)content.append(row(heading(i?'Haftalık':'Günlük'),clock(i?monday(s.week+1):midnight(s.day+1))));
+      content.append(make('div','kmission',row(make('b','',title(m)),make('b','kgold','+'+xp+' XP')),bar(x,max,title(m)),
+        small(done?'Tamamlandı · XP eklendi':Math.min(x,max)+' / '+max+' '+unit+(unit==='oyun'?' · Her birinde 1 dakika oyna':''))));
     });
-    const next=list().find(o=>!(s.today[o.id]>=60000));
+    content.append(heading('Seri · '+n+' gün'),small('Her gün en az 1 dakika oyna. Seri uzadıkça günlük bonus büyür: 5 XP’den başlar, 7. günden sonra 35 XP olur.'));
+    const next=find(missions(s)[0][5])||list().find(o=>!(s.today[o.id]>=60000));
     if(next)content.append(anchor(next,next.ad+' oyna'));
-    content.append(small('Görev ödülleri otomatik eklenir. Süreler Türkiye saatine göre yenilenir.'));
+    content.append(small('Günlük görevler her gece 00.00’da değişir ve herkeste aynıdır. Ödüller kendiliğinden eklenir.'));
   }
   function clock(end){
     const c=make('time','',remaining(end));c.dataset.end=end;return c;
@@ -268,37 +318,16 @@ export function mount({auth,games,login}){
     }
   }
   function tournament(){
-    const w=week(),dest=make('div','kboard'),mine=make('div','kboard'),s=stats(user);
-    content.append(row(heading('Haftanın maratonu'),clock(monday(w+1))),
-      small('Pazartesi 00.00’da yenilenir. Katıldıktan sonra aynı oyunda çevrim içi geçirdiğin her tam etkin dakika 1 puan. İlk 20 üye listelenir.'),
-      mine,dest,heading('Bu haftaki oyunların'),small(format(total(s.weekly))+' · Bu cihazda'));
+    const s=stats(user),rows=make('div','kboard',...places(20));
+    content.append(row(heading('Bu hafta'),clock(monday(s.week+1))),
+      small('Her oynadığın dakika 5 puan, bitirdiğin görev de ödülü kadar puan getirir. Pazartesi 00.00’da sıfırlanır.'),rows);
+    if(account.uid&&joined(account.uid)&&board?.some(v=>v.uid===user)){
+      const b=btn('Sıralamadan ayrıl',()=>{if(confirm('Bu haftaki puanın sıralamadan silinsin mi?'))act(b,async()=>{await leave({...account,...auth()});await refresh(true)},'Sıralamadan ayrıldın.')});
+      content.append(b);
+    }
+    content.append(heading('Bu haftaki oyunların'),small(format(total(s.weekly))+' · '+points(s).toLocaleString('tr-TR')+' puan · Bu cihazda'));
     for(const [id,t] of Object.entries(s.weekly).sort((a,b)=>b[1]-a[1]))if(find(id))content.append(row(find(id).ad,small(format(t))));
-    if(!account.uid){mine.append(connectPrompt());return}
-    const {F,db,uid,ad}=account;
-    if(mode!=='on'){mine.append(small(mode?'Canlı sıralamaya ulaşılamıyor.':'Bağlanıyor…'));return}
-    const ref=scoreRef(account,w),token=league={};
-    function unavailable(){if(league===token)mine.replaceChildren(small('Turnuva verisi alınamadı.'))}
-    const stop=F.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
-      if(league!==token||uid!==user||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;
-      mine.replaceChildren();
-      if(snap.exists()){
-        write('kryze-league:'+uid,w);
-        const leave=btn('Ayrıl',()=>{if(confirm('Bu haftaki puanın silinsin mi?'))act(leave,()=>F.deleteDoc(ref),'Turnuvadan ayrıldın.')});
-        mine.append(row(make('b','kgold',snap.data().score+' puanın var'),leave));
-      }else{
-        write('kryze-league:'+uid,null);
-        const join=btn('Turnuvaya katıl',()=>act(join,()=>F.setDoc(ref,{ad,score:0,t:F.serverTimestamp()}),'Bu hafta yarışıyorsun.'),'ka');
-        mine.append(small('Katıldığında adın ve puanın üyelere görünür.'),join);
-      }
-    },unavailable);
-    const top=F.onSnapshot(F.query(F.collection(db,'league',String(w),'scores'),F.orderBy('score','desc'),F.limit(20)),{includeMetadataChanges:true},snap=>{
-      if(league!==token||user!==uid||snap.metadata.hasPendingWrites)return;
-      dest.replaceChildren(heading('Liderlik tablosu'));
-      if(snap.metadata.fromCache){dest.append(small('Sunucudan bekleniyor…'));return}
-      if(!snap.size)dest.append(small('Henüz katılan yok.'));
-      snap.docs.forEach((d,i)=>dest.append(row(make('b',d.id===uid?'kgold':'',(i+1)+'. '+d.data().ad),small(d.data().score+' puan'))));
-    },()=>dest.replaceChildren(small('Sıralama alınamadı.')));
-    weekStop=()=>{league=null;stop();top()};
+    refresh();
   }
   function eventText(){
     if(festival)return events[festival.kind];
@@ -315,7 +344,7 @@ export function mount({auth,games,login}){
       if(festival)content.append(row(clock(ending),anchor(find('honey'),'Etkinliğe katıl')));
     }
     content.append(heading('Etkinlik takvimi'),row('Yeni günlük görevler',small(date(midnight(day()+1))+' · 00.00')),
-      row('Haftalık görev ve turnuva',small(date(monday(week()+1))+' · 00.00')),small('Türkiye saati'),heading('Güncelleme haberleri'));
+      row('Haftalık görev ve sıralama',small(date(monday(week()+1))+' · 00.00')),small('Türkiye saati'),heading('Güncelleme haberleri'));
     for(const o of list().sort((a,b)=>b.tarih.localeCompare(a.tarih)))content.append(make('div','kmission',row(anchor(o,o.ad),small(date(o.tarih+'T12:00:00+03:00'))),small(o.yeni)));
   }
   const fresh=v=>v.at>Date.now()-90000;
@@ -350,6 +379,7 @@ export function mount({auth,games,login}){
   }
   function sync(){
     const a=auth();
+    if(a.db&&!boardAt&&account.db===a.db)queueMicrotask(()=>refresh());
     if(a.db&&navigator.onLine&&!unHoney){
       unHoney=a.F.onSnapshot(a.F.doc(a.db,'honeyEvents','current'),{includeMetadataChanges:true},s=>{
         const v=s.data(),t=v?.start?.toMillis?.();
@@ -363,7 +393,9 @@ export function mount({auth,games,login}){
     if(a.uid===account.uid&&account.db===a.db)return;
     stops.forEach(f=>f());stops=[];watchStop?.();watchStop=null;
     if(panel.open)panel.close();
-    account=a;user=a.uid||'konuk';roster=activity=null;mode='';lastBeat=0;
+    account=a;user=a.uid||'konuk';sentAt=0;
+    queueMicrotask(()=>refresh());setTimeout(()=>send(false).catch(()=>{}),6000);
+    roster=activity=null;mode='';lastBeat=0;
     summary();counts();
     if(!a.uid)return;
     const {F,db,uid}=a;
@@ -375,17 +407,17 @@ export function mount({auth,games,login}){
         if(user!==uid)return;roster=rows;notify();directory();
       },()=>{if(user===uid){mode='off';roster=null;notify();directory()}}));
     }).catch(()=>{if(uid===user)mode='off'}).finally(()=>{
-      if(user===uid){directory();if(view===2)open(2)}
+      if(user===uid)directory();
     });
   }
   setInterval(()=>{
     if(document.hidden)return;
     if(currentDay!==day()){currentDay=day();summary();if([1,2,3].includes(view))open(view)}
     if(festival&&Date.now()>=ending){festival=null;announce()}
-    for(const t of document.querySelectorAll('#kulup [data-end],#kpanel [data-end]'))t.textContent=remaining(+t.dataset.end);
+    for(const t of document.querySelectorAll('#kulup [data-end],#kpanel [data-end],.ktoday [data-end]'))t.textContent=remaining(+t.dataset.end);
   },1000);
   setInterval(()=>{if(online()){notify();counts();pulse();if(view===0)directory()}},10000);
-  document.addEventListener('visibilitychange',()=>{if(online()){sync();summary();watch();pulse()}else{watchStop?.();watchStop=null}});
+  document.addEventListener('visibilitychange',()=>{if(online()){sync();summary();watch();pulse();refresh();send(false).catch(()=>{})}else{watchStop?.();watchStop=null}});
   addEventListener('online',()=>{
     // Yeniden bağlanırken belge değişmemiş olsa bile sunucudan güncel durum iste.
     unHoney?.();unHoney=null;source=null;
@@ -397,7 +429,7 @@ export function mount({auth,games,login}){
     activity=null;festival=null;source=false;announce();counts();directory();
   });
   addEventListener('storage',e=>{if(e.key===key(user)||e.key===styleKey())summary()});
-  addEventListener('pageshow',()=>{sync();summary();pulse()});
+  addEventListener('pageshow',()=>{sync();summary();pulse();refresh();send(false).catch(()=>{})});
   summary();sync();
-  return {sync,counts,announce};
+  return {sync,counts,announce,home};
 }

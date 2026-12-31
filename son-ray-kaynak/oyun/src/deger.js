@@ -40,6 +40,8 @@ export const ESYA = { // taşınabilir nesneler. deger: satış $, komur: vagona
   les_banker: { ad: 'Banka görevlisi, ödüllü', r: .4, h: .34, deger: 60, yakit: 1, agir: .92 },
   les_at: { ad: 'Yaban atı', r: .6, h: .6, deger: 20, yakit: 2, agir: .75 }, les_ozel: { ad: 'Lanetli at', r: .6, h: .6, deger: 100, yakit: 3, agir: .75 }, les_tek: { ad: 'Tek boynuzlu at', r: .6, h: .6, deger: 200, yakit: 3, agir: .75 }
 };
+export const SIGAR = t => ESYA[t].r < .5 && !ESYA[t].oku && !ESYA[t].mermi; // çuvala girer: atlar ve dev zombi sığmaz
+export const SATMA = ['komur', 'cuval', 'hurda']; // çuval satılırken bunlar kalır: ocak ve onarım için
 // ---- SİLAHLAR ---- hasar can cinsinden, kafa: kafadan çarpan, ara: iki atış arası sn, sac: saçılma, dolum sn
 export const SILAH = {
   bos: { ad: 'Yumruk', hasar: 9, ara: .42, menzil: 1.9 }, kurek: { ad: 'Kürek', hasar: 24, ara: .55, menzil: 2.5, yk: 1 }, kazma: { ad: 'Kazma', hasar: 34, ara: .55, menzil: 2.5, yk: 1 }, bicak: { ad: 'Bowie', hasar: 30, ara: .28, menzil: 2.1, yk: 1 }, cekic: { ad: 'Çekiç', hasar: 36, ara: .5, menzil: 2.3, yk: 1 }, balta: { ad: 'Balta', hasar: 42, ara: .55, menzil: 2.4, yk: 1 }, kilic: { ad: 'Saber', hasar: 66, ara: .55, menzil: 2.9, yk: 1 }, pence: { ad: 'Pençe', hasar: 46, ara: .34, menzil: 2.6 },
@@ -52,7 +54,7 @@ export const SILAH = {
 };
 export const mermiAd = s => SILAH[s].m || s;
 export const ATIK = { dinamit: { fitil: 2.4, r: 6.2, hasar: 330, hiz: 13 }, molotof: { r: 2.9, sure: 7, hasar: 34, hiz: 14 } }; // dinamit: patlama; molotof: yerde yanan alan, hasar saniyede
-export const BASLA = { canta: ['kurek', 'tabanca', null, null, null, null], sarj: { tabanca: 6 }, mermi: { tabanca: 24, pompali: 0, tufek: 0 }, heybe: 10 };
+export const BASLA = { canta: ['kurek', 'tabanca', null, null, null, null], sarj: { tabanca: 6 }, mermi: { tabanca: 24, pompali: 0, tufek: 0 }, heybe: 15 }; // heybe: çuvala kaç eşya sığar
 export const IYI = { sargi: 40, tonik: 100, sure: 1.1 }, ZEHIR = { can: 3, sure: 5, bulut: 4.5, r: 3.2 }, SOK = { sure: 2.4, yavas: .5, direk: 9, direkUz: 2.3 };
 // ---- DÜŞMAN VE HAYVANLAR ---- gor: seni fark etme uzaklığı, les: ölünce kalan
 export const CANLI = {

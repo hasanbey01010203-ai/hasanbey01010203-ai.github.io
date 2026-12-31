@@ -1,4 +1,4 @@
-import {read,week} from './sezon.js?v=1';
+import {read} from './sezon.js?v=2';
 export const roomGames=['milyarder','black-ridge','apex','honey','moto','ucak','abyssal','kripto-garaj'];
 // Oda kurulabilen oyunlar. Davet listesi (roomGames) sunucu kurallarıyla aynı kalmalı; bunlar yalnız "Oda kur" düğmesinde görünür.
 export const openGames=[...roomGames,'blood-mirror','ulke','son-ray'];
@@ -18,8 +18,7 @@ export function links({F,db,uid},next,error){
 export function beat({F,db,uid},game){
   return F.setDoc(F.doc(db,'clubLive',uid),{game,t:F.serverTimestamp()});
 }
-export function scoreRef({F,db,uid},w=week()){return F.doc(db,'league',String(w),'scores',uid)}
-async function connect(uid){
+export async function connect(uid){
   if(!window.KRYZE)await import('/ayar.js?v=apex4');
   const F=await import('./fb.js'),app=F.getApps()[0]||F.initializeApp(window.KRYZE.firebase),au=F.getAuth(app),db=F.getFirestore(app);
   if(/^(localhost|127\.)/.test(location.hostname)&&!window.KRYZE_FB&&new URLSearchParams(location.search).has('deneme')){
@@ -38,10 +37,6 @@ export async function gameSession(uid,id,active){
     }
   }
   setTimeout(ping,4000);setInterval(ping,40000);document.addEventListener('visibilitychange',ping);
-  return {async point(w){
-    if(au.currentUser?.uid!==uid||w!==week())throw Error();
-    await F.updateDoc(scoreRef(c,w),{score:F.increment(1),t:F.serverTimestamp()});
-  }};
 }
 // Bu menü ancak oyunun mevcut oda sunucusu bir kod döndürdükten sonra açılır.
 export async function invite(box,code){

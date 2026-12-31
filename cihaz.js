@@ -216,6 +216,24 @@
   // Son oynananlar, bulut kaydı kullanmayan oyunları da kapsar.
   const recentId=game||new Map([['milyarder','milyarder'],['apex.html','apex'],['siber-arena.html','siber-arena'],
     ['oyun-merkezi.html','oyun-merkezi'],['son-ray','son-ray'],['futbolcu-dle.html','futbolcu-dle']]).get(YOL(location.href));
+  // "Sorun bildir": ilk saniyelerde yazılı, sonra sol kenarda silik küçük bayrak. Fare oyuna kilitliyken gizlenir.
+  function sorunDugmesi(){
+    addEventListener('error',e=>{if(e.message)window.KRYZE_HATA=String(e.message).slice(0,90)});
+    // Yazarken oyun tuşları çalışmasın.
+    for(const t of ['keydown','keyup','keypress'])addEventListener(t,e=>{if(document.getElementById('kryze-sorun'))e.stopImmediatePropagation()},true);
+    const b=document.createElement('button');b.type='button';b.id='kryze-bayrak';b.title='Sorun bildir';b.setAttribute('aria-label','Sorun bildir');
+    b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4m0 1c5-3 8 3 14 0v9c-6 3-9-3-14 0"/></svg><span style="all:unset;font:600 13px system-ui">Sorun bildir</span>';
+    const st='all:unset;box-sizing:border-box;position:fixed;left:0;top:38%;z-index:2147483000;display:flex;align-items:center;gap:6px;min-width:30px;height:36px;padding:0 9px 0 6px;border-radius:0 12px 12px 0;background:#0c2528;color:#fff;cursor:pointer;touch-action:manipulation;transition:opacity .3s;opacity:';
+    let kucuk=false;const ciz=()=>{b.style.cssText=st+(kucuk?'.32':'.8');b.lastChild.hidden=kucuk;b.lastChild.style.display=kucuk?'none':'';if(document.pointerLockElement)b.style.display='none'};
+    b.onpointerenter=()=>{b.style.opacity='1'};b.onpointerleave=()=>ciz();
+    for(const t of ['pointerdown','mousedown','touchstart'])b.addEventListener(t,e=>e.stopPropagation(),{passive:true});
+    b.onclick=async e=>{e.stopPropagation();b.blur();
+      const ad=document.title.split(/[•·|–—]/)[0].trim().slice(0,40)||'Bu';
+      try{(await import('/site/sorun.js?v=1')).ac({oyun:recentId,ad})}catch{b.title='İnternet yok'}};
+    document.addEventListener('pointerlockchange',ciz);
+    const koy=()=>{ciz();document.body.append(b);setTimeout(()=>{kucuk=true;ciz()},12000)};
+    if(document.body)koy();else addEventListener('DOMContentLoaded',koy,{once:true});
+  }
   function remember(){
     if(typeof recentId!=='string')return;
     const key='kryze-kitap:'+user;
@@ -227,7 +245,8 @@
     yaz(key,JSON.stringify(book));yaz('kryze-son-oyun',recentId);
   }
   if(recentId){
-    import('/site/sezon.js?v=1').then(x=>x.track(recentId,user)).catch(()=>{});
+    import('/site/sezon.js?v=2').then(x=>x.track(recentId,user)).catch(()=>{});
+    sorunDugmesi();
   }
   if(recentId && !SADE){
     // Dört tarayıcı aşaması. Dosya boyutunu ya da oyunun iç yükleyicisini tahmin etmiyoruz.

@@ -488,7 +488,13 @@ for (const b of document.querySelectorAll('[data-al]')) b.onclick = () => vipPen
 let EF = null; const efsCiz = () => { if (!EF) return; $('#efs').hidden = !EF.length; $('#ef').replaceChildren(...EF.map(q => { const s = el('span', '', q.ad); if (yonetici) { s.title = 'Listeden sil'; s.onclick = () => confirm(q.ad + ' listeden silinsin mi?') && F.deleteDoc(F.doc(db, 'efsane', q.id)); } return s; })); };
 const efsYaz = async (son) => { const u = au?.currentUser; if (u && ben && duzey(ben) === 5) try { const r = F.doc(db, 'efsane', u.uid); if (!(await F.getDoc(r)).exists()) await F.setDoc(r, { ad: ben.ad, t: F.serverTimestamp() }); } catch (e) { if (son === 1) console.warn(e.code); else setTimeout(efsYaz, 4000, 1); /* kod daha sunucuya işlenmemiş olabilir */ } };
 // ---------- yorumlar
+const gizliKayit = o => /^(lig|sorun):/.test(o || '');
 let YO = [], IS = [], YK = [], hz = 0, oyum = '', oyU = '';
+// Oyuncuların bildirdiği sorunlar: yalnız Yönetim bölümünde görünür. Yeniler üstte, yapılanlar altta.
+let SB = null, sorunCiz = () => {};
+const sorunDinle = () => F.onSnapshot(F.query(F.collection(db, 'yorum'), F.where('oyun', '>=', 'sorun:'), F.where('oyun', '<', 'sorun;'), F.limit(300)), s => { SB = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.durum === 2) - (b.durum === 2) || zaman(b) - zaman(a)); sorunCiz(); }, e => { SB = false; sorunCiz(); console.warn('sorun', e.code); });
+const sorunAc = () => import('./sorun.js?v=1').then(m => m.ac({ secenek: OY.filter(visible).map(o => [o.id, o.ad]), giris: () => girisPen(false) })).catch(() => mes('Bağlantını kontrol edip tekrar dene.'));
+for (const b of document.querySelectorAll('[data-sorun]')) b.onclick = sorunAc;
 const satir = (q, t) => { const l = el('li'); if (ben && (yonetici || q.uid === au.currentUser?.uid)) { const s = el('button', 'sil', 'Sil'); s.onclick = () => F.deleteDoc(F.doc(db, t, q.id)).catch(e => mes(hata(e))); l.append(s); if (yonetici && q.uid !== au.currentUser?.uid) { const b = el('button', 'sil', 'Banla'); b.setAttribute('aria-label', `${q.ad} adlı üyeyi banla`); b.onclick = () => banSec(q.ad); l.append(b); } } const u = el('div'), n = el('b', '', q.ad); if (q.vip > 2 && VT[q.vip]) n.style.color = VT[q.vip].renk; if (q.vip > 3 && t === 'yorum') { l.className = 'cz'; l.style.setProperty('--r', VT[q.vip]?.renk); } u.append(n, rozet(q.vip), el('span', 's', (t === 'yorum' && !sec ? (OY.find(o => o.id === q.oyun)?.ad || 'Genel') + ', ' : '') + (q.t ? gun(q.t.toDate()) : 'şimdi'))); l.append(u, el('p', '', q.y)); if (t === 'yorum') { if (q.durum) u.append(el('b', 'du d' + q.durum, q.durum > 1 ? 'Yapıldı' : 'Sırada')); if (yonetici) for (const [n, y] of [[1, 'Sıraya al'], [2, 'Yapıldı'], [0, 'İşareti kaldır']]) if ((q.durum || 0) !== n) { const b = el('button', 'lnk', y); b.style.marginRight = '14px'; b.onclick = () => F.updateDoc(F.doc(db, 'yorum', q.id), { durum: n }).catch(e => mes(hata(e))); l.append(b); } } return l; };
 const zaman = q => q.t?.toMillis() ?? Date.now(), yeniB = q => +(q.uid === au?.currentUser?.uid && Date.now() - zaman(q) < 36e5); // yazan kendi yeni yorumunu en üstte görür
 function yorumCiz() {
@@ -576,11 +582,20 @@ function yonetimCiz() {
   for (const [n, y] of [[0, 'Otomatik üretme kapalı'], [1, 'Her türden 1 kod hazır'], [3, 'Her türden 3 kod hazır'], [5, 'Her türden 5 kod hazır']]) { const o = el('option', '', y); o.value = n; oa.append(o); } for (const [n, y] of [[30, '1 aylık'], [0, 'Süresiz']]) { const o = el('option', '', y); o.value = n; os.append(o); }
   const oz0 = otoAyar(); oa.value = oz0.n; os.value = oz0.gun; fo.append(oa, os); fo.onsubmit = e => e.preventDefault(); fo.onchange = () => { try { localStorage.setItem('kryze-oto-kod', JSON.stringify({ n: +oa.value, gun: +os.value })); } catch { /* kapalı */ } otoKod(); };
   f3.onsubmit = async e => { e.preventDefault(); const oz = k3.value.toUpperCase().replace(/İ/g, 'I').replace(/[\s-]/g, ''), c = oz || kodUret(); if (!/^[A-Z0-9]{8}$/.test(c)) return mes('Kod 8 harf ya da rakam olmalı. Türkçe harf kullanma.'); try { if (oz && (await F.getDoc(F.doc(db, 'kod', c))).exists()) return mes('Bu kod daha önce açılmış, başka bir kod yaz.'); await F.setDoc(F.doc(db, 'kod', c), { vip: +s3.value, gun: +s4.value, uid: '', t: F.serverTimestamp() }); k3.value = ''; mes('Kod hazır: ' + c.slice(0, 4) + '-' + c.slice(4)); } catch (q) { mes(hata(q)); } };
+  const sh = el('h3'), sl = el('ul', 'ylist sorunl'); sl.id = 'sorunlar';
+  sorunCiz = () => {
+    const n = SB ? SB.filter(q => q.durum !== 2).length : 0; sh.textContent = 'Bildirilen sorunlar' + (n ? ` (${n} yeni)` : ''); $('#yt').title = n ? `${n} yeni sorun` : ''; const sp = $('#yt span'); if (sp) sp.textContent = n ? `Yönetim (${n})` : 'Yönetim';
+    sl.replaceChildren(...(SB || []).map(q => { const l = el('li'), p = el('span', q.durum === 2 ? 'kp' : ''), id = q.oyun.slice(6), y = q.durum === 2, k = el('button', 'dg', y ? 'Geri al' : 'Çözüldü'), s = el('button', 'dg', 'Sil'), b = el('button', 'dg', 'Banla');
+      p.append(el('b', '', (OY.find(o => o.id === id)?.ad || 'Site') + (y ? ' · çözüldü' : '')), '\n' + q.y + '\n', el('span', 's', `${q.ad} · ${q.t ? gun(q.t.toDate()) : 'şimdi'}`)); for (const x of [k, s, b]) x.type = 'button';
+      k.onclick = () => F.updateDoc(F.doc(db, 'yorum', q.id), { durum: y ? 0 : 2 }).catch(e => mes(hata(e))); s.onclick = () => F.deleteDoc(F.doc(db, 'yorum', q.id)).catch(e => mes(hata(e))); b.onclick = () => banSec(q.ad);
+      l.append(p, k, s); if (q.uid !== au.currentUser?.uid) l.append(b); return l; }));
+    if (!SB?.length) sl.append(el('li', 's', SB === null ? 'Yükleniyor…' : SB ? 'Bildirilen sorun yok.' : 'Liste alınamadı. Sayfayı yenile.'));
+  }; sorunCiz();
   // oyunlar, duyuru, üyeler
   const ayarYaz = v => F.setDoc(F.doc(db, 'site', 'ayar'), { gizli: SA.gizli, duyuru: SA.duyuru, ...v }), ol = el('ul', 'ylist'); ol.id = 'yol'; const fd = el('form'), di = g('Herkese görünecek duyuru (boşsa kalkar)', 200); di.value = SA.duyuru; fd.append(di, b('Duyuruyu kaydet')); fd.onsubmit = e => { e.preventDefault(); ayarYaz({ duyuru: di.value.trim() }).then(() => mes(di.value.trim() ? 'Duyuru yayında.' : 'Duyuru kaldırıldı.'), q => mes(hata(q))); };
   yolCiz = () => ol.replaceChildren(...OY.map(o => { const k = SA.gizli.includes(o.id), l = el('li'), n = el('button', 'dg', k ? 'Geri koy' : 'Siteden kaldır'); n.type = 'button'; n.setAttribute('aria-label', `${o.ad}: ${n.textContent}`); n.onclick = () => { if (!k && !n.d) { n.d = 1; n.textContent = 'Eminsen bir daha bas'; return; } n.disabled = true; ayarYaz({ gizli: k ? SA.gizli.filter(x => x !== o.id) : [...SA.gizli, o.id] }).then(() => mes(k ? `${o.ad} geri geldi.` : `${o.ad} siteden kaldırıldı.`), q => { n.disabled = false; mes(hata(q)); }); }; l.append(el('span', k ? 'kp' : '', o.ad + (k ? ' (kaldırıldı)' : '')), n); return l; })); yolCiz();
   const ul = el('ul', 'ylist'), ub = el('button', 'dg', 'Üyeleri göster'); ub.type = 'button'; const uyeL = async () => { const q = await F.getDocs(F.query(F.collection(db, 'kullanici'), F.orderBy('t', 'desc'), F.limit(200))); ub.textContent = `Yenile (${q.size} üye)`; ul.replaceChildren(...q.docs.map(x => { const u = x.data(), l = el('li'), n = el('button', 'dg', banli(u) ? 'Banlı' : 'Banla'), a = el('span', banli(u) ? 'kp' : '', u.ad + ' '); a.append(rozet(duzey(u)), el('span', 's', `${u.tl || 0} TL puan`)); n.type = 'button'; n.disabled = banli(u); n.onclick = () => banSec(u.ad); l.append(a); if (x.id !== au.currentUser.uid) l.append(n); return l; })); }; ub.onclick = () => uyeL().catch(e => mes(hata(e)));
-  Y.append(el('h3', '', 'Oyunlar'), ol, el('h3', '', 'Duyuru'), fd, ...banBolum(), el('h3', '', 'Üyeler'), ub, ul);
+  Y.append(sh, sl, el('h3', '', 'Oyunlar'), ol, el('h3', '', 'Duyuru'), fd, ...banBolum(), el('h3', '', 'Üyeler'), ub, ul);
   Y.append(el('h3', '', 'Parayı verene kod ver'), f3, el('h3', '', 'Otomatik kod'), fo, el('p', 's', 'Kod kullanılınca ya da silinince yerine kendiliğinden yenisi gelir. Bu sayfa açıkken çalışır.'), el('p', 's', 'Kullanılmamış kodlar. Kullanılınca listeden düşer.'), kl, el('h3', '', 'VIP ver ya da kaldır'), f, el('h3', '', 'TL puan ver'), f5, el('h3', '', '"Yakında gelecekler" listesine ekle'), f2);
 }
 const oyunlara = () => { const prior=who(); try { const u = au?.currentUser; if (ben && u) { localStorage.setItem('kryze-ad', ben.ad); localStorage.setItem('kryze-uid', u.uid); } else if (F && !u) { localStorage.removeItem('kryze-ad'); localStorage.removeItem('kryze-uid'); } if(who()!==prior)oyCiz(); } catch { /* gizli pencere */ } };
@@ -597,7 +612,8 @@ addEventListener('kryze-kurtarildi',()=>mes('İlerlemen son sağlam yedekten kur
 if (K.firebase) (async () => {
   F = await import('./fb.js'); const app = F.getApps()[0]||F.initializeApp(K.firebase); au = F.getAuth(app); au.languageCode = 'tr'; db = F.getFirestore(app); if (YEREL && !window.KRYZE_FB) { window.KRYZE_FB = 1; F.connectAuthEmulator(au, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8088); }
   const din = (t, n, f, s = 't') => F.onSnapshot(F.query(F.collection(db, t), F.orderBy(s, 'desc'), F.limit(n)), s => { f(s.docs.map(d => ({ id: d.id, ...d.data() }))); hepsiListe(); }, e => console.warn(t, e.code)), hepsiListe = () => { yorumCiz(); istekCiz(); yakCiz([...YK, ...K.yakinda]); };
-  din('yorum', 200, L => {
+  din('yorum', 300, L => {
+    L = L.filter(q => !gizliKayit(q.oyun)); // sıralama puanları ve sorun bildirimleri yorum değildir
     YO = L;trends=new Map();
     ratings.clear();
     for(const r of L){
@@ -610,14 +626,14 @@ if (K.firebase) (async () => {
     for(const c of L)trends.set(c.oyun,(trends.get(c.oyun)||0)+1);
     if(order.value==='discuss')list();
   }); din('istek', 100, L => { IS = L; }, 'oy'); din('yakinda', 30, L => { YK = L; }); din('efsane', 60, L => { EF = L; efsCiz(); });
-  F.onSnapshot(F.doc(db, 'site', 'ayar'), s => { SA = { gizli: [], duyuru: '', ...s.data() }; try { localStorage.setItem('kryze-site', JSON.stringify(SA)); } catch { /* gizli pencere */ } oyCiz(); yorumCiz(); club?.announce(); yolCiz(); magazaCiz();if(yonetici)yonetimCiz(); }, e => console.warn('site', e.code));
+  F.onSnapshot(F.doc(db, 'site', 'ayar'), s => { SA = { gizli: [], duyuru: '', ...s.data() }; try { localStorage.setItem('kryze-site', JSON.stringify(SA)); } catch { /* gizli pencere */ } oyCiz(); yorumCiz(); club?.announce(); club?.home(); yolCiz(); magazaCiz();if(yonetici)yonetimCiz(); }, e => console.warn('site', e.code));
   F.onAuthStateChanged(au, async u => {
     if(au.currentUser?.uid!==u?.uid)return;
     if((u?.uid||'konuk')!==who()){pen.close();try{localStorage.removeItem("kryze-uid");localStorage.removeItem("kryze-ad")}catch{}oyCiz()}
-    hz = 1; kapat.forEach(f => f()); kapat = []; ben = null; yonetici = false; KL = null; hepsi(); if (!u) return; navigator.storage?.persist?.().catch(() => {});
+    hz = 1; kapat.forEach(f => f()); kapat = []; ben = null; yonetici = false; KL = null; SB = null; hepsi(); if (!u) return; navigator.storage?.persist?.().catch(() => {});
     try { if (kurAd) { const a = kurAd; kurAd = ''; await adKaydet(u.uid, a); } } catch (e) { console.warn(e.code); }
     if(au.currentUser?.uid!==u.uid)return;
-    F.getDoc(F.doc(db, 'yonetici', u.uid)).then(q => { if (au.currentUser?.uid !== u.uid) return; yonetici = q.exists(); hepsi(); if (yonetici) kapat.push(kodDinle()); }).catch(() => {});
+    F.getDoc(F.doc(db, 'yonetici', u.uid)).then(q => { if (au.currentUser?.uid !== u.uid) return; yonetici = q.exists(); hepsi(); if (yonetici) kapat.push(kodDinle(), sorunDinle()); }).catch(() => {});
     kapat.push(F.onSnapshot(F.doc(db, 'kullanici', u.uid), s => { if(au.currentUser?.uid!==u.uid)return; const once = ben; ben = s.exists() ? s.data({ serverTimestamps: 'estimate' }) : null; if (ben) { isle(ben, u.uid); banCiz(); } if (ben) { eskiYaz(ben.ad, u.email); try { localStorage.setItem('kryze-son', ben.ad); } catch { /* kapalı */ } } if (!ben) { if (!once && !s.metadata.fromCache) adPen(u.uid); return hepsi(); } if (!once || once.vip !== ben.vip || once.yasak !== ben.yasak || once.yasakBit?.toMillis() !== ben.yasakBit?.toMillis() || once.ad !== ben.ad || duzey(once) !== duzey(ben)) { hepsi(); efsYaz(); } else if (once.tl !== ben.tl) magazaCiz(); }));
   });
 })().catch(e => { console.error(e); $('#network').hidden=false;mes('Hesap sistemi açılamadı.'); });
@@ -662,9 +678,9 @@ async function showClub(){
   if(club||clubLoading||document.documentElement.dataset.zone!=='games')return;
   clubLoading=true;
   try{
-    const {mount}=await import('./kulup.js?v=3');
+    const {mount}=await import('./kulup.js?v=4');
     club=mount({games:()=>OY.filter(visible),login:()=>girisPen(false),auth:()=>({F,db,ad:ben?.ad,
-      uid:ben&&!banli(ben)&&au?.currentUser?.uid===who()?who():null})});
+      vip:duzey(ben),uid:ben&&!banli(ben)&&au?.currentUser?.uid===who()?who():null})});
   }catch{
     const b=el('button','dg','Oyun merkezini tekrar yükle');b.onclick=showClub;$('#kulup').replaceChildren(b);
   }finally{clubLoading=false}

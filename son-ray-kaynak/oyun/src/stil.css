@@ -88,3 +88,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .mobil #patron{width:min(320px,40vw);top:calc(max(10px,env(safe-area-inset-top)) + 72px);gap:2px}.mobil #patron .pc{height:10px}.mobil #patron b{font-size:19px}.mobil #patron span{font-size:13.5px}.mobil #altyazi{max-width:46vw;font-size:15px;padding:5px 12px 6px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 58px)}.mobil #altyazi b{font-size:13px}.mobil #hud.sav #haber{top:40%}
 .bit dl{display:grid;grid-template-columns:1fr auto;gap:0 28px;margin:14px 0 20px;font-size:19px}.bit dt,.bit dd{margin:0;padding:7px 0;border-bottom:1.5px solid #efe5cb33}.bit dd{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 .mobil .bit dl{grid-template-columns:auto auto auto auto;font-size:15.5px;gap:0 16px;margin:8px 0 12px}.mobil .bit dt,.mobil .bit dd{padding:5px 0}.mobil .bit h2{margin:0}.mobil .bit p{margin:4px 0;font-size:16px}
+
+#cvb{all:unset;display:flex;gap:5px;align-items:center;pointer-events:auto;cursor:pointer;position:relative}#cvb::after{content:'';position:absolute;inset:-12px -10px}#cvb:focus-visible{outline:2px solid #ffd45a;outline-offset:4px}
+.cvl :is(button,.bos){min-height:clamp(46px,10vh,74px)}.cvl .bos{border-radius:4px;box-shadow:inset 0 0 0 2px #efe5cb17}.cvl button{align-content:center}
+#cvb::before{content:'G';font-size:12px;line-height:1;padding:3px 5px;border-radius:3px;background:var(--kemik,#efe5cb);color:#14191d;text-shadow:none}.mobil #cvb::before{display:none}

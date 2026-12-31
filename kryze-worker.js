@@ -1,11 +1,11 @@
-const cacheName='kryze-shell-site29';
-const paths=['/','/ktv.css?v=23','/ktv.js?v=24','/tv-rehber.js?v=3','/tv-horizon.svg','/tv-citadel.svg','/tv-list.json?v=6','/tv-studio.json','/studio.js?v=1','/tv-zip.js','/site/stil.css?v=eksik1','/site/maskot.css?v=portre4','/site/maskot.js?v=portre4','/site/fb.js','/site/ban.js','/site/site.js?v=ray1','/cihaz.js?v=eksik1','/ayar.js?v=ray1','/site/magaza.js?v=k3','/abyssal/goods.js?v=2','/kryze.webmanifest','/kryze-192.png','/kryze-512.png','/uzay1.webp','/uzay2.webp'];
+const cacheName='kryze-shell-site30';
+const paths=['/','/ktv.css?v=23','/ktv.js?v=24','/tv-rehber.js?v=3','/tv-horizon.svg','/tv-citadel.svg','/tv-list.json?v=6','/tv-studio.json','/studio.js?v=1','/tv-zip.js','/site/stil.css?v=eksik1','/site/maskot.css?v=portre4','/site/maskot.js?v=portre4','/site/fb.js','/site/ban.js','/site/site.js?v=sorun1','/cihaz.js?v=sorun1','/ayar.js?v=sorun1','/site/magaza.js?v=k3','/abyssal/goods.js?v=2','/kryze.webmanifest','/kryze-192.png','/kryze-512.png','/uzay1.webp','/uzay2.webp'];
 
 // Keep downloaded episodes in the separate per-account media caches.
 const essential=new Set(['/','/ktv.css?v=23','/ktv.js?v=24','/tv-rehber.js?v=3','/tv-list.json?v=6',
- '/site/stil.css?v=eksik1','/site/site.js?v=ray1','/site/fb.js','/site/ban.js','/cihaz.js?v=eksik1',
- '/ayar.js?v=ray1','/site/magaza.js?v=k3','/abyssal/goods.js?v=2']);
-const extras=['/site/kulup.js?v=3','/site/kulup.css?v=2','/site/sezon.js?v=1','/site/sosyal.js?v=2','/tv/kozmos.webp','/tv/lune-card.webp','/tv/m3-card.webp','/tv/manoir-card.webp','/tv/vamp-card.webp','/site/a1.woff2','/site/a2.woff2','/site/baloo2.woff2','/site/baloo2-ext.woff2',
+ '/site/stil.css?v=eksik1','/site/site.js?v=sorun1','/site/fb.js','/site/ban.js','/cihaz.js?v=sorun1',
+ '/ayar.js?v=sorun1','/site/magaza.js?v=k3','/abyssal/goods.js?v=2']);
+const extras=['/site/kulup.js?v=4','/site/kulup.css?v=3','/site/sezon.js?v=2','/site/sosyal.js?v=3','/site/sira.js?v=1','/site/sorun.js?v=1','/tv/kozmos.webp','/tv/lune-card.webp','/tv/m3-card.webp','/tv/manoir-card.webp','/tv/vamp-card.webp','/site/a1.woff2','/site/a2.woff2','/site/baloo2.woff2','/site/baloo2-ext.woff2',
  '/tv/m3.webp','/tv/m4.webp','/tv/vamp.webp','/tv/vamp2.webp','/tv/lune.webp','/tv/manoir.webp'];
 const shell=new Set([...paths,...extras]);
 self.addEventListener('install',event=>event.waitUntil((async()=>{

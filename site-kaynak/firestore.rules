@@ -129,7 +129,7 @@ service cloud.firestore {
       return giris() && k().ad is string && !banli(k());
     }
     function oyunKimligi(id) {
-      return id in ['milyarder','black-ridge','apex','ulke','anime-dle','yildiz-avcisi','yilan','kripto-garaj','abyssal',
+      return id in ['son-ray','milyarder','black-ridge','apex','ulke','anime-dle','yildiz-avcisi','yilan','kripto-garaj','abyssal',
         'moto','blood-mirror','ucak','honey','hirt','satranc','oyun-merkezi','siber-arena','futbolcu-dle'];
     }
     match /clubLinks/{id} {

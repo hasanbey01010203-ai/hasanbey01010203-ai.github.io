@@ -1,5 +1,5 @@
 /* Maskot renkleri değiştiğinde sahne ve menüler aynı karede güncellenir. */
-#kulup,#kpanel{
+#kulup,#kpanel,.ktoday{
   --shine:var(--isik,#32b292);
   --mist:var(--v);--frost:var(--v);--spark:var(--y);--horizon:var(--shine);
   --peak:var(--k);--ink:var(--z);--track:var(--c);--ridge:var(--c);
@@ -7,7 +7,7 @@
   color:var(--y);
 }
 @supports(color:color-mix(in srgb,white,black)){
- #kulup,#kpanel{
+ #kulup,#kpanel,.ktoday{
   --mist:color-mix(in srgb,var(--shine),white 55%);
   --frost:color-mix(in srgb,var(--shine),white 34%);
   --spark:color-mix(in srgb,var(--shine),white 89%);
@@ -54,14 +54,14 @@
 }
 .kxp{font-size:13px;color:var(--muted);font-weight:550}
 .kxp strong{color:var(--spark);font-weight:750}
-:is(#kulup,#kpanel) progress{
+:is(#kulup,#kpanel,.ktoday) progress{
   display:block;appearance:none;width:100%;height:8px;border:none;border-radius:3px;
   overflow:hidden;background:var(--track);accent-color:var(--mist)
 }
 #kulup progress{mask-image:repeating-linear-gradient(90deg,#000 0 calc(10% - 2px),transparent calc(10% - 2px) 10%)}
-:is(#kulup,#kpanel) progress::-webkit-progress-bar{background:var(--track)}
-:is(#kulup,#kpanel) progress::-webkit-progress-value{background:linear-gradient(90deg,var(--shine),var(--mist))}
-:is(#kulup,#kpanel) progress::-moz-progress-bar{background:linear-gradient(90deg,var(--shine),var(--mist))}
+:is(#kulup,#kpanel,.ktoday) progress::-webkit-progress-bar{background:var(--track)}
+:is(#kulup,#kpanel,.ktoday) progress::-webkit-progress-value{background:linear-gradient(90deg,var(--shine),var(--mist))}
+:is(#kulup,#kpanel,.ktoday) progress::-moz-progress-bar{background:linear-gradient(90deg,var(--shine),var(--mist))}
 .kshortcuts{display:grid;grid-template-columns:.9fr 1.25fr repeat(3,1fr);align-items:stretch;gap:3px;padding:9px}
 #kulup button,#kpanel button,.krate,.kstars button{border:0;background:transparent;cursor:pointer;color:inherit;font:inherit}
 #kulup button{
@@ -156,3 +156,20 @@
  .kworld svg{right:-12px}
 }
 @media(prefers-reduced-motion:reduce){#kpanel[open],.kface::before{animation:none}}
+
+/* Ana sayfa: günün görevleri ve haftalık sıralama */
+.ktoday{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;margin:26px 0 34px}
+.kcol{display:grid;gap:8px;align-content:start;padding:12px 16px 14px;border:1px solid var(--line);border-radius:17px;background:var(--surface)}
+.kcol h3{margin:0;font-size:17px;color:var(--spark)}
+.kcol time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+.kline{position:relative;display:grid;gap:5px;padding:7px 10px;border-radius:11px;background:var(--k);font-size:14px}
+.kline b{overflow-wrap:anywhere}.kline .krow{flex-wrap:nowrap}.kline .knote{font-size:13px;white-space:nowrap}
+.ktoday .kline progress{height:5px}
+.kline.ok b,.kline.me b{color:var(--mist)}
+.kline.me{box-shadow:inset 0 0 0 1px var(--mist)}
+.kplace{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kcover{position:absolute;inset:0;border-radius:inherit}
+.kcover:is(:hover,:focus-visible){background:var(--spark);opacity:.09}.kcover:focus-visible{outline:2px solid var(--mist);opacity:1;background:none}
+.kcol button.ka{flex:none;min-height:44px;border:0;border-radius:13px;padding:8px 14px;background:var(--mist);color:var(--ink);font:700 14px/1.2 inherit;font-family:inherit;cursor:pointer}
+@media(max-width:810px){.ktoday{grid-template-columns:1fr;gap:8px;margin:18px 0 26px}.kcol{padding:10px 12px 12px;gap:6px}}
+.sorunl li{align-items:flex-start;flex-wrap:wrap}.sorunl li>span:first-child{flex:1 1 260px;white-space:pre-line}.sorunl .kp .s{color:inherit}

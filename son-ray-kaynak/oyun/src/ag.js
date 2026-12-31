@@ -6,7 +6,7 @@ import { cl, lerp, ters } from './yol.js';
 import { COK, CANLI, ESYA, MESLEK, SILAH } from './deger.js';
 import { mal } from './malzeme.js';
 import { eldeGeo } from './esya.js';
-export const SURUM = 4, RENKY = ['#ff8a72', '#86c2f5', '#ffd05a', '#93dc8e'];
+export const SURUM = 5, RENKY = ['#ff8a72', '#86c2f5', '#ffd05a', '#93dc8e'];
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), simdi = () => performance.now() / 1000, r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000, TIP = Object.keys(CANLI), SIL = [0, 'kurek', 'tabanca', 'pompali', 'tufek', 'balta', 'sargi', 'tonik', 'bicak', 'kilic', 'cekic', 'durbunlu', 'makineli', 'dinamit', 'molotof', 'kazma', 'yildirim'], Yaw = f => f < 0 ? 0 : C[f].yaw, sayi = L => Array.isArray(L) && L.every(Number.isFinite);
 export const paketle = v => v?.isVector3 ? { _: [r3(v.x), r3(v.y), r3(v.z)] } : Array.isArray(v) ? v.map(paketle) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(q => q[1] !== undefined).map(([k, x]) => [k, paketle(x)])) : typeof v === 'number' ? r3(v) : v;
 export const coz = (v, d = 0) => { if (d > 5 || typeof v === 'function') return null; if (typeof v === 'string') return v.slice(0, 80); if (!v || typeof v !== 'object') return v; if (Array.isArray(v._)) return sayi(v._) && v._.length === 3 ? V(...v._) : V(); if (Array.isArray(v)) return v.slice(0, 40).map(x => coz(x, d + 1)); return Object.fromEntries(Object.entries(v).slice(0, 20).map(([k, x]) => [k, coz(x, d + 1)])); };
