@@ -1,3 +1,4 @@
+import {zirveKisi} from './zirve.js';
 // Oyuncunun kendi bedeni: bacak adımları, eğilme, eşyayı kavrayan eller, geri tepme
 import * as THREE from 'three/webgpu';
 import { Iskelet, kumas, ikiKemik, usYap, cerceve, hizYaz, hareketHiz } from './canlilik.js';
@@ -28,7 +29,7 @@ const PRM = [1, 2, 3, 4, 5];
 export class Beden {
   constructor(Y, kal, depo) { this.Y = Y; this.kal = kal; this.depo = depo; }
   async kur(S, M = {}, uzak = 0) {
-    const g = await this.Y.model('canli/oyuncu.glb'); const s = this.s = new Iskelet(g.scene, n => M[n] ??= kumas(this.Y, n, this.kal)); this.M = M; this.kok = s.kok; S.add(s.kok); const kf = s.ag_('kafa'); if (kf && !uzak) kf.layers.set(1); if (uzak) { // arkadaşın başı, beresi ve çantası aynı iskelete bağlanır
+    const g = await this.Y.model('canli/oyuncu.glb'); const s = this.s = new Iskelet(g.scene, n => M[n] ??= kumas(this.Y, n, this.kal)); zirveKisi(this.Y,s,'oyuncu',uzak); this.M = M; this.kok = s.kok; S.add(s.kok); const kf = s.ag_('kafa'); if (kf && !uzak) kf.layers.set(1); if (uzak) { // arkadaşın başı, beresi ve çantası aynı iskelete bağlanır
       const b = await this.Y.model('canli/bas.glb'); if (kf) { kf.removeFromParent(); s.ag.splice(s.ag.indexOf(kf), 1); } b.scene.traverse(o => { if (!o.isSkinnedMesh) return; const m = new THREE.SkinnedMesh(o.geometry, M[o.material.name] ??= kumas(this.Y, o.material.name, this.kal)); m.name = o.name; m.bind(new THREE.Skeleton(o.skeleton.bones.map(q => s.k[q.name]), o.skeleton.boneInverses), o.bindMatrix); m.frustumCulled = false; m.castShadow = !/goz|yuz|aski/.test(o.name); m.receiveShadow = true; s.kok.add(m); s.ag.push(m); });
     } for (const m of s.ag) m.userData.kendi = uzak ? 0 : 1;
     this.us = { sagK: usYap(), solK: usYap(), sagB: usYap(), solB: usYap() }; this.el = {}; const R = s.R;

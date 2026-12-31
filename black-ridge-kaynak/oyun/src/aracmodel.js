@@ -1,10 +1,11 @@
+import {zirveArac} from './zirve.js';
 // Arazi aracının görünüşü: boya, camlar, farlar, göstergeler, tekerlekler
 import * as THREE from 'three/webgpu';
 import { vec2, vec3, vec4, float, uniform, uv, texture, positionLocal, positionWorld, normalWorld, mix, smoothstep, saturate, mrt, fract, floor, sin, dot, length, abs, max, attribute, cameraPosition, normalize, pow, min } from 'three/tsl';
 import { U, gur, tx, yuzey, nxy } from './ortak.js'; import { normalUygula, lumi } from './malzeme.js'; import { hareketHiz, isikU } from './canlilik.js';
 export const AU = { far: uniform(0), stop: uniform(0), geri: uniform(0), sinyal: uniform(0), pano: uniform(0), catlak: uniform(1), camur: uniform(.6), hasar: uniform(.3) };
 // iç: gece göstergesi, dış: çamur ve pas
-const M = { boya: [[.050, .088, .080], .30, 0], alt: [[.018, .017, .016], .95, 0], metal: [[.10, .098, .095], .55, .8], plastik: [[.022, .022, .023], .62, 0], icplastik: [[.040, .036, .032], .66, 0], fitil: [[.014, .014, .015], .8, 0], krom: [[.62, .62, .60], .2, 1], kumas: [[.105, .085, .065], 1, 0, 'keten', .3], hali: [[.05, .045, .042], 1, 0, 'polar', .3], doseme: [[.20, .185, .16], 1, 0, 'keten', .22], pas: [[.16, .085, .05], .9, .3], yansitici: [[.8, .8, .78], .12, 1], turuncu: [[.42, .13, .01], .25, 0], stop: [[.22, .008, .006], .22, 0], plaka: [[.62, .62, .56], .5, 0], ayna: [[.8, .82, .84], .03, 1], radyo: [[.02, .02, .021], .5, 0], gostergezemin: [[.012, .012, .013], .5, 0], direksiyon: [[.03, .024, .02], .5, 0, 'deri', .2], kapakm: [[.35, .04, .02], .5, 0], kablo: [[.09, .012, .01], .6, 0] };
+const M = { boya: [[.046, .127, .118], .32, 0], alt: [[.018, .017, .016], .95, 0], metal: [[.10, .098, .095], .55, .8], plastik: [[.022, .022, .023], .62, 0], icplastik: [[.040, .036, .032], .66, 0], fitil: [[.014, .014, .015], .8, 0], krom: [[.62, .62, .60], .2, 1], kumas: [[.105, .085, .065], 1, 0, 'keten', .3], hali: [[.05, .045, .042], 1, 0, 'polar', .3], doseme: [[.20, .185, .16], 1, 0, 'keten', .22], pas: [[.16, .085, .05], .9, .3], yansitici: [[.8, .8, .78], .12, 1], turuncu: [[.42, .13, .01], .25, 0], stop: [[.22, .008, .006], .22, 0], plaka: [[.62, .62, .56], .5, 0], ayna: [[.8, .82, .84], .03, 1], radyo: [[.02, .02, .021], .5, 0], gostergezemin: [[.012, .012, .013], .5, 0], direksiyon: [[.03, .024, .02], .5, 0, 'deri', .2], kapakm: [[.35, .04, .02], .5, 0], kablo: [[.09, .012, .01], .6, 0] };
 export function aracMalz(Y, ad, kal) {
   const m = new THREE.MeshStandardNodeMaterial(), p = positionLocal, son = () => { if (kal.taau) m.mrtNode = mrt({ velocity: hareketHiz() }); m.name = ad; return m; };
   if (ad === 'cam' || ad === 'oncam') { // buğu, su damlaları, çatlak
@@ -19,7 +20,13 @@ export function aracMalz(Y, ad, kal) {
   if (ad === 'boya') { c = c.mul(g.r.mul(.3).add(.8)); const pasl = smoothstep(.66, .74, g2.a.mul(.55).add(g.b.mul(.5)).add(smoothstep(.55, .38, p.y).mul(.12)).add(AU.hasar.mul(.08))); c = mix(c, vec3(.13, .055, .025).mul(g2.r.add(.4)), pasl); pr = mix(pr.add(g3.a.mul(.12)), float(.9), pasl); c = c.add(smoothstep(.70, .74, g3.a).mul(smoothstep(.55, .8, g.g)).mul(.10)); }
   if (!ic) { const yt = positionWorld.y.mul(0).add(attribute('yuk', 'float')), cam = smoothstep(.9, .28, yt.add(g2.a.sub(.5).mul(.5))).mul(AU.camur); c = mix(c, vec3(.075, .056, .038).mul(g2.b.mul(.6).add(.6)), cam); pr = mix(pr, float(.92), cam); }
   if (ad === 'icplastik') { c = c.mul(g2.a.mul(.4).add(.75)); gok = isikU.gok.mul(.5); isi = isi.add(vec3(.12, .5, .35).mul(AU.pano).mul(.0006)); }
-  if (ic) gok = isikU.gok.mul(.5);
+  if (ic) {
+    gok = isikU.gok.mul(.5);
+    isi=isi.add(c.mul(vec3(.065,.097,.081)).mul(AU.pano));
+  } else {
+    const kenar=pow(saturate(dot(normalWorld,normalize(cameraPosition.sub(positionWorld))).oneMinus()),3);
+    isi=isi.add(c.mul(vec3(.018,.028,.047))).add(vec3(.0025,.004,.006).mul(kenar));
+  }
   yuzey(m, { renk: c, puruz: pr, metal: me, n, gok, emer: ad === 'boya' ? .1 : .4, karli: ic ? 0 : 1, isik: isi });
   if (ad === 'stop') m.emissiveNode = vec3(1, .02, .01).mul(AU.stop.mul(1.6).add(AU.far.mul(.22))); if (ad === 'turuncu') m.emissiveNode = vec3(1, .32, .02).mul(AU.sinyal); if (ad === 'radyo') m.emissiveNode = vec3(.2, 1, .6).mul(AU.pano).mul(.02); return son();
 }
@@ -32,8 +39,9 @@ function kadran() {
 export async function aracModel(Y, mal, kal) {
   const g = (await Y.model('canli/arac.glb')).scene, kok = new THREE.Group(), D = {}, MT = {}; g.updateMatrixWorld(true);
   g.traverse(o => { if (!o.isMesh) return; const [d, m] = o.name.split('__'), k = D[d] ??= (() => { const n = new THREE.Group(); n.name = d; n.position.copy(o.position); kok.add(n); return n; })(); const ge = o.geometry, P = ge.attributes.position, y = new Float32Array(P.count); for (let i = 0; i < P.count; i++) y[i] = P.getY(i) + o.position.y; ge.setAttribute('yuk', new THREE.BufferAttribute(y, 1)); const me = new THREE.Mesh(ge, MT[m] ??= aracMalz(Y, m, kal)); me.name = m; me.castShadow = !/cam|ayna|krom|kablo|goster|kumas|direksiyon/.test(m); me.receiveShadow = true; if (/cam/.test(m)) me.renderOrder = 7; k.add(me); });
+  zirveArac(Y,D,AU.pano);
   // kadranlar ve ibreler
-  const kt = kadran(), km = new THREE.MeshStandardNodeMaterial(); km.colorNode = texture(kt, uv()).rgb.mul(.5); km.roughnessNode = float(.6); km.emissiveNode = texture(kt, uv()).rgb.mul(vec3(.45, 1, .7)).mul(AU.pano).mul(.05); if (kal.taau) km.mrtNode = mrt({ velocity: hareketHiz() });
+  const kt = kadran(), km = new THREE.MeshStandardNodeMaterial(); km.colorNode = texture(kt, uv()).rgb.mul(.5); km.roughnessNode = float(.6); km.emissiveNode = texture(kt, uv()).rgb.mul(vec3(.45, 1, .7)).mul(AU.pano).mul(.135); if (kal.taau) km.mrtNode = mrt({ velocity: hareketHiz() });
   const pano = new THREE.Group(); pano.position.set(.37, 1.052, .497); pano.rotation.order = 'YXZ'; pano.rotation.set(0, Math.PI, 0); pano.rotateX(-.30); const kp = new THREE.Mesh(new THREE.PlaneGeometry(.33, .33 * 384 / 1024), km); pano.add(kp); D.govde.add(pano); const im = new THREE.MeshStandardNodeMaterial(); im.colorNode = vec3(.7, .1, .03); im.emissiveNode = vec3(1, .12, .03).mul(AU.pano).mul(.09); if (kal.taau) im.mrtNode = mrt({ velocity: hareketHiz() });
   const ibre = (px, py, L) => { const b = new THREE.Group(), q = new THREE.Mesh(new THREE.BoxGeometry(L, .0016, .001), im); q.position.x = L * .4; b.add(q); b.position.set((px / 1024 - .5) * .33, (.5 - py / 384) * .124, .002); pano.add(b); return b; }; const I = { hiz: ibre(300, 192, .046), devir: ibre(724, 192, .046), yakit: ibre(512, 110, .019), isi: ibre(512, 300, .019) };
   // tekerlekler

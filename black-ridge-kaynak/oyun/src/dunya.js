@@ -1,3 +1,4 @@
+import {zirveYapi} from './zirve.js';
 // Dünya: yerleşim yerleri, binalar, açık alan eşyaları
 import * as THREE from 'three/webgpu';
 import { Malzemeler } from './malzeme.js'; import { Depo } from './depo.js'; import { Bina, binaOku, kapilar } from './bina.js';
@@ -37,7 +38,7 @@ export class Dunya {
     const H = {}; const ad = new Set(['cam', 'kaplama3', 'ahsap', 'yesilmetal', 'pasboya', 'mavimetal', 'pas', 'kapi']); await Promise.all(D.map(async (d, k) => { const [h, im] = await Promise.all([binaOku('./bina/' + d + '.bin'), fetch('./bina/' + d + '.webp').then(r => r.blob()).then(createImageBitmap)]); H[d] = { h, k, o: this.mal.haritaYaz(k, im) }; for (const g of h.gr) ad.add(g[0]); }));
     for (const [, b] of L) for (const v of Object.values(b[2])) ad.add(v); await Promise.all([...ad].filter(a => !/^(DIS|IC\d|CATI|FAY|AYNA|POMPA|CADIR|cam)$/.test(a)).map(a => this.mal.hazirla(a))); kapilar(this.depo, this.mal);
     this.A.maskele(L.filter(([k]) => !/siginak|okulpark/.test(k)).map(([k]) => { const y = this.A.M.yer[k], b = H[BINALAR[k][0]].h.kut, r = y[5] + BINALAR[k][1], cx = (b[0] + b[3]) / 2, cz = (b[2] + b[5]) / 2, c = Math.cos(r), s = Math.sin(r); return [y[0] + cx * c + cz * s, y[2] - cx * s + cz * c, (b[3] - b[0]) / 2 + .3, (b[5] - b[2]) / 2 + .3, r]; }));
-    for (const [k, [d, r, m, t]] of L) { const y = this.A.M.yer[k], b = new Bina(this, H[d].h, H[d].k, H[d].o, [y[0], y[1], y[2], y[5] + r], { mal: m, ton: t }); b.ad = k; this.binalar.push(b); this.B[k] = b; this.G.S.add(b.g); if (/siginak/.test(k)) this.A.delik.push({ x: y[0], z: y[2], r: y[5] + r, x0: -1.7, x1: 1.7, z0: -2.7, z1: .25 }); } this.A.delikYaz();
+    for (const [k, [d, r, m, t]] of L) { const y = this.A.M.yer[k], b = new Bina(this, H[d].h, H[d].k, H[d].o, [y[0], y[1], y[2], y[5] + r], { mal: m, ton: t }); b.ad = k; zirveYapi(this.Y,b,d); this.binalar.push(b); this.B[k] = b; this.G.S.add(b.g); if (/siginak/.test(k)) this.A.delik.push({ x: y[0], z: y[2], r: y[5] + r, x0: -1.7, x1: 1.7, z0: -2.7, z1: .25 }); } this.A.delikYaz();
   }
   // gözün alıştığı ışık: içeride pozlama açılır
   goz(p) { for (const b of this.binalar) if (b.icinde(p, .3)) { const [g, l] = b.gok(p); return { b, g, l: l * Math.max(b.lam.r, b.lam.g, b.lam.b) }; } return { b: null, g: 1, l: 0 }; }

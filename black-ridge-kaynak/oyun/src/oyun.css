@@ -1,11 +1,11 @@
-@font-face{font-family:Barlow C;src:url(/font/barlowcondensed-regular.woff2);font-weight:400;font-display:swap}
-@font-face{font-family:Barlow C;src:url(/font/barlowcondensed-medium.woff2);font-weight:500;font-display:swap}
-@font-face{font-family:Barlow C;src:url(/font/barlowcondensed-semibold.woff2);font-weight:600;font-display:swap}
-@font-face{font-family:Daktilo;src:url(/font/courierprime-regular.woff2);font-display:swap}
-@font-face{font-family:Daktilo;src:url(/font/courierprime-bold.woff2);font-weight:700;font-display:swap}
-@font-face{font-family:Kalem;src:url(/font/caveat.woff2);font-weight:400 700;font-display:swap}
-@font-face{font-family:Gazete;src:url(/font/oldstandard-regular.woff2);font-display:swap}
-@font-face{font-family:Gazete;src:url(/font/oldstandard-bold.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:Barlow C;src:url(../font/barlowcondensed-regular.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:Barlow C;src:url(../font/barlowcondensed-medium.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Barlow C;src:url(../font/barlowcondensed-semibold.woff2);font-weight:600;font-display:swap}
+@font-face{font-family:Daktilo;src:url(../font/courierprime-regular.woff2);font-display:swap}
+@font-face{font-family:Daktilo;src:url(../font/courierprime-bold.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:Kalem;src:url(../font/caveat.woff2);font-weight:400 700;font-display:swap}
+@font-face{font-family:Gazete;src:url(../font/oldstandard-regular.woff2);font-display:swap}
+@font-face{font-family:Gazete;src:url(../font/oldstandard-bold.woff2);font-weight:700;font-display:swap}
 :root{--yazi:#d5d9d3;--soluk:#8b948f;--far:#e9c98a;--gece:#0a0e10;--kan:#c0503f;--cizgi:rgba(213,217,211,.16);--u:clamp(14px,1.05vw + 5px,21px)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#000;overflow:hidden;overscroll-behavior:none}
@@ -46,7 +46,7 @@ kbd{font:600 .82em/1 'Barlow C',sans-serif;border:1px solid currentColor;border-
 /* pencereler */
 .pen{inset:0;pointer-events:auto;z-index:20;animation:ac .18s ease-out}@keyframes ac{from{opacity:0}}
 .koyu{background:rgba(5,8,9,.80);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
-.i{background:url(/ikon.webp) no-repeat;background-size:1000% auto;display:block;aspect-ratio:1}
+.i{background:url(../ikon.webp) no-repeat;background-size:1000% auto;display:block;aspect-ratio:1}
 /* menü */
 #menu{display:grid;grid-template-columns:minmax(300px,42vw) 1fr;padding:0 0 7vh 6vw;align-items:end;background:linear-gradient(90deg,rgba(3,5,6,.86),rgba(3,5,6,.45) 40%,transparent 68%)}
 #menu h1{font:600 clamp(58px,9.2vw,168px)/.80 'Barlow C','Arial Narrow',sans-serif;color:#e6e8e2;margin-bottom:.06em;text-transform:uppercase}#menu h1 span{display:block}

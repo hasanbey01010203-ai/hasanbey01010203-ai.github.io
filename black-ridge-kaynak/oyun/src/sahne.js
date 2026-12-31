@@ -9,7 +9,22 @@ export class Sahne {
     en.o[5] = 3; O.orman.uzakE?.setX(en.o[6], 3); const yon = d.clone().addScaledVector(s, en.w * .95).normalize(), yaw = Math.atan2(yon.x, yon.z), m = 2.55, x = en.o[0] - yon.x * m + s.x * 0, z = en.o[2] - yon.z * m; { const a = V(y[i][0] - d.x * 13 - s.x * 1.4, 0, y[i][2] - d.z * 13 - s.z * 1.4), b = V(x, 0, z), ab = b.clone().sub(a), l2 = ab.lengthSq(); for (const o of [...O.orman.yakin(x, z, 30)]) { if (o === en.o) continue; const p = V(o[0], 0, o[2]), t = cl(p.clone().sub(a).dot(ab) / l2, 0, 1.15); if (p.distanceTo(a.clone().addScaledVector(ab, t)) < 3.1) O.orman.kes(o[6]); } } return { x, y: A.h(x, z) + .25, z, yaw, i, yon, w: en.w };
   }
   // ---- menü ----
-  menu() { const O = this.O, k = O.kaza, s = V(-k.yon.z, 0, k.yon.x); this.f = dt => { const t = this.t += dt, a = Math.sin(t * .05) * .5 + .35, u = 6.4 + Math.sin(t * .037) * .5, m = O.arac.kok.position, p = V(m.x, 0, m.z).addScaledVector(k.yon, -u * Math.cos(a) * .9).addScaledVector(s, -k.w * u * Math.sin(a) * 1.0 - k.w * 1.2); p.y = Math.max(O.A.h(p.x, p.z) + 1.05, m.y + .85) + Math.sin(t * .21) * .05; O.K.position.copy(p); const h = m.clone().addScaledVector(k.yon, 1.6).add(V(0, .95, 0)).addScaledVector(s, k.w * -2.3); O.K.lookAt(h); O.K.rotation.reorder('YXZ'); const fv = 46; if (O.K.fov !== fv) { O.K.fov = fv; O.K.updateProjectionMatrix(); } O.P.p.set(p.x, p.y - 1.6, p.z); O.P.kam.y = p.y - 1.6; }; }
+  menu() {
+    const O=this.O,k=O.kaza,s=V(-k.yon.z,0,k.yon.x)
+    this.f=dt=>{
+      const t=this.t+=dt,portrait=O.K.aspect<1.05,theta=-k.w*(.66+.115*Math.sin(t*.087))
+      const m=O.arac.kok.position,d=portrait?Math.max(7.35,4/O.K.aspect):6.35+.13*Math.cos(t*.1)
+      const pos=m.clone().addScaledVector(k.yon,-d*Math.cos(theta)).addScaledVector(s,d*Math.sin(theta))
+      pos.y=Math.max(O.A.h(pos.x,pos.z)+1.1,m.y+(portrait?2.32:1.8)+.08*Math.sin(t*.12))
+      const right=s.clone().multiplyScalar(Math.cos(theta)).addScaledVector(k.yon,Math.sin(theta))
+      const h=m.clone().addScaledVector(right,portrait?0:-Math.min(2.207,O.K.aspect*1.255))
+      h.y+=portrait?-.38:1.026
+      O.K.position.copy(pos);O.K.lookAt(h);O.K.rotation.reorder('YXZ')
+      const fv=portrait?59:45
+      if(O.K.fov!==fv){O.K.fov=fv;O.K.updateProjectionMatrix()}
+      O.P.p.set(pos.x,pos.y-1.6,pos.z);O.P.kam.y=pos.y-1.6
+    }
+  }
   // ---- açılış ----
   async giris() {
     const O = this.O, A = O.A, S = O.ses, ar = O.arac, k = O.kaza, y = A.M.yol.ana.p; O.sahne = 'giris'; O.atla = false; await O.ay.perde(1, 1); this.f = null; S?.muzik(null); O.hava.degis('ciseleme', 9e3); O.hava.s = 2.42; O.hava.sabit = 1; O.hava.guncelle(.1, true); const L = []; let s = 0; for (let i = 0; i <= k.i; i++) { if (i) s += Math.hypot(y[i][0] - y[i - 1][0], y[i][2] - y[i - 1][2]); L.push([s, V(y[i][0], y[i][1], y[i][2])]); } const SON = s, yer = (q, o) => { q = cl(q, 0, SON - .01); let a = 0, b = L.length - 1; while (b - a > 1) { const m = a + b >> 1; if (L[m][0] <= q) a = m; else b = m; } return o.lerpVectors(L[a][1], L[b][1], (q - L[a][0]) / (L[b][0] - L[a][0])); }, hiz = 12.2, sure = Math.min(23.5, (SON - 6) / hiz), s0 = SON - sure * hiz - 5;
