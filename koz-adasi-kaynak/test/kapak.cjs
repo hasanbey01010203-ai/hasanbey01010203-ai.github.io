@@ -1,0 +1,6 @@
+// kapak adayları: node kapak.cjs → kp_<n>.png
+const { chromium } = require('playwright'); const A = [
+  { a: 'koz', b: 'bogac', y: 3, m: 2.4, t: .52, cam: [3.1, .7, -1.0], bak: [0, 1.32, -1.25], fov: 54 },
+  { a: 'koz', b: 'ayaz', y: 3, m: 2.4, t: .52, cam: [3.1, .7, -1.0], bak: [0, 1.25, -1.25], fov: 52 },
+  { a: 'koz', b: 'bogac', y: 3, m: 2.4, t: .56, cam: [2.9, .55, -.1], bak: [-.1, 1.35, -1.35], fov: 56 }];
+(async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); await Promise.all([0, 1, 2].map(async w => { const s = await b.newPage({ viewport: { width: 1300, height: 760 } }); s.on('pageerror', e => console.log('HATA', e.message.slice(0, 200))); await s.goto('http://127.0.0.1:8360/ds.html?w=1280&h=720&s=1&g=2'); await s.waitForFunction('window.hazir'); for (let i = w; i < A.length; i += 3) { const k = A[i]; await s.evaluate(async k => { await serit([{ a: k.a, b: k.b, y: k.y, m: k.m, kare: [k.t], cam: k.cam, bak: k.bak, fov: k.fov }]); oy.ciz(); const c = oy.r.domElement, O = document.getElementById('o'); O.width = 1280; O.height = 720; O.getContext('2d').drawImage(c, 0, 0, 1280, 720); }, k); await s.locator('#o').screenshot({ path: `kp_${i}.png` }); } })); await b.close(); })();

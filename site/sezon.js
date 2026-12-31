@@ -11,7 +11,7 @@ export const total = o => Object.values(o).reduce((t,v)=>t+v,0);
 const variety = o => Object.values(o).filter(t=>t>=60000).length;
 const count = n => Number.isSafeInteger(n)&&n>=0?n:0;
 // Günün oyunu herkeste aynıdır. Yöneticinin kaldırdığı oyun atlanır.
-const PICKS=['son-ray','honey','apex','milyarder','satranc','black-ridge','moto','futbolcu-dle','ucak','blood-mirror','hirt','anime-dle'];
+const PICKS=['koz-adasi','son-ray','honey','apex','milyarder','satranc','black-ridge','moto','futbolcu-dle','ucak','blood-mirror','hirt','anime-dle'];
 export function pickOf(d){
   const hidden=read('kryze-site',{})?.gizli,off=Array.isArray(hidden)?hidden:[];
   for(let i=0;i<PICKS.length;i++){const id=PICKS[(d+i)%PICKS.length];if(!off.includes(id))return id}

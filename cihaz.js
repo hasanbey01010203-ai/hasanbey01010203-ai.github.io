@@ -1,7 +1,7 @@
 // Her oyundan önce telif uyarısını onaylatır, sonra sorar: telefon mu, bilgisayar mı; tek kişilik mi, çok oyunculu mu? Site ve bütün oyunlar bu dosyayı kullanır.
 // Oyunlar sonucu window.KRYZE_C içinden okur: { cihaz: 'pc' | 'mobil', mod: 'tek' | 'cok', yeni: bu oyunda seçim ilk kez ya da değişti, guc: 0 zayıf, 1 orta, 2 güçlü ekran kartı }
 (() => {
-  const OTO = location.pathname.split('/')[1] === 'son-ray'; // cihazı kendisi anlar: yalnız telif onayı istenir
+  const OTO = ['son-ray', 'koz-adasi'].includes(location.pathname.split('/')[1]); // cihazı kendisi anlar: yalnız telif onayı istenir
   const q = new URLSearchParams(location.search), site = document.currentScript?.dataset.site !== undefined, sec = q.get('cihaz') || (OTO ? (matchMedia('(pointer:coarse)').matches ? 'mobil' : 'pc') : null), davet = !!q.get('oda') || q.get('kur')==='1', mod = davet ? 'cok' : q.get('mod') || (OTO ? 'tek' : null);
   const oku = k => { try { return localStorage.getItem(k); } catch { return null; } }, yaz = (k, v) => { try { localStorage.setItem(k, v); } catch { /* gizli pencere */ } };
   const ek = (u, c, m) => { const a = new URL(u, location.href); a.searchParams.set('cihaz', c); a.searchParams.set('mod', m); return a.href; };
@@ -215,7 +215,7 @@
   const game=OYUN[YOL(location.href)],user=uid();
   // Son oynananlar, bulut kaydı kullanmayan oyunları da kapsar.
   const recentId=game||new Map([['milyarder','milyarder'],['apex.html','apex'],['siber-arena.html','siber-arena'],
-    ['oyun-merkezi.html','oyun-merkezi'],['son-ray','son-ray'],['futbolcu-dle.html','futbolcu-dle']]).get(YOL(location.href));
+    ['oyun-merkezi.html','oyun-merkezi'],['son-ray','son-ray'],['koz-adasi','koz-adasi'],['futbolcu-dle.html','futbolcu-dle']]).get(YOL(location.href));
   // "Sorun bildir": ilk saniyelerde yazılı, sonra sol kenarda silik küçük bayrak. Fare oyuna kilitliyken gizlenir.
   function sorunDugmesi(){
     addEventListener('error',e=>{if(e.message)window.KRYZE_HATA=String(e.message).slice(0,90)});

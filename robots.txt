@@ -5,6 +5,7 @@ Disallow: /blood-mirror-kaynak/
 Disallow: /cicek-moto-kaynak/
 Disallow: /site-kaynak/
 Disallow: /son-ray-kaynak/
+Disallow: /koz-adasi-kaynak/
 Allow: /
 
 Sitemap: https://hasanbey01010203-ai.github.io/sitemap.xml
