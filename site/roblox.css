@@ -112,3 +112,7 @@ html[data-rb=honey] #modal .win:not(.still) .grid>*{animation:rb-gir .4s backwar
 html[data-rb=honey] .btn:is(.blue,.purple,.red){--a:var(--honey);--b:var(--honey2)}html[data-rb=honey] #side button:nth-child(odd){background:linear-gradient(#fffaf0,#ffd98a)}html[data-rb=honey] #dashb{background:linear-gradient(#fffaf0,#ffd98a)!important}html[data-rb=honey] .wh .x{background:var(--cream);color:var(--ink);box-shadow:inset 0 -5px 0 #0002}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important}}
+/* satranç menüsünde mağaza düğmesi oyun seçeneklerinin üstüne binmesin */
+@media(orientation:landscape) and (max-height:620px){html[data-rb=satranc] .kd-d{top:12px!important;bottom:auto!important}}@media(orientation:portrait){html[data-rb=satranc]:has(.kd-d:not([hidden])) #a-menu{padding-bottom:74px}}
+/* satranç menüsü: üstüne gelince koyu zeminde koyu yazı kalıyordu */
+html[data-rb=satranc] #a-menu button:not(.ana):is(:hover,:active){background:#fff6e3!important;color:var(--q2t)!important}html[data-rb=satranc] #a-menu [data-don] svg{width:34px;height:34px;margin:0 6px}

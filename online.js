@@ -189,7 +189,7 @@
             const dest=E('div');
             alt.append(b('Arkadaş çağır',async e=>{
               e.target.disabled=true;
-              try{await (await import('/site/sosyal.js?v=1')).invite(dest,kd)}
+              try{await (await import('/site/sosyal.js?v=2')).invite(dest,kd)}
               catch{dest.textContent='Oda kodunu paylaşabilirsin.'}
               e.target.disabled=false;
             })); L.push(dest);

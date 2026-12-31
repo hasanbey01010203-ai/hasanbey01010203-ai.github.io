@@ -100,10 +100,14 @@ const words=text=>clean(text).replace(/[^a-z0-9]+/g,' ').trim();
 const keywords=new Map(OY.map(o=>[o.id,words([o.ad,o.tur,category(o),o.yapimci,o.yazi,o.yeni,tags[o.id]].join(' '))]));
 let trends=new Map();
 const find=$('#ara'),filter=$('#kategori'),order=$('#sirala');
-for(const g of new Set(OY.map(category)))filter.add(new Option(g,g));
 let SA={gizli:[],duyuru:'',...read('kryze-site',{})};
 if(!Array.isArray(SA.gizli))SA.gizli=[];
 const visible=o=>!Array.isArray(SA.gizli)||!SA.gizli.includes(o.id);
+// Yalnız sitede görünen oyunların türleri listelenir.
+function kinds(){
+ const L=[...new Set(OY.filter(visible).map(category))],v=filter.value;if(filter.dataset.l===L.join())return;
+ filter.dataset.l=L.join();filter.replaceChildren(filter.options[0],...L.map(g=>new Option(g,g)));filter.value=L.includes(v)?v:'';
+}
 const bag=o=>{const a=el('a');a.href=o.url;a.dataset.oyun=o.id;return a};
 function cover(o,first=false){
  const i=el('img');i.alt='';i.width=640;i.height=360;
@@ -153,7 +157,7 @@ function controls(o){
  tools.append(star,details);return tools;
 }
 function list(){
- clearCards();
+ clearCards();kinds();
  const history=book(),f=favorites(),mode=order.value,term=words(find.value);
  const terms=term.split(' ');
  const newest=mode==='new'?new Set(OY.filter(visible).slice(0,5)):null;
@@ -504,14 +508,15 @@ function yorumCiz() {
       tabs.append(button);
     }
     tabs.onkeydown=e=>{
-      const i=Array.from(tabs.children).indexOf(e.target),n=tabs.children.length;
+      const T=Array.from(tabs.children).filter(x=>!x.hidden),i=T.indexOf(e.target),n=T.length;
       const to={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,End:n-1,Home:0}[e.key];
       if(!Number.isInteger(to))return;
-      e.preventDefault();tabs.children[to].focus({preventScroll:true});tabs.children[to].click();
+      e.preventDefault();T[to].focus({preventScroll:true});T[to].click();
     };
   }
+  if(sec&&!OY.some(o=>o.id===sec&&visible(o)))sec='';
   for(const tab of tabs.children){
-    const active=tab.dataset.game===sec;
+    const active=tab.dataset.game===sec;tab.hidden=!!tab.dataset.game&&!OY.some(o=>o.id===tab.dataset.game&&visible(o));
     tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;
   }
   const ta = $('#yf textarea'), b = $('#yf button'); ta.disabled = !ben || banli(ben); b.disabled = false; b.textContent = !K.firebase ? 'Yakında' : ben ? 'Gönder' : 'Giriş yap'; if (!K.firebase) b.disabled = true; ta.placeholder = !K.firebase ? 'Yorum yazma yakında açılıyor.' : banli(ben) ? 'Hesabın banlı, yorum yazamazsın.' : !ben ? 'Yorum yazmak için giriş yap.' : sec ? `${OY.find(o => o.id === sec).ad} için ne gerekiyor?` : 'Ne gerekiyor, ne eklensin?';
@@ -604,7 +609,7 @@ if (K.firebase) (async () => {
     for(const c of L)trends.set(c.oyun,(trends.get(c.oyun)||0)+1);
     if(order.value==='discuss')list();
   }); din('istek', 100, L => { IS = L; }, 'oy'); din('yakinda', 30, L => { YK = L; }); din('efsane', 60, L => { EF = L; efsCiz(); });
-  F.onSnapshot(F.doc(db, 'site', 'ayar'), s => { SA = { gizli: [], duyuru: '', ...s.data() }; try { localStorage.setItem('kryze-site', JSON.stringify(SA)); } catch { /* gizli pencere */ } oyCiz(); club?.announce(); yolCiz(); magazaCiz();if(yonetici)yonetimCiz(); }, e => console.warn('site', e.code));
+  F.onSnapshot(F.doc(db, 'site', 'ayar'), s => { SA = { gizli: [], duyuru: '', ...s.data() }; try { localStorage.setItem('kryze-site', JSON.stringify(SA)); } catch { /* gizli pencere */ } oyCiz(); yorumCiz(); club?.announce(); yolCiz(); magazaCiz();if(yonetici)yonetimCiz(); }, e => console.warn('site', e.code));
   F.onAuthStateChanged(au, async u => {
     if(au.currentUser?.uid!==u?.uid)return;
     if((u?.uid||'konuk')!==who()){pen.close();try{localStorage.removeItem("kryze-uid");localStorage.removeItem("kryze-ad")}catch{}oyCiz()}
@@ -656,7 +661,7 @@ async function showClub(){
   if(club||clubLoading||document.documentElement.dataset.zone!=='games')return;
   clubLoading=true;
   try{
-    const {mount}=await import('./kulup.js?v=2');
+    const {mount}=await import('./kulup.js?v=3');
     club=mount({games:()=>OY.filter(visible),login:()=>girisPen(false),auth:()=>({F,db,ad:ben?.ad,
       uid:ben&&!banli(ben)&&au?.currentUser?.uid===who()?who():null})});
   }catch{

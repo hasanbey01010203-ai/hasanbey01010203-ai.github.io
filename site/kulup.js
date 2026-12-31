@@ -1,5 +1,5 @@
 import {day,week,monday,midnight,read,write,key,stats,profile,missions,total} from './sezon.js?v=1';
-import {links,beat,scoreRef,roomGames,validCode,linkName,pair} from './sosyal.js?v=1';
+import {links,beat,scoreRef,roomGames,openGames,validCode,linkName,pair} from './sosyal.js?v=2';
 
 const make=(tag,cl='',...children)=>{
   const n=document.createElement(tag);n.className=cl;n.append(...children);return n;
@@ -198,7 +198,7 @@ export function mount({auth,games,login}){
     const c=make('time','',remaining(end));c.dataset.end=end;return c;
   }
   function rooms(){
-    const options=list().filter(o=>roomGames.includes(o.id));
+    const options=list().filter(o=>openGames.includes(o.id));
     if(!options.length)return;
     const a=anchor(options[0],'Oda kur',{kur:1});
     const select=pick(options.map(o=>[o.id,o.ad]),options[0].id,'Oda oyunu',v=>{

@@ -69,5 +69,5 @@ export function track(id,user){
   addEventListener('pagehide',()=>{tick();prev=false;if(read(lease)?.tab===tab)write(lease,null)});
   addEventListener('pageshow',()=>{last=performance.now()});
   if(user!=='konuk'&&(read('kryze-visible:'+user)||read('kryze-league:'+user)===period))
-    import('./sosyal.js?v=1').then(m=>m.gameSession(user,id,alive)).then(s=>{session=s}).catch(()=>{});
+    import('./sosyal.js?v=2').then(m=>m.gameSession(user,id,alive)).then(s=>{session=s}).catch(()=>{});
 }

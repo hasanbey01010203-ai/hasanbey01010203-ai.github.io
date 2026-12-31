@@ -1,5 +1,7 @@
 import {read,week} from './sezon.js?v=1';
 export const roomGames=['milyarder','black-ridge','apex','honey','moto','ucak','abyssal','kripto-garaj'];
+// Oda kurulabilen oyunlar. Davet listesi (roomGames) sunucu kurallarıyla aynı kalmalı; bunlar yalnız "Oda kur" düğmesinde görünür.
+export const openGames=[...roomGames,'blood-mirror','ulke','son-ray'];
 export const validCode=c=>/^([A-Z0-9]{5}|Y[A-Z0-9]{8})$/.test(c);
 export const linkName=(v,u)=>v.from===u?v.target:v.ad;
 export const pair=(v,u)=>v.from===u?v.to:v.from;

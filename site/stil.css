@@ -183,3 +183,5 @@ main>div>#bas{padding-top:4px}#bas a{grid-template-columns:1fr;border-radius:18p
 
 #ban{margin-top:6px;padding:16px 20px;border-radius:14px;background:#5a2420;color:#fff;display:grid;gap:3px;overflow-wrap:anywhere}#ban b{font-size:19px}#ban .s{color:#f3cfc8}
 #yonetim .tik{display:flex;align-items:center;gap:10px;min-height:44px;flex:1 1 100%;order:1}#yonetim .tik input{flex:none;width:20px;min-height:20px;accent-color:var(--v)}#bf .dg{order:2}#yonetim #bn{flex:2 1 240px}#yonetim form+.s{margin-top:-14px}.sil+.sil{margin-right:8px}
+
+#ys button[hidden]{display:none}

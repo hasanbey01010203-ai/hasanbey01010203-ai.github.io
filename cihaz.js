@@ -215,7 +215,7 @@
   const game=OYUN[YOL(location.href)],user=uid();
   // Son oynananlar, bulut kaydı kullanmayan oyunları da kapsar.
   const recentId=game||new Map([['milyarder','milyarder'],['apex.html','apex'],['siber-arena.html','siber-arena'],
-    ['oyun-merkezi.html','oyun-merkezi'],['futbolcu-dle.html','futbolcu-dle']]).get(YOL(location.href));
+    ['oyun-merkezi.html','oyun-merkezi'],['son-ray','son-ray'],['futbolcu-dle.html','futbolcu-dle']]).get(YOL(location.href));
   function remember(){
     if(typeof recentId!=='string')return;
     const key='kryze-kitap:'+user;
@@ -251,6 +251,16 @@
     addEventListener('pointerdown',()=>tip.remove(),{once:true,capture:true});
     setTimeout(()=>tip.remove(),20000);
   }
+  // Menüsünde siteye dönüş olmayan oyunlara, kendi düğmelerine benzeyen bir dönüş düğmesi eklenir. [yer, içerik, sınıf]
+  const EV='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 9.5V20h12V9.5"/></svg>';
+  const DON={'cicek-moto':['#studioControls',EV,''],'honey-legends-simulator':['#sbtn > div:last-of-type','Kryze’ye dön','btn blue'],
+    'ucak-atolyesi':['#s-home .h-ust nav',EV,''],'hasan-cicek-satranc':['#a-menu',EV+'<span>Kryze’ye dön<small>Bütün oyunlar</small></span>',''],
+    'hirt-simulator':['#menu nav','Kryze’ye dön',''],'kripto-garaj.html':['.options:has([data-do="export"])','Kryze’ye dön','']}[YOL(location.href)];
+  if(DON)setInterval(()=>{
+    const yer=document.querySelector(DON[0]);if(!yer||yer.querySelector('[data-don]'))return;
+    const b=document.createElement('button');b.type='button';b.dataset.don='';b.className=DON[2];b.innerHTML=DON[1];b.title='Kryze oyunlarına dön';b.setAttribute('aria-label',b.title);
+    b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();location.href='/#oyunlar'});yer.append(b);
+  },700);
   if(!game){remember();return}
   // İlk açılışta menüye yönlendir. Açılış filmi menüden izlenebilir.
   if(game==='hirt' && oku('hirt-ayar')===null)yaz('hirt-ayar',JSON.stringify({acilis:1}));
@@ -260,6 +270,7 @@
     if(game==='honey'){
       style.textContent=`@media(pointer:coarse),(max-width:900px){
         html body #hud #tut{top:auto!important;bottom:calc(9px + env(safe-area-inset-bottom))!important;left:48%!important;transform:translateX(-50%)!important;width:36vw;max-width:360px!important;box-sizing:border-box;font-size:clamp(12px,1.6vw,15px)!important;line-height:1.25;padding:6px 9px!important;pointer-events:none;border-width:2px}
+        @media(max-height:430px){#start #logo{zoom:.76}#start #sbtn small{display:none}}
         @media(orientation:portrait){html body #hud #tut{bottom:calc(204px + env(safe-area-inset-bottom))!important;left:50%!important;width:76vw;max-width:76vw!important}}
       }`;
       return;

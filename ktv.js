@@ -8,8 +8,8 @@ const external=(p,label,url)=>{const a=el(p,'a',label,'action');a.href=url;a.tar
 let uid='',cat='Keşfet',media='',timer,rev=0,busy=false;
 function stop(){modal.classList.remove('tv-view','tv-playing');modal.removeAttribute('aria-label');extraURLs.forEach(x=>URL.revokeObjectURL(x));extraURLs=[];flush?.();flush=null;rev++;clearTimeout(timer);detail.querySelector('video')?.pause();detail.replaceChildren();if(media)URL.revokeObjectURL(media);media=''}
 modal.onclose=()=>{if(!modal.open){stop();draw()}};$('closeTV').onclick=()=>modal.close();
-function login(){if(modal.open)modal.close();$('giris').click()}
-$('account').onclick=login;
+function login(why='İzlemek için giriş yap. Hesabın yoksa ücretsiz açabilirsin.'){if(modal.open)modal.close();$('giris').click();const pen=$('pen');if(why&&pen?.open){pen.querySelector('output.ye')?.remove();const n=document.createElement('output');n.className='ye';n.style.cssText='display:block;margin:0 0 14px';n.textContent=why;pen.prepend(n)}}
+$('account').onclick=()=>login('');
 // Only the local media identifier enters the URL, never a remote address.
 const catalog=await fetch('/tv-list.json?v=6');
 const {titles}=await catalog.json();

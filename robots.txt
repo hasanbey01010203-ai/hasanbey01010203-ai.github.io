@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /abyssal-kaynak/
+Disallow: /black-ridge-kaynak/
+Disallow: /blood-mirror-kaynak/
+Disallow: /cicek-moto-kaynak/
+Disallow: /site-kaynak/
+Disallow: /son-ray-kaynak/
+Allow: /
+
+Sitemap: https://hasanbey01010203-ai.github.io/sitemap.xml
