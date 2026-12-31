@@ -20,11 +20,11 @@ export class Dunya {
   temizle() { for (const k of [...this.P.keys()]) this.sil(k); for (const n of [...this.Koy.keys()]) this.koySil(n); this.kirli = 1; }
   // merkez oyuncuya yakın tutulur: uzakta titreme olmaz
   merkez(x, z) { if (Math.hypot(x - this.mer.x, z - this.mer.z) < 300) return false; this.mer.set(Math.round(x), 0, Math.round(z)); for (const p of this.P.values()) p.g.position.copy(p.o).sub(this.mer); for (const p of this.Koy.values()) p.g.position.copy(p.o).sub(this.mer); this.dogaKur(); return true; }
-  guncelle(s, hepsi) {
+  guncelle(s, hepsi, ek = []) {
     this._sonS = s; const i = Math.floor(s / PAR), a = Math.max(-2, i - this.gorus[0]), b = Math.min(Math.floor(SON / PAR) + 3, i + this.gorus[1]); let d = 0;
-    for (const k of [...this.P.keys()]) if (k < a - 1 || k > b + 1) { this.sil(k); d = 1; }
-    const L = []; for (let k = a; k <= b; k++) if (!this.P.has(k)) L.push(k); L.sort((x, y) => Math.abs(x - i) - Math.abs(y - i)); for (const k of hepsi ? L : L.slice(0, 1)) { this.kur(k); d = 1; }
-    for (const K of koyler()) { const u = K.s - s, t = this.Koy.get(K.no); if (!t && u < 330 && u > -230) this.koyKur(K); else if (t && (u > 400 || u < -290)) { this.koySil(K.no); d = 1; } } for (const t of this.Koy.values()) while (t.q.length) { t.q.shift()(); d = 1; if (!hepsi) break; }
+    const E = ek.map(q => Math.floor(q / PAR)).filter(q => q > -3 && q < SON / PAR + 4), ucu = q => [s, ...ek].some(q); for (const k of [...this.P.keys()]) if ((k < a - 1 || k > b + 1) && !E.some(q => Math.abs(q - k) < 3)) { this.sil(k); d = 1; }
+    const L = []; for (let k = a; k <= b; k++) if (!this.P.has(k)) L.push(k); L.sort((x, y) => Math.abs(x - i) - Math.abs(y - i)); for (const q of E) for (const k of [q, q + 1, q - 1]) if (k >= -2 && !this.P.has(k) && !L.includes(k)) L.push(k); for (const k of hepsi ? L : L.slice(0, 1)) { this.kur(k); d = 1; }
+    for (const K of koyler()) { const t = this.Koy.get(K.no); if (!t && ucu(q => K.s - q < 330 && K.s - q > -230)) this.koyKur(K); else if (t && !ucu(q => K.s - q < 400 && K.s - q > -290)) { this.koySil(K.no); d = 1; } } for (const t of this.Koy.values()) while (t.q.length) { t.q.shift()(); d = 1; if (!hepsi) break; }
     if (this._i !== i) { this._i = i; d = 1; } if (d) { this.isiklar = []; this.etk = []; for (const p of this.P.values()) { this.isiklar.push(...p.isik); this.etk.push(...p.etk); } for (const p of this.Koy.values()) { this.isiklar.push(...p.isik); this.etk.push(...p.etk); } this.dogaKur(); } return L.length;
   }
   sil(k) { const p = this.P.get(k); p.g.traverse(o => o.geometry && o.geometry !== this.direkGeo && o.geometry.dispose()); this.g.remove(p.g); this.P.delete(k); for (const [n, q] of this.kapilar) if (q.par === k) this.kapilar.delete(n); }

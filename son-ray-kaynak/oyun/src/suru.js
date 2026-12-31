@@ -10,16 +10,16 @@ export class Suru {
   constructor(sim) { this.sim = sim; this.dogT = 3; this.temT = 5; }
   ekle(tip, p, o = {}) { const S = this.sim.S, T = CANLI[tip]; if (S.canli.size > 90) return null; const m = { id: S.sonNo++, tip, f: -1, p: V().copy(p), v: V(), w: V().copy(p), yaw: this.sim.r() * 6.28, yer: 0, can: T.can, hal: 'bos', t: 0, vur: 0, bek: 0, tak: 0, sap: 0, sapT: 0, dus: 0, ...o }; S.canli.set(m.id, m); return m; }
   // gürültü: silah sesi yakındakileri uyandırır, atları kaçırır
-  ses(p, r) { for (const m of this.sim.S.canli.values()) if (m.hal !== 'ol' && m.w.distanceTo(p) < r) { if (CANLI[m.tip].kacar) this.kac(m, p); else this.uyandir(m); } }
+  ses(p, r) { if (this.sim.konuk || !p) return; for (const m of this.sim.S.canli.values()) if (m.hal !== 'ol' && m.w.distanceTo(p) < r) { if (CANLI[m.tip].kacar) this.kac(m, p); else this.uyandir(m); } }
   uyandir(m) { if (!m.uyan) { m.uyan = 1; this.sim.olay('hirla', { p: m.w, tip: m.tip }); } }
   kac(m, p) { const a = Math.atan2(m.w.x - p.x, m.w.z - p.z) + (this.sim.r() - .5) * .9; m.kx = Math.sin(a); m.kz = Math.cos(a); if (!(m.kacT > 0)) this.sim.olay('kisne', { p: m.w, tip: m.tip }); m.kacT = 3.6 + this.sim.r() * 2.2; }
   hasar(m, n, kim, p) {
     if (m.hal === 'ol') return false; m.can -= n; m.aci = .14; const T = CANLI[m.tip]; if (T.kacar) this.kac(m, p || m.w); else { this.uyandir(m); m.kiz = 1; } if (m.can > 0) return false; m.hal = 'ol'; m.t = 0; m.vur = 0; m.nis = 0; m.hiz = 0; m.kim = kim; this.sim.olay('oldurdu', { kim, tip: m.tip, p: m.w, id: m.id }); return true;
   }
   // hedef: en yakın ayakta oyuncu
-  hedef(m) { let e = null, d = 1e9; for (const k of Object.values(this.sim.S.kisi)) { if (!k.w || k.can <= 0) continue; const q = Math.hypot(k.w.x - m.w.x, k.w.z - m.w.z) + Math.abs(k.w.y - m.w.y) * .5; if (q < d) { d = q; e = k; } } m.hd = d; return e; }
+  hedef(m) { let e = null, d = 1e9; for (const k of Object.values(this.sim.S.kisi)) { if (!k.w || k.can <= 0 || k.yok) continue; const q = Math.hypot(k.w.x - m.w.x, k.w.z - m.w.z) + Math.abs(k.w.y - m.w.y) * .5; if (q < d) { d = q; e = k; } } m.hd = d; return e; }
   adim(dt) {
-    const sim = this.sim, S = sim.S, T = S.tren; let kisiler = Object.values(S.kisi).filter(k => k.w); if (!kisiler.length) return; const yakin = [];
+    const sim = this.sim, S = sim.S, T = S.tren; let kisiler = Object.values(S.kisi).filter(k => k.w && Number.isFinite(k.w.x)); if (!kisiler.length) return; const yakin = [];
     for (const m of S.canli.values()) {
       const c = CANLI[m.tip]; m.aci = Math.max(0, (m.aci || 0) - dt); if (m.hal === 'ol') { m.t += dt; m.v.x *= .9; m.v.z *= .9; adim(m, dt, { r: .3, h: .5, basamak: .3 }); dunyaya(m.f, m.p, m.w); if (m.t > .62) { S.canli.delete(m.id); if (c.les) { const e = sim.esyaKoy(c.les, m.f, m.p); e.yaw = m.yaw; e.gor = gorunus(m); e.yer = 1; } if (m.tip === 'banker') { const e = sim.esyaKoy('kagit', m.f, _a.copy(m.p).setY(m.p.y + .6)); e.no = m.koy; } } continue; }
       const h = this.hedef(m); if (!h || m.hd > 105) { m.hiz = 0; m.uyan = 0; continue; } yakin.push(m); m.vurT = Math.max(0, (m.vurT || 0) - dt); m.dus = Math.max(0, m.dus - dt);
@@ -73,7 +73,7 @@ export class Suru {
   }
   // yolda ve gece: karanlıktan gelenler
   dogur(dt, kisiler) {
-    const sim = this.sim, S = sim.S, r = sim.r; this.dogT -= dt; if (this.dogT > 0) return; const leg = Math.floor(S.tren.s / ARALIK), gc = S.kizil ? 2 : S.gece ? 1 : 0; this.dogT = gc === 2 ? 1.5 : gc ? 3 : 7; const k = kisiler[r() * kisiler.length | 0]; if (k.can <= 0) return; const ks = ters(k.w.x, k.w.z, _s).s; if (ks < 90 && !gc) return; const sg = Math.round(ks / ARALIK) * ARALIK; if (sg > 0 && Math.abs(ks - sg) < 62 || ks < 60 && !gc) return; if (ks > SON - 60) return;
-    let n = 0; for (const m of S.canli.values()) if (m.dog && m.hal !== 'ol') n++; if (n >= (gc === 2 ? SURU.kizil : gc ? SURU.gece : SURU.gunduz) || S.canli.size > 70) return; const v = S.tren.v, bin = k.f >= 0 && v > 3, s = ks + (bin ? 48 + r() * 34 : (r() < .5 ? -1 : 1) * (26 + r() * 22)), u = (r() < .5 ? -1 : 1) * (bin ? 3 + r() * 9 : 9 + r() * 26); if (s < 40 || Math.abs(s - Math.round(s / ARALIK) * ARALIK) < 60 && s > 500) return; const d = dereAt(s); if (Math.abs(s - d.s) < d.w + 3) return; yer(s, u, _y); if (sim.bina?.(_y.x, _y.z)) return; const tp = tur(r, leg, gc); const m = this.ekle(tp, _a.set(_y.x, _y.ry + zemin(s, u) + .05, _y.z), { dog: 1 }); if (m && gc) { m.uyan = 1; }
+    const sim = this.sim, S = sim.S, r = sim.r; this.dogT -= dt; if (this.dogT > 0) return; const leg = Math.floor(S.tren.s / ARALIK), gc = S.kizil ? 2 : S.gece ? 1 : 0; this.dogT = (gc === 2 ? 1.5 : gc ? 3 : 7) / sim.kat; const k = kisiler[r() * kisiler.length | 0]; if (k.can <= 0) return; const ks = ters(k.w.x, k.w.z, _s).s; if (ks < 90 && !gc) return; const sg = Math.round(ks / ARALIK) * ARALIK; if (sg > 0 && Math.abs(ks - sg) < 62 || ks < 60 && !gc) return; if (ks > SON - 60) return;
+    let n = 0; for (const m of S.canli.values()) if (m.dog && m.hal !== 'ol') n++; if (n >= Math.min(SURU.enCok, (gc === 2 ? SURU.kizil : gc ? SURU.gece : SURU.gunduz) * sim.kat) || S.canli.size > 70) return; const v = S.tren.v, bin = k.f >= 0 && v > 3, s = ks + (bin ? 48 + r() * 34 : (r() < .5 ? -1 : 1) * (26 + r() * 22)), u = (r() < .5 ? -1 : 1) * (bin ? 3 + r() * 9 : 9 + r() * 26); if (s < 40 || Math.abs(s - Math.round(s / ARALIK) * ARALIK) < 60 && s > 500) return; const d = dereAt(s); if (Math.abs(s - d.s) < d.w + 3) return; yer(s, u, _y); if (sim.bina?.(_y.x, _y.z)) return; const tp = tur(r, leg, gc); const m = this.ekle(tp, _a.set(_y.x, _y.ry + zemin(s, u) + .05, _y.z), { dog: 1 }); if (m && gc) { m.uyan = 1; }
   }
 }

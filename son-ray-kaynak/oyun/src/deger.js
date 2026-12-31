@@ -42,6 +42,10 @@ export const CANLI = {
   tek: { can: 240, hiz: 10, r: .5, h: 1.6, gor: 30, les: 'les_tek', kacar: 1 },
   ozel: { can: 230, hiz: 8.8, hasar: 17, ara: 1.2, menzil: 1.9, r: .52, h: 1.65, gor: 34, les: 'les_ozel', dus: 1, hucum: 1 }
 };
+// ---- ONLINE ---- yerde: arkadaşı kaldırmazsa kaç sn sonra trende uyanır; kaldir: kaç sn basılı tutulur; art: kişi başına zombi artışı
+export const COK = { enCok: 4, yerde: 40, kaldir: 2.4, can: 40, canDoktor: 75, uyan: 50, art: .4, hepsi: 3.4 };
+export const SOZ = ['Kömür lazım', 'Yardım et', 'Treni durdur', 'Gidelim'];
+CANLI.oyuncu = { can: 100, r: .3, h: 1.75, insan: 1 };
 export const OZELAT = ['Emberhoof', 'Thornmane', 'Frostmane', 'Bogstrider', 'Hellmare']; // her bölgenin lanetli atı
 export const SURU = { enCok: 30, gunduz: 3, gece: 9, kizil: 16, koy: 7, koyArt: 1, koyEnCok: 15, ray: 5 }; // koy: ilk köydeki zombi, her 10 km'de artan; ray: tren bu hızın üstünde ezer
 // ---- DÜKKÂN ---- [ürün, fiyat, adet, ilk çıktığı sığınak]

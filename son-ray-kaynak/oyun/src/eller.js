@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Yap, D } from './yap.js';
 import { mal } from './malzeme.js';
-import { esyaGeo, SILAHCIZ } from './esya.js';
+import { esyaGeo, SILAHCIZ, kurekCiz, kurekKomur } from './esya.js';
 import { R } from './yapilar.js';
 import { cl, lerp, yum } from './yol.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), TEN = 0xd9a47c;
@@ -11,8 +11,8 @@ export class Eller {
   constructor() {
     this.s = new THREE.Scene(); this.k = new THREE.PerspectiveCamera(75, 1, .01, 8); this.g = new THREE.Group(); this.s.add(this.g); const gg = kolGeo(0x4d6b8a); { const k = 0x5a4a3e, y = new Yap(); y.kutu(0, -.09, -.12, .19, .17, .22, k, D.bez); y.kutu(0, -.1, -.4, .22, .21, .42, k, D.bez); y.kutu(0, -.1, -.78, .19, .18, .4, 0x4d6b8a, D.bez); for (let i = 0; i < 4; i++) { const x = -.072 + i * .048; y.kutu(x, -.085, .01, .04, .1, .1, 0x3c3029, 0); y.cubuk([x, -.03, .06], [x, -.075, .19], .026, 0xeae2cf, 0, { dar: .4 }); } y.cubuk([.1, .0, -.1], [.08, -.03, .06], .05, 0x3c3029); for (let i = 0; i < 26; i++) { const z = -.08 - (i * .618 % 1) * .5, e = i * 2.4; y.kutu(Math.cos(e) * .1, -.01 + Math.sin(e) * .1, z, .03, .1, .03, i % 3 ? k : 0x74604f, 0, { dar: .1, rx: -.9, rz: -Math.cos(e) * .8, alt: 0 }); } this.kurtG = y.geo(); this.kurtG.rotateY(Math.PI); this.insanG = gg; } this.sag = new THREE.Mesh(gg, mal); this.sol = new THREE.Mesh(gg, mal); this.sol.scale.x = -1; this.sol.geometry = gg; this.g.add(this.sag, this.sol);
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x886644, 1.5); this.gun = new THREE.DirectionalLight(0xffffff, 2); this.ates = new THREE.DirectionalLight(0xff7a30, 0); this.s.add(this.hemi, this.gun, this.ates); this.ates.position.set(0, -.2, -1);
-    const y = new Yap(); y.kutu(0, -.02, .02, .036, .036, 1.0, R.acik, D.tahta, { yon: 'z' }); y.kutu(0, -.025, .54, .16, .05, .05, R.tahta2, D.tahta); y.kutu(0, -.03, -.5, .05, .055, .12, R.demir, D.metal); y.kutu(0, -.035, -.7, .26, .02, .34, 0x6d767e, D.metal, { rx: .06 }); for (const i of [-1, 1]) y.kutu(i * .13, -.035, -.69, .02, .06, .33, 0x5d666e, D.metal); y.kutu(0, -.02, -.535, .26, .06, .02, 0x5d666e, D.metal); this.kurek = new THREE.Mesh(y.geo(), mal); this.g.add(this.kurek);
-    const k = new Yap(); k.kutu(0, -.02, -.7, .22, .1, .28, R.komur, D.komur, { dar: .5 }); k.kutu(.04, .04, -.66, .1, .07, .1, 0x33343c, D.komur, { ry: .5 }); k.kutu(-.05, .03, -.74, .11, .08, .1, 0x2b2c33, D.komur, { ry: 1.1 }); this.komur = new THREE.Mesh(k.geo(), mal); this.kurek.add(this.komur);
+    const y = new Yap(); kurekCiz(y); this.kurek = new THREE.Mesh(y.geo(), mal); this.g.add(this.kurek);
+    const k = new Yap(); kurekKomur(k); this.komur = new THREE.Mesh(k.geo(), mal); this.kurek.add(this.komur);
     this.sil = {}; for (const a in SILAHCIZ) { const y = new Yap(); SILAHCIZ[a](y); const m = new THREE.Mesh(y.geo(), mal); m.visible = false; this.g.add(m); this.sil[a] = m; } { const y = new Yap(); for (let i = 0; i < 5; i++) { const e = i * 1.257; y.cubuk([0, 0, 0], [Math.cos(e) * .1, Math.sin(e) * .1, -.09], .05, i % 2 ? 0xffe9a0 : 0xffb040, D.isik, { dar: .1 }); } y.cubuk([0, 0, .02], [0, 0, -.26], .07, 0xfff6d0, D.isik, { dar: .1 }); this.alev = new THREE.Mesh(y.geo(), mal); this.alev.visible = false; this.g.add(this.alev); } this.yuk = new THREE.Mesh(esyaGeo('cuval'), mal); this.g.add(this.yuk); this.an = null; this.p = V(.2, -.34, -.62); this.q = new THREE.Quaternion(); this.cek = 1; this.sway = V(); this.eld = null;
   }
   oynat(ad, sure) { this.an = { ad, t: 0, s: sure }; }

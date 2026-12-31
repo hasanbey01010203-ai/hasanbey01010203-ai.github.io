@@ -31,6 +31,10 @@ const KUR = {
   tabanca(y) { yan(y, 'tabanca'); }, pompali(y) { yan(y, 'pompali'); }, tufek(y) { yan(y, 'tufek'); }, balta(y) { yan(y, 'balta'); }, sargi: SILAHCIZ.sargi, tonik: SILAHCIZ.tonik
 };
 function yan(y, t) { y.it(0, .025, .05, 0, 0, Math.PI / 2); SILAHCIZ[t](y); y.cek(); }
+export function kurekCiz(y) { y.kutu(0, -.02, .02, .036, .036, 1.0, R.acik, D.tahta, { yon: 'z' }); y.kutu(0, -.025, .54, .16, .05, .05, R.tahta2, D.tahta); y.kutu(0, -.03, -.5, .05, .055, .12, R.demir, D.metal); y.kutu(0, -.035, -.7, .26, .02, .34, 0x6d767e, D.metal, { rx: .06 }); for (const i of [-1, 1]) y.kutu(i * .13, -.035, -.69, .02, .06, .33, 0x5d666e, D.metal); y.kutu(0, -.02, -.535, .26, .06, .02, 0x5d666e, D.metal); }
+export function kurekKomur(y) { y.kutu(0, -.02, -.7, .22, .1, .28, R.komur, D.komur, { dar: .5 }); y.kutu(.04, .04, -.66, .1, .07, .1, 0x33343c, D.komur, { ry: .5 }); y.kutu(-.05, .03, -.74, .11, .08, .1, 0x2b2c33, D.komur, { ry: 1.1 }); }
+// arkadaşın elinde görünen alet: ağzı -z yönünde
+const EL = {}; export const eldeGeo = t => EL[t] ??= (() => { const y = new Yap(); if (t === 'kurek' || t === 'kurekD') { kurekCiz(y); if (t === 'kurekD') kurekKomur(y); } else SILAHCIZ[t](y); return y.geo(); })();
 const GEO = {}; export const esyaGeo = (t, g) => GEO[g || t] ??= (() => { const y = new Yap(); if (g) lesCiz(y, g); else KUR[t](y); return y.geo(); })();
 export class Esyalar {
   constructor(dunya) { this.D = dunya; this.M = new Map(); }
