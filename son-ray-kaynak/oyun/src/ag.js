@@ -6,8 +6,8 @@ import { cl, lerp, ters } from './yol.js';
 import { COK, CANLI, ESYA, MESLEK, SILAH } from './deger.js';
 import { mal } from './malzeme.js';
 import { eldeGeo } from './esya.js';
-export const SURUM = 3, RENKY = ['#ff8a72', '#86c2f5', '#ffd05a', '#93dc8e'];
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), simdi = () => performance.now() / 1000, r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000, TIP = Object.keys(CANLI), SIL = [0, 'kurek', 'tabanca', 'pompali', 'tufek', 'balta', 'sargi', 'tonik', 'bicak', 'kilic', 'cekic', 'durbunlu', 'makineli', 'dinamit', 'molotof', 'kazma'], Yaw = f => f < 0 ? 0 : C[f].yaw, sayi = L => Array.isArray(L) && L.every(Number.isFinite);
+export const SURUM = 4, RENKY = ['#ff8a72', '#86c2f5', '#ffd05a', '#93dc8e'];
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), simdi = () => performance.now() / 1000, r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000, TIP = Object.keys(CANLI), SIL = [0, 'kurek', 'tabanca', 'pompali', 'tufek', 'balta', 'sargi', 'tonik', 'bicak', 'kilic', 'cekic', 'durbunlu', 'makineli', 'dinamit', 'molotof', 'kazma', 'yildirim'], Yaw = f => f < 0 ? 0 : C[f].yaw, sayi = L => Array.isArray(L) && L.every(Number.isFinite);
 export const paketle = v => v?.isVector3 ? { _: [r3(v.x), r3(v.y), r3(v.z)] } : Array.isArray(v) ? v.map(paketle) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(q => q[1] !== undefined).map(([k, x]) => [k, paketle(x)])) : typeof v === 'number' ? r3(v) : v;
 export const coz = (v, d = 0) => { if (d > 5 || typeof v === 'function') return null; if (typeof v === 'string') return v.slice(0, 80); if (!v || typeof v !== 'object') return v; if (Array.isArray(v._)) return sayi(v._) && v._.length === 3 ? V(...v._) : V(); if (Array.isArray(v)) return v.slice(0, 40).map(x => coz(x, d + 1)); return Object.fromEntries(Object.entries(v).slice(0, 20).map(([k, x]) => [k, coz(x, d + 1)])); };
 // uzaktaki cihazın saati: gösterilen an = son gelen an - gecikme payı. Pay, mesajların geliş düzenine göre ayarlanır
@@ -56,7 +56,7 @@ class Ag {
 const EL = new THREE.Matrix4().makeRotationX(-Math.PI / 2).setPosition(0, -.68, 0);
 
 // ---- KURUCU ----
-const SAY = ['para', 'gunNo', 'gece', 'kizil', 'sonSiginak', 'yol'], HAR = ['kapi', 'sandik', 'arandi', 'kasaAcik', 'kod', 'engel', 'parca'], AL = (S, h) => h === 'parca' ? S.tren.parca : S[h];
+const SAY = ['para', 'gunNo', 'gece', 'kizil', 'sonSiginak', 'yol'], HAR = ['kapi', 'sandik', 'arandi', 'kasaAcik', 'kod', 'engel', 'parca', 'edi', 'ist'], AL = (S, h) => h === 'parca' ? S.tren.parca : S[h];
 export class Kurucu extends Ag {
   constructor(O, oda, kod, ad) {
     super(O, oda, kod, ad); this.host = 1; this.P = new Map(); this.B = new Map(); this.sifirla();
@@ -150,7 +150,7 @@ export class Konuk extends Ag {
   // ---- istek: kendi elindeki işler hemen görünür, kurucu onaylar ya da düzeltir ----
   istek(tip, a = {}) {
     const S = this.S, ben = this.O.ben, k = this.O.sim.kisi(ben), n = simdi(); if (!this.acik || !this.oda) return false; const e = tip === 'birak' || tip === 'bosalt' ? S.esya.get(k.tasi) : tip === 'al' ? S.esya.get(a.id) : null; if (TAH.has(tip)) { if (!this.O.sim.istek(ben, tip, a)) return false; if (tip === 'birak' && e) e.yerel = 1; } else if (k.can <= 0 && tip !== 'soz') return false; if (tip === 'cikar') this.O.ses.cal('al');
-    const s = ++this.sq, son = this.q[this.q.length - 1]; if (KOL.has(tip)) { this.sG = s; this.sGt = n; } else if (TAH.has(tip)) { this.sK = s; this.sKt = n; } if (OCAK.has(tip)) { this.sO = s; this.sOt = n; } if (e) this.esq.set(e.id, s); const y = [s, tip, paketle(a)]; if (tip === 'gaz' && son?.[1] === 'gaz') this.q[this.q.length - 1] = y; else this.q.push(y); return true;
+    const s = ++this.sq, son = this.q[this.q.length - 1]; if (KOL.has(tip)) { this.sG = s; this.sGt = n; } else if (TAH.has(tip)) { this.sK = s; this.sKt = n; } if (OCAK.has(tip)) { this.sO = s; this.sOt = n; } if (e) this.esq.set(e.id, s); const y = [s, tip, paketle(a)]; if ((tip === 'gaz' || tip === 'isikyon') && son?.[1] === tip) this.q[this.q.length - 1] = y; else this.q.push(y); return true;
   }
   // ---- her kare ----
   adim(dt) {

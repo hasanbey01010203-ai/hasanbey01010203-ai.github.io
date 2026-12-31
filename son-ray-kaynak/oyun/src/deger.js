@@ -33,7 +33,7 @@ export const ESYA = { // taşınabilir nesneler. deger: satış $, komur: vagona
   mermi: { ad: 'Tabanca mermisi', r: .13, h: .12, mermi: 'tabanca', n: 12 }, fisek: { ad: 'Pompalı fişeği', r: .13, h: .12, mermi: 'pompali', n: 6 }, tufekM: { ad: 'Tüfek mermisi', r: .13, h: .12, mermi: 'tufek', n: 8 },
   sargi: { ad: 'Sargı bezi', r: .13, h: .16, iyi: 1 }, tonik: { ad: 'Red Elk toniği', r: .1, h: .26, iyi: 1 },
   tabanca: { ad: 'Coyote altıpatlar', r: .2, h: .1, silah: 1 }, pompali: { ad: 'Thunderclap pompalı', r: .3, h: .12, silah: 1 }, tufek: { ad: 'Longhorn tüfek', r: .3, h: .12, silah: 1 }, balta: { ad: 'Balta', r: .25, h: .1, silah: 1 },
-  bicak: { ad: 'Bowie bıçağı', r: .18, h: .08, silah: 1 }, kilic: { ad: 'Saber kılıcı', r: .3, h: .08, silah: 1 }, cekic: { ad: 'Demirci çekici', r: .22, h: .1, silah: 1 }, durbunlu: { ad: 'Eagle Eye dürbünlü', r: .3, h: .14, silah: 1 }, makineli: { ad: 'Buzzsaw makineli', r: .3, h: .16, silah: 1 },
+  bicak: { ad: 'Bowie bıçağı', r: .18, h: .08, silah: 1 }, kilic: { ad: 'Saber kılıcı', r: .3, h: .08, silah: 1 }, cekic: { ad: 'Demirci çekici', r: .22, h: .1, silah: 1 }, durbunlu: { ad: 'Eagle Eye dürbünlü', r: .3, h: .14, silah: 1 }, makineli: { ad: 'Buzzsaw makineli', r: .3, h: .16, silah: 1 }, yildirim: { ad: 'Stormcaller elektrikli tüfek', r: .32, h: .18, silah: 1 }, plaka: { ad: '“T.E.” yazılı plaka', r: .2, h: .1, cep: 1, deger: 60 },
   dinamit: { ad: 'Dinamit', r: .12, h: .1, iyi: 1, at: 1 }, molotof: { ad: 'Molotof', r: .1, h: .26, iyi: 1, at: 1 }, hurda: { ad: 'Hurda demir', r: .26, h: .24, onar: 1, deger: 6 },
   kagit: { ad: 'Kanlı kâğıt', r: .14, h: .05, oku: 1 },
   les_zombi: { ad: 'Zombi leşi', r: .4, h: .34, deger: 5, yakit: 1, agir: .92 }, les_iri: { ad: 'Dev zombi leşi', r: .5, h: .46, deger: 18, yakit: 2, agir: .75 }, les_haydut: { ad: 'Haydut, ödüllü', r: .4, h: .34, deger: 35, yakit: 1, agir: .92 }, les_zehirli: { ad: 'Zehirli leş', r: .42, h: .36, deger: 14, yakit: 1, agir: .9 }, les_elektrikli: { ad: 'Elektrikli leş', r: .4, h: .34, deger: 24, yakit: 1, agir: .9 }, les_kurt: { ad: 'Kurt adam postu', r: .46, h: .4, deger: 45, yakit: 1, agir: .85 }, les_vampir: { ad: 'Vampir, ödüllü', r: .4, h: .34, deger: 60, yakit: 1, agir: .92 },
@@ -47,6 +47,7 @@ export const SILAH = {
   pompali: { ad: 'Thunderclap', hasar: 15, kafa: 1.5, tane: 8, ara: .8, sarjor: 5, dolum: 2.3, menzil: 32, sac: .055, tepme: .075, zum: .85 },
   tufek: { ad: 'Longhorn', hasar: 78, kafa: 2.2, ara: .75, sarjor: 8, dolum: 2.2, menzil: 150, sac: .006, tepme: .05, zum: .5 },
   durbunlu: { ad: 'Eagle Eye', hasar: 190, kafa: 2.5, ara: 1.45, sarjor: 5, dolum: 2.8, menzil: 260, sac: .03, tepme: .085, zum: .2, m: 'tufek', durbun: 1 }, makineli: { ad: 'Buzzsaw', hasar: 21, kafa: 1.8, ara: .1, sarjor: 40, dolum: 2.9, menzil: 65, sac: .026, tepme: .011, zum: .8, m: 'tabanca', oto: 1 },
+  yildirim: { ad: 'Stormcaller', hasar: 88, kafa: 1.8, ara: .6, sarjor: 10, dolum: 2, menzil: 80, sac: .008, tepme: .035, zum: .65, m: 'tufek', zincir: 3, zinUz: 8 }, // vuruşu 3 düşmana daha atlar
   kule: { ad: 'Gatling', hasar: 24, kafa: 1.6, ara: .09, menzil: 95, sac: .016, tepme: .003, oto: 1, isi: .05, sogu: .38 } // m: kullandığı mermi; isi: atış başına ısınma, sogu: saniyede soğuma
 };
 export const mermiAd = s => SILAH[s].m || s;
@@ -67,8 +68,16 @@ export const CANLI = {
   atli: { can: 125, hiz: 12.6, hasar: 8, ara: 1.9, menzil: 36, r: .5, h: 2.6, gor: 70, les: 'les_haydut', dus: 1, ates: 1, dik: 1, binek: 1 },
   at: { can: 70, hiz: 9, r: .5, h: 1.6, gor: 24, les: 'les_at', kacar: 1 },
   tek: { can: 240, hiz: 10, r: .5, h: 1.6, gor: 30, les: 'les_tek', kacar: 1 },
-  ozel: { can: 230, hiz: 8.8, hasar: 17, ara: 1.2, menzil: 1.9, r: .52, h: 1.65, gor: 34, les: 'les_ozel', dus: 1, hucum: 1 }
+  ozel: { can: 230, hiz: 8.8, hasar: 17, ara: 1.2, menzil: 1.9, r: .52, h: 1.65, gor: 34, les: 'les_ozel', dus: 1, hucum: 1 },
+  // ---- bölüm sonu canavarları ---- davranışları patron.js'te
+  golyat: { can: 3000, hiz: 2.5, hasar: 34, ara: 2.5, menzil: 6, r: .95, h: 3.9, gor: 200, insan: 1, patron: 1, olcek: 2.4, sarsR: 9.5 },
+  makine: { can: 3700, hiz: 2.8, hasar: 30, ara: 3.1, menzil: 60, r: 1.5, h: 4, gor: 200, patron: 1, sarsR: 9 },
+  jenerator: { can: 1100, hiz: 0, hasar: 0, ara: 9, menzil: 0, r: 1.2, h: 2.4, gor: 200, patron: 1 },
+  edison: { can: 1700, hiz: 3.4, hasar: 20, ara: 3.6, menzil: 60, r: .36, h: 1.85, gor: 200, insan: 1, dik: 1, patron: 1, olcek: 1.12 },
+  zirhli: { can: 4400, hiz: 3, hasar: 34, ara: 2.1, menzil: 6, r: 1.25, h: 4.4, gor: 200, patron: 1, sarsR: 8.5, trenVur: 8, don: 1.05 }
 };
+// ---- BÖLÜM SONU SAVAŞLARI ---- kisi: oyuncu başına can artışı; dur: tren kapıdan kaç m önce bekler; sim*: gökten inen yıldırım; dalga: faz başına kaç sn'de zombi gelir
+export const PATRON = { kisi: .55, dur: 96, dogUz: 210, sonUz: 100, karanlik: 26, trenSimsek: 3, trenSars: 7, dalgaEnCok: 14, simAra: 3.4, simUyar: 1.35, simR: 2.6, simHasar: 20, dalga: [0, 17, 14, 16], bagisik: 5, isikAci: .985, sersem: 6, sersemEk: 2, yerde: 60, cephane: 38 }; // cephane: son savaşta kaç sn'de bir mermi sandığı iner
 // ---- ONLINE ---- yerde: arkadaşı kaldırmazsa kaç sn sonra trende uyanır; kaldir: kaç sn basılı tutulur; art: kişi başına zombi artışı
 export const COK = { enCok: 4, yerde: 40, kaldir: 2.4, can: 40, canDoktor: 75, uyan: 50, art: .4, hepsi: 3.4 };
 export const SOZ = ['Kömür lazım', 'Yardım et', 'Treni durdur', 'Gidelim'];

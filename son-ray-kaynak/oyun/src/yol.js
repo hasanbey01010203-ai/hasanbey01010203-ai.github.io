@@ -25,10 +25,10 @@ export function kur(t) {
   for (let i = 0; i < 15; i++) { const a = r(), b = r(), c = r(), g = i / 3 | 0; DERE.push(g === 2 ? { s: i * ARALIK + 372 + a * 26, w: 36, d: 25 } : g === 3 ? { s: i * ARALIK + 350 + a * 280, w: 22 + b * 8, d: 5.5 } : { s: i * ARALIK + 340 + a * 300, w: 15 + b * 8, d: 9 + c * 4 }); } // her 10 km'de bir köprü; dağda uzun ve yüksek
   for (let i = 6; i < 9; i++) TUNEL.push({ a: i * ARALIK + 496, b: i * ARALIK + 496 + 4 * Math.round(28 + r2() * 11) }); // karlı dağın üç tüneli
   // raydaki engeller: ilk 10 km'de yok, sonra gittikçe çok
-  for (let i = 1; i < 15; i++) { const g = i / 3 | 0, Y = [118 + r2() * 30, 884 + r2() * 40, 556 + r2() * 44], n = i < 4 ? 1 : i < 9 ? 2 : 3, x = r2(); for (let j = 0; j < n; j++) { const q = n === 1 ? +(x < .5) : j, s = i * ARALIK + Y[q], T = [['agac'], ['agac', 'barikat'], ['kaya', 'agac'], ['agac', 'agac', 'barikat'], ['barikat', 'kaya']][g], tip = T[r2() * T.length | 0], d = DERE[i]; if (Math.abs(s - d.s) < d.w + 18) continue; ENGEL.push({ no: i * 10 + q, s, tip }); } }
+  for (let i = 1; i < 15; i++) { const g = i / 3 | 0, Y = [118 + r2() * 30, 884 + r2() * 40, 556 + r2() * 44], n = i < 4 ? 1 : i < 9 ? 2 : 3, x = r2(); for (let j = 0; j < n; j++) { const q = n === 1 ? +(x < .5) : j, s = i * ARALIK + Y[q], T = [['agac'], ['agac', 'barikat'], ['kaya', 'agac'], ['agac', 'agac', 'barikat'], ['barikat', 'kaya']][g], tip = T[r2() * T.length | 0], d = DERE[i]; if (Math.abs(s - d.s) < d.w + 18 || i % 5 === 4 && s > (i + 1) * ARALIK - 180) continue; ENGEL.push({ no: i * 10 + q, s, tip }); } }
   for (let i = 0; i < 30; i++) KOY.push({ no: i, s: (i >> 1) * ARALIK + (i % 2 ? 762 : 250) + (r() - .5) * 22, yn: r() < .5 ? -1 : 1 }); // iki sığınak arasında iki köy
   // madenler: her 10 km'de 3 kömür, 2 demir, 1-2 altın, 1 elmas. köyün karşı yakasında, köprüden uzakta
-  const r3 = rast(t * 23 + 9); for (let i = 0; i < 15; i++) { const d = DERE[i], A = KOY[i * 2].yn, B = KOY[i * 2 + 1].yn, k = () => r3() < .5 ? -1 : 1; [['komur', 322, 11, -A], ['komur', 478, 11.5, k()], ['komur', 690, 11, -B], ['demir', 206, 15, -A], ['demir', 834, 14, -B], ['altin', 712, 22, -B], ['elmas', 602, 30, k()], ...(i ? [['altin', 885, 18, k()]] : [])].forEach(([tip, m, u, y], j) => { let s = i * ARALIK + m + r3() * 12; if (Math.abs(s - d.s) < d.w + 14) s = d.s + (s < d.s ? -1 : 1) * (d.w + 15); MDN.push({ no: 1000 + i * 10 + j, s, u: y * (u + r3() * u * .25), tip }); }); }
+  const r3 = rast(t * 23 + 9); for (let i = 0; i < 15; i++) { const d = DERE[i], A = KOY[i * 2].yn, B = KOY[i * 2 + 1].yn, k = () => r3() < .5 ? -1 : 1; [['komur', 322, 11, -A], ['komur', 478, 11.5, k()], ['komur', 690, 11, -B], ['demir', 206, 15, -A], ['demir', 834, 14, -B], ['altin', 712, 22, -B], ['elmas', 602, 30, k()], ...(i ? [['altin', i === 14 ? 660 : 885, 18, k()]] : [])].forEach(([tip, m, u, y], j) => { let s = i * ARALIK + m + r3() * 12; if (Math.abs(s - d.s) < d.w + 14) s = d.s + (s < d.s ? -1 : 1) * (d.w + 15); MDN.push({ no: 1000 + i * 10 + j, s, u: y * (u + r3() * u * .25), tip }); }); }
 }
 export const dereler = () => DERE, koyler = () => KOY, tuneller = () => TUNEL, engeller = () => ENGEL, madenler = () => MDN, tunelAt = (s, m = 0) => { for (const t of TUNEL) if (s >= t.a - m && s <= t.b + m) return t; return null; };
 // bölge payı: n. bölgenin içinde 1, sınırda yumuşar
@@ -38,10 +38,11 @@ const kpad = (s, u) => { if (s < 0) return 0; const k = koyAt(s), d = Math.abs(s
 export const dereAt = s => DERE[cl(Math.floor(s / ARALIK), 0, 14)];
 const pad = (s, a) => { const d = Math.abs(s - Math.round(s / ARALIK) * ARALIK); return (1 - yum((d - 52) / 26)) * (1 - yum((a - 32) / 22)); };
 function ham(s, u) {
-  const a = Math.abs(u), p = s > SON - 200 || s < -200 ? 1 : 1 - Math.max(pad(s, a), kpad(s, u)), k = yum((a - 6) / 26) * p, o = tohum % 977;
+  const a = Math.abs(u), p = s > SON - 160 ? 1 - yum((s - SON + 160) / 30) * (1 - yum((a - (s > SON ? 56 : 38)) / 24)) : s < -200 ? 1 : 1 - Math.max(pad(s, a), kpad(s, u)), k = yum((a - 6) / 26) * p, o = tohum % 977;
   let h = ZEMIN - .16 * yum((a - 2.6) / 1.4) * (1 - yum((a - 5) / 3)) * p; const dag = pay(2, s), bat = pay(3, s); if (k > 0) h += k * ((gur(s / 44 + o, u / 44) - .42) * 5.5 + (gur(s / 15 + 90, u / 15 + o) - .5) * 1.3 - bat * .5);
   if (a > 70) h += yum((a - 70) / 110) * (6 + 24 * gur(s / 90 + 33, u / 90 + o)) * (.45 + .55 * p) * (1 - .85 * bat); if (dag > 0 && a > 26) h += dag * p * (yum((a - 26) / 60) * (5 + 13 * gur(s / 60 + 11, u / 50 + o)) + yum((a - 80) / 90) * 34 * gur(s / 75 + 5, u / 80));
   if (dag > 0 && a > 2.6) { const T = tunelAt(s); if (T) { h += 12.4 * yum((a - 3.4) / 2.8) * (1 - yum((a - 60) / 70)); if (a > 6.5) h += yum((a - 6.5) / 26) * (3 + 11 * gur(s / 28 + 7, u / 24)) * (1 - yum((a - 60) / 70)); } }
+  if (s > SON + 2) h -= 26 * yum((s - SON - 6.5) / 9) * (1 - yum((s - SON - 55) / 9)); // San Esperanza'nın önündeki uçurum
   const d = dereAt(s), e = Math.abs(s + (gur(u / 30, o) - .5) * 9 * cl(a / 14) - d.s); if (e < d.w) h -= d.d * yum((d.w - e) / (d.w * .62)); if (bat > 0 && h < SU - 1.15) h = lerp(h, SU - 1.15, bat); return h;
 }
 // su yüksekliği (ray üstüne göre); su yoksa null
@@ -64,4 +65,4 @@ export const BOLGE = [
 ];
 export const bolgeNo = s => cl(Math.floor(s / (30 * KM)), 0, 4);
 // basılan yer: arazi ve üstündeki ray yatağı (taş + travers). köprüde tabliyenin kendi kutusu var
-export function basilan(s, u) { const z = zemin(s, u), a = Math.abs(u); if (a > 2.05 || s > SON || s < BAS) return z; const d = dereAt(s); if (Math.abs(s - d.s) < d.w + 1.5) return z; return Math.max(z, a < 1.27 ? -.15 : a < 1.47 ? -.25 : lerp(-.25, -.6, (a - 1.47) / .58)); }
+export function basilan(s, u) { const z = zemin(s, u), a = Math.abs(u); if (a > 2.05 || s > SON + 5 && s < SON + 65 || s < BAS) return z; const d = dereAt(s); if (Math.abs(s - d.s) < d.w + 1.5) return z; return Math.max(z, a < 1.27 ? -.15 : a < 1.47 ? -.25 : lerp(-.25, -.6, (a - 1.47) / .58)); }
