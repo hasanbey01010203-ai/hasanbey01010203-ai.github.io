@@ -1,6 +1,6 @@
 // Mevcut KRYZE oda servisini kullanır. Eşler birbirinin cüzdanına yazamaz.
 export async function connect(game,me,notify){
- await import('/online.js')
+ await import('/online.js?v=mily2')
  const limit=(n,l,h)=>Number.isFinite(n)?Math.max(l,Math.min(n,h)):l
  function remove(k){if(k.model)game.remove(k.model);k.model=null}
  const params=new URLSearchParams(location.search)
@@ -27,7 +27,7 @@ export async function connect(game,me,notify){
    return p[0]>0&&p[0]<innerWidth&&p[1]>0&&p[1]<innerHeight?p:null
   },sil:remove
  })
- if(!params.get('oda')&&!params.has('kur')){
+ if(!params.get('oda')&&!params.has('kur')&&!params.has('katil')){
   try{await room.gir('',true)}catch{notify('Bağlantı kurulamadı. Oda menüsünden tekrar dene.')}
  }
  room.goster(true)

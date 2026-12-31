@@ -129,7 +129,7 @@ function controls(o){
  details.ariaLabel=o.ad+' ayrıntılar';
  details.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>';
  details.onclick=()=>{
-   const hints={milyarder:'50 ₺ ile simit arabanı aç. Altın bölgede satıp iki kat kazan. Çalışan al, Şehir menüsünden yeni dükkânlara git. Oyun parası ayrıdır. Kayıtlar bu cihazda saklanır.','siber-arena':'Yaklaş, vur ve güçlü saldırılara karşı blok yap. Kostümler bu cihazda oyun parasıyla açılır.','futbolcu-dle':'Bir isim yaz ve listeden seç. Yeşil alanlar eşleşir. Oklar doğru değerin yönünü gösterir.','oyun-merkezi':'Üstten oyun seç. İki kişilik modda oyuncu düğmesiyle sıra değiştir.',
+   const hints={milyarder:'50 ₺ ile simit arabanı aç. Altın bölgede satıp iki kat kazan. Çalışan al, Şehir menüsünden yeni dükkânlara git. Ortak menüsünden oda kurabilirsin. İlerlemeni başka cihaza taşımak için cüzdana bas ve Kayıtlarım bölümünü aç.','siber-arena':'Yaklaş, vur ve güçlü saldırılara karşı blok yap. Kostümler bu cihazda oyun parasıyla açılır.','futbolcu-dle':'Bir isim yaz ve listeden seç. Yeşil alanlar eşleşir. Oklar doğru değerin yönünü gösterir.','oyun-merkezi':'Üstten oyun seç. İki kişilik modda oyuncu düğmesiyle sıra değiştir.',
      apex:'GAZ’a ya da W’ye basılı tut. Oklarla yön ver, virajdan önce frenle. Rakiplerin içinden geçebilirsin. Dururken ekranı sürükleyerek aracını incele. Başlamadan önce pistini ve aracını seçebilirsin. Online odalarda arkadaşlarınla aynı pisti paylaşırsın, sıralaman sana özeldir.',
      ulke:'Haritada bir başlangıç noktası seç ve ilk şehrini kur.',
      'anime-dle':'İlk tahminini yaz, ardından renkli ipuçlarıyla seçenekleri daralt.',

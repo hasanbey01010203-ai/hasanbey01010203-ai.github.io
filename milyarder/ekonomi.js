@@ -76,10 +76,10 @@ export function valid(s){
  const int=n=>Number.isSafeInteger(n)&&n>=0&&n<=MAX
  const arr=(a,n,check)=>Array.isArray(a)&&a.length===n&&a.every(check)
  if(!s||s.v!==1||!['money','worth','shirt','qty','hits','chain','rides','deals','coins','seconds','wins','updated','index'].every(k=>int(s[k])))return false
- if(s.money>s.worth||s.worth<50||s.shirt>=palette.length||s.index>=shops.length||s.hits>s.qty||s.wins>100||typeof s.cap!=='boolean'||typeof s.done!=='boolean')return false
+ if(s.chain>s.hits||s.done&&s.worth<billion||s.money>s.worth||s.worth<50||s.shirt>=palette.length||s.index>=shops.length||s.hits>s.qty||s.wins>100||typeof s.cap!=='boolean'||typeof s.done!=='boolean')return false
  if(!arr(s.level,shops.length,(n,i)=>int(n)&&n<=5&&(!n||!i||s.level[i-1]>0)))return false
  if(!arr(s.staff,shops.length,(v,i)=>typeof v==='boolean'&&(!v||s.level[i]>0))||!arr(s.assets,assets.length,v=>typeof v==='boolean'))return false
- if(!Array.isArray(s.awards)||s.awards.length>badges.length||!s.awards.every(i=>int(i)&&badges[i]))return false
+ if(!Array.isArray(s.awards)||s.awards.length>badges.length||new Set(s.awards).size!==s.awards.length||!s.awards.every(i=>int(i)&&badges[i]))return false
  return (s.ride===-1||([0,1,3].includes(s.ride)&&s.assets[s.ride]))&&(s.level[0]>0||s.money>=50)
 }
 export function read(storage,key){
@@ -93,9 +93,12 @@ export function save(storage,key,s){
  try{
    const prev=storage.getItem(key)
    if(prev===JSON.stringify(s))return true
+   // Tarih değişikliklerinin yakın geçmişteki farklı kayıtları silmesini önle.
+   const sameProgress=(a,b)=>['money','worth','wins','ride','cap','shirt','qty','rides','deals','coins'].every(k=>a[k]===b[k])&&
+    ['level','staff','assets','awards','daily'].every(k=>JSON.stringify(a[k])===JSON.stringify(b[k]))
    let good=false
    try{good=valid(JSON.parse(prev))}catch{}
-   if(good){
+   if(good&&!sameProgress(JSON.parse(prev),s)){
     for(let n=2;n>0;n--){const a=storage.getItem(key+'.'+n);if(a)storage.setItem(key+'.'+(n+1),a)}
     storage.setItem(key+'.1',prev)
    }

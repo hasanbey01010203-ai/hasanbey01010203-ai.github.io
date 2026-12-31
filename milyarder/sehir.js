@@ -1,5 +1,5 @@
 import * as T from './lib/three.module.min.js'
-import {shops} from './ekonomi.js'
+import {shops} from './ekonomi.js?v=2'
 import {group,box,ball,cyl,ring,rod,bake,clear,avatar,vehicle,building,plant,tree,boat,label,PI,cream,gold,navy,wood,leaf,red,glass,white} from './model.js'
 export const clamp=(n,l,h)=>Math.max(l,Math.min(h,n))
 export function world(canvas,quality){
@@ -7,10 +7,14 @@ export function world(canvas,quality){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(43,1,.11,184),sun=new T.DirectionalLight(0xfff0d8,2.18)
  scene.fog=new T.FogExp2(0xb4e8f7,.0166)
  scene.background=new T.Color(0x79d7ff)
- scene.add(new T.HemisphereLight(0xfffaff,0xe8c4ca,1.79),sun,sun.target)
+ const ambient=new T.HemisphereLight(0xfffaff,0xe8c4ca,1.79)
+ scene.add(ambient,sun,sun.target)
+ const daylight=new T.Color(0xfff0d8),dusk=new T.Color(0xffb076)
+ const mist=scene.fog.color.clone(),amber=new T.Color(0xffbd99)
+ const blue=new T.Color(0x16bed7),indigo=new T.Color(0x5080b9)
  const sky=new T.Mesh(new T.SphereGeometry(160,32,20),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,vertexShader:'varying float h;void main(){h=position.y/160.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'varying float h;void main(){gl_FragColor=vec4(mix(vec3(.49,.848,1.),vec3(.014,.35,.97),smoothstep(-.09,.44,h)),1.);\n#include <colorspace_fragment>\n}'}))
+ uniforms:{evening:{value:0}},side:T.BackSide,depthWrite:false,vertexShader:'varying float h;void main(){h=position.y/160.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform float evening;varying float h;void main(){float p=smoothstep(-.09,.44,h);vec3 day=mix(vec3(.49,.848,1.),vec3(.014,.35,.97),p);vec3 sunset=mix(vec3(1.,.44,.22),vec3(.115,.096,.46),p);gl_FragColor=vec4(mix(day,sunset,evening),1.);\n#include <colorspace_fragment>\n}'}))
  scene.add(sky)
  const mobile=window.KRYZE_C.cihaz==='mobil'
  renderer.shadowMap.enabled=quality>0;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false
@@ -148,13 +152,14 @@ export function world(canvas,quality){
  box(takeaway,0xffba4a,0,0,0,.345,.389,.263,.04);ring(takeaway,cream,0,.167,0,.112,.02)
  box(takeaway,red,0,0,.144,.138,.138,.027).rotation.z=.785;bake(takeaway,false)
  const target=new T.Vector3(),aim=new T.Vector3(),proj=new T.Vector3()
+ let renderScale=1,sampleTime=0,samples=0
  let extension=0,wide=0,queue=0,lastAct=0
  let yaw=.32,pitch=.267,width,height,distance,zoom=1,lastX=Infinity
  function resize(){
   width=innerWidth;height=innerHeight;camera.aspect=width/height
   camera.fov=clamp(43/Math.pow(camera.aspect/1.38,.48),42,70)
   distance=Math.max(width>height?11.76:9.58,7.24/(2*camera.aspect*Math.tan(camera.fov*PI/360)))
-  camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,quality===0?1:1.65,Math.sqrt((mobile?1300000:2200000)/width/height)));renderer.setSize(width,height,false)
+  camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,quality===0?1:1.65,Math.sqrt((mobile?1300000:2200000)/width/height))*renderScale);renderer.setSize(width,height,false)
  }
  resize();addEventListener('resize',resize)
  const project=(x,y,z)=>{
@@ -166,7 +171,23 @@ export function world(canvas,quality){
   ray.setFromCamera({x:x*2/width-1,y:1-y*2/height},camera)
   const pos=ray.ray.intersectPlane(road,new T.Vector3());if(pos)return pos
  }
- function draw({x,z,t,dt,index,act,ride,dispatch,snap}){
+ function draw({x,z,t,dt,index,act,dispatch,snap,elapsed,paused}){
+  // İki saniyelik örnekler, tek bir yavaş karede çözünürlük değişmesini önler.
+  if(!paused&&elapsed>0&&elapsed<.25&&!snap){
+   sampleTime+=elapsed;samples++
+   if(sampleTime>2.4){
+    const fps=samples/sampleTime
+    const scale=clamp(renderScale+(fps<26?-.12:fps>52?.06:0),.7,1)
+    if(Math.abs(scale-renderScale)>.03){renderScale=scale;resize()}
+    sampleTime=0;samples=0
+   }
+  }
+  const evening=Math.pow(.5-.5*Math.cos(t*PI/130),2)
+  sky.material.uniforms.evening.value=evening
+  scene.fog.color.copy(mist).lerp(amber,evening*.86)
+  sea.material.color.copy(blue).lerp(indigo,evening)
+  sun.color.copy(daylight).lerp(dusk,evening)
+  ambient.intensity=1.79-.34*evening
   const far=z>4.79||dispatch
   wide+=((far?1:0)-wide)*(snap?1:1-Math.exp(-dt*7))
   extension+=(((plots.get(index)?.userData.height||0)-extension)*(snap?1:1-Math.exp(-dt*5)))

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#162a45">
 <title>Sıfırdan Milyarder · KRYZE</title><meta name="description" content="Cebinde 50 TL, önünde bir simit arabası. İlk satışını yap, sahili dükkânlarla doldur ve kendi gökdelenini dik!"><meta property="og:title" content="Sıfırdan Milyarder · Kryze"><meta property="og:description" content="Cebinde 50 TL, önünde bir simit arabası. İlk satışını yap, sahili dükkânlarla doldur ve kendi gökdelenini dik!"><meta property="og:image" content="https://hasanbey01010203-ai.github.io/site/img/milyarder.webp"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-<script src="/cihaz.js?v=mily1"></script>
+<script src="/cihaz.js?v=eksik1"></script>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./oyun.css">
+<link rel="stylesheet" href="./oyun.css?v=2">
 </head>
 <body>
 <canvas id="sea" aria-label="Sahil caddesi"></canvas>
@@ -27,11 +27,12 @@
 </main>
 <dialog id="sheet">
  <div id="heading"><h2></h2><button data-close aria-label="Kapat" data-svg="x"></button></div>
+ <p id="inlineNote" role="alert" hidden></p>
  <div id="content"></div>
 </dialog>
 <div id="splash"><div><small>K R Y Z E</small><h1>Sıfırdan<br><strong>Milyarder</strong></h1><p>Sahil hazırlanıyor…</p><progress></progress></div></div>
 <script type="module">
-if(window.KRYZE_C)import('./oyun.js').catch(e=>{
+if(window.KRYZE_C)import('./oyun.js?v=2').catch(e=>{
  console.error(e)
  document.querySelector('#splash').innerHTML='<div><h2>Sahil açılamadı</h2><p>Bağlantını ve WebGL 2 desteğini kontrol et.</p><a href="">Tekrar dene</a> · <a href="/">KRYZE</a></div>'
 })

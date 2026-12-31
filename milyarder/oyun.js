@@ -1,7 +1,9 @@
-import {shops,assets,palette,billion,fresh,count,top,rank,raise,hire,unit,rate,passive,buy,credit,badges,collect,read,save} from './ekonomi.js'
-import {world,clamp} from './sehir.js'
+import {normalize,daily,advance,reward} from './ilerleme.js?v=2'
+import {transfer} from './aktar.js?v=2'
+import {shops,assets,palette,billion,fresh,count,top,rank,raise,hire,unit,rate,passive,price,buy,credit,badges,collect,read,save} from './ekonomi.js?v=2'
+import {world,clamp} from './sehir.js?v=2'
 import {svg} from './ikon.js'
-import {connect,contribution} from './ortak.js'
+import {connect,contribution} from './ortak.js?v=2'
 
 const $=id=>document.getElementById(id)
 const cfg=window.KRYZE_C,mobile=cfg.cihaz==='mobil',multi=cfg.mod==='cok'
@@ -9,9 +11,10 @@ const uid=()=>window.KryzeSave.uid(),user=uid(),key='kryze-milyarder-v1:'+user
 let store
 try{store=window.localStorage}catch{}
 const initial=read(store,key)
-let s=initial.state,locked=false
+let s=normalize(initial.state),locked=false
 const sheet=$('sheet'),content=$('content'),act=$('act'),track=$('track'),stick=$('stick'),canvas=$('sea')
 let t=0,x=s.index*12-.72,z=2.667,yaw=.56,walking=false,snap=true,hero,room,company=0,points=0,roomCode='',lastSale=-10
+let workDay,crewStamp='',lastSecond=-1,shift=0,sharedUntil=0,loadingRoom=multi
 let overview=false,dispatch=null,order=null,goalAction,readyAt=0,courierAt=0,rush=0,streak=0,menu='',lastTask='',lastButton='',oldIndex=0
 let destination=null,drag=null,stickId=null,jx=0,jz=0,keys=new Set(),toastTimer,muted=false,audio
 const format=new Intl.NumberFormat('tr-TR')
@@ -34,6 +37,19 @@ function init(){
  game.plot(9,company);game.plot(10,+s.assets[2]);game.plot(11,1);model()
 }
 init()
+function timers(){
+ const now=Date.now()
+ readyAt=t+clamp((s.waitOrder-now)/1000,0,21)
+ courierAt=t+clamp((s.waitCourier-now)/1000,0,18)
+}
+timers()
+const transferAction=transfer({
+ key,store,state:()=>s,active:()=>!locked&&uid()===user&&!dispatch,apply(next){
+  s=next;close();rush=streak=remainder=0;lastSale=-10
+  init();timers();travel(s.index);toast('Kayıt yüklendi. İyi oyunlar!')
+ },
+ screen:panel,btn:(...args)=>btn(...args),tip:(...args)=>tip(...args),row:(...args)=>row(...args),full
+})
 function sound(mode='tap'){
  if(muted)return
  try{
@@ -47,7 +63,8 @@ function sound(mode='tap'){
  }catch{}
 }
 function toast(text){
- const el=$('toast');el.textContent=text;el.hidden=false;clearTimeout(toastTimer)
+ const el=sheet.open?$('inlineNote'):$('toast')
+ el.textContent=text;el.hidden=false;clearTimeout(toastTimer)
  toastTimer=setTimeout(()=>el.hidden=true,2700)
 }
 function cash(n,tag='',fx='sale'){
@@ -60,9 +77,10 @@ function cash(n,tag='',fx='sale'){
  if(fx==='hit'||fx==='win')game.burst(x,z,t)
 }
 function persist(){
- if(locked||uid()!==user)return
+ if(locked||uid()!==user)return false
  s.updated=Date.now()
  $('issue').hidden=save(store,key,s)
+ return $('issue').hidden
 }
 function offline(){
  const secs=Math.min(7200,Math.floor((Date.now()-s.updated)/1000))
@@ -86,7 +104,10 @@ function travel(i){
 }
 function purchase(kind,i){
  if(locked||uid()!==user)return
- if(!buy(s,kind,i))return toast('Bakiye yetmiyor. Birkaç satış daha yap.')
+ if(!buy(s,kind,i)){
+  const need=price(s,kind,i)
+  return toast(need>s.money?money(need-s.money)+' daha kazanman gerekiyor.':'Bu işlem şu an yapılamıyor.')
+ }
  close()
  if(kind==='asset'){
   if([0,1,3].includes(i)){s.ride=i;model()}else travel(i===2?10:11)
@@ -99,7 +120,8 @@ function purchase(kind,i){
  sound('win');game.burst(x,z,t);persist();hud()
 }
 const boost=()=>1+company*.1
-const value=i=>Math.round(unit(s,i)*boost()*(rush>t?2:1))
+const rushUntil=()=>Math.max(rush,sharedUntil)
+const value=i=>Math.round(unit(s,i)*boost()*(rushUntil()>t?2:1))
 const marker=()=>.5+.468*Math.sin(t*3.45)
 const mid=()=>.5+.22*Math.sin(s.qty*2.691)
 const width=()=>s.qty<5?.162:.118
@@ -110,7 +132,9 @@ function sell(i){
  const good=Math.abs(marker()-mid())<=width()
  streak=good&&t-lastSale<4?streak+1:good?1:0
  lastSale=t;s.qty++;s.hits+=+good;s.chain=Math.max(s.chain,streak)
- if(room?.acik)points++
+ advance(s,'qty')
+ if(good)advance(s,'hits')
+ if(room?.acik){team();points++;team()}
  const v=value(i)*(good?2:1)
  cash(v,good?'Tam isabet! ':'',good?'hit':'sale')
  if(streak===3||s.qty%20===0){
@@ -123,12 +147,16 @@ function primary(){
  if(sheet.open||room?.pen?.open||locked)return
  const i=at()
  if(dispatch){destination={x:dispatch.x,z:dispatch.z};sound();return}
- if(i===11||i===10)return travel(top(s))
+ if(i===11||i===10&&s.assets[2])return travel(top(s))
+ if(i===10)return show('assets')
  if(i===9)return show('crew')
  if(i<0)return travel(top(s))
  if(s.level[i])sell(i)
  else if(i===count(s)&&s.money>=shops[i].cost)purchase('open',i)
- else travel(top(s))
+ else if(i===count(s)){
+  const cost=shops[i].cost-s.money
+  travel(top(s));toast(shops[i].name+' için '+money(cost)+' daha kazan.')
+ }else show('city')
  hud()
 }
 function task(){
@@ -166,7 +194,8 @@ function hud(){
  if($('money').textContent!==a)$('money').textContent=a
  if($('rate').textContent!==b)$('rate').textContent=b
  const text=dispatch?['flag','Durağa git',(dispatch.step+1)+' / 3']:can?[shops[i].icon,shops[i].product+' sat','+'+money(value(i))]:
-  i===9?['crew','Ortaklık','']:i===n&&i<9&&s.money>=shops[i].cost?[shops[i].icon,i===0?'Tezgâhı aç':'İşletmeyi aç',money(shops[i].cost)]:
+  i===9?['crew','Ortaklık','']:i===10&&!s.assets[2]?['house','Villayı incele','']:
+  i>=0&&i<9&&i>n?['city','Önceki işletmeler','']:i===n&&i<9&&s.money>=shops[i].cost?[shops[i].icon,i===0?'Tezgâhı aç':'İşletmeyi aç',money(shops[i].cost)]:
   ['shop',n?'İşletmeme dön':'Tezgâha git','']
  if(lastButton!==text.join()){
   lastButton=text.join()
@@ -177,15 +206,26 @@ function hud(){
   track.querySelector('em').style.left=(mid()-width())*100+'%'
   track.querySelector('em').style.width=width()*200+'%'
  }
- const bonus=rush>t?'Vapur · 2× satış · '+Math.ceil(rush-t)+' sn':company?'Ortaklık · +%'+company*10:streak>0?'Seri '+streak+'/3':''
+ const bonus=rushUntil()>t?(sharedUntil>rush?'Ortak vardiya':'Vapur')+' · 2× · '+Math.ceil(rushUntil()-t)+' sn':company?'Ortaklık · +%'+company*10:streak>0?'Seri '+streak+'/3':''
  $('special').hidden=!bonus;if($('special').textContent!==bonus)$('special').textContent=bonus
  $('dock').querySelector('[data-menu=badges]').classList.toggle('notify',badges.some((b,j)=>!s.awards.includes(j)&&b[1](s)>=b[2]))
  $('dock').querySelector('[data-menu=shop]').classList.toggle('notify',!!n&&(!s.staff[top(s)]&&s.money>=hire(top(s))||s.level[top(s)]<5&&s.money>=raise(s,top(s))))
+ const jobs=daily(s)
+ $('dock').querySelector('[data-menu=work]').classList.toggle('notify',jobs.some(a=>!a.paid&&a.value>=a.goal))
+ if(menu==='crew'&&sheet.open)updateCrew()
+ if(menu==='work'&&sheet.open&&lastSecond!==Math.floor(t)){
+  lastSecond=Math.floor(t)
+  if(s.daily.day!==workDay)show('work')
+  for(const [op,until,label] of [['puzzle',readyAt,'Hazırla'],['deliver',courierAt,'Başlat']]){
+   const b=content.querySelector('[data-op='+op+']')
+   if(b){b.disabled=until>t;b.textContent=b.disabled?Math.ceil(until-t)+' sn':label}
+  }
+ }
  if(sheet.open)for(const el of content.querySelectorAll('[data-balance]'))el.textContent=money(s.money)
 }
 const buttons=[['city','city','Şehir','#75cdff'],['shop','shop','Dükkân','#66efac'],['work','box','İşler','#ffd05b'],['assets','car','Varlık','#ff9981'],['badges','award','Ödül','#ffcf56'],['crew','crew','Ortak','#c2afff']]
 $('dock').innerHTML=buttons.map(([menu,icon,text,c])=>'<button data-menu="'+menu+'" style="--c:'+c+'">'+svg(icon)+text+'</button>').join('')
-const titles={city:'Sahil caddesi',shop:'İşletmeni büyüt',work:'Ek işler',assets:'Varlıklarım',badges:'Başarımlar',crew:'Kıyı Ortaklık',stats:'Servetim',help:'Nasıl oynanır?',exit:'Oyundan ayrıl',route:'Teslimat',order:'Toplu sipariş',win:'Artık milyardersin!',again:'Yeni bir başlangıç',lock:'Başka sekmede açık'}
+const titles={backup:'Kayıtlarım',confirm:'Kayıt karşılaştır',city:'Sahil caddesi',shop:'İşletmeni büyüt',work:'Ek işler',assets:'Varlıklarım',badges:'Başarımlar',crew:'Kıyı Ortaklık',stats:'Servetim',help:'Nasıl oynanır?',exit:'Oyundan ayrıl',route:'Teslimat',order:'Toplu sipariş',win:'Artık milyardersin!',again:'Yeni bir başlangıç',lock:'Başka sekmede açık'}
 const icon=(name,color='')=>'<i style="background:'+color+'">'+svg(name)+'</i>'
 const btn=(str,op,i='',cls='')=>'<button class="'+cls+'" data-op="'+op+'" data-index="'+i+'">'+str+'</button>'
 const row=(img,text,desc,action='',extra='',color='')=>'<div class="item">'+icon(img,color)+'<span><b>'+text+'</b><small>'+desc+'</small>'+extra+'</span>'+action+'</div>'
@@ -217,12 +257,16 @@ function show(name){
  case 'badges':
   html=badges.map(([title,test,need,prize,desc],j)=>row('award',title,desc+' · '+format.format(Math.min(test(s),need))+' / '+format.format(need),s.awards.includes(j)?svg('check'):test(s)>=need?btn('Al '+money(prize),'collect',j):'<small>'+money(prize)+'</small>',bar(test(s),need),'#ea9730')).join('')
   break
- case 'work':
+ case 'work':{
+  const jobs=daily(s);workDay=s.daily.day;lastSecond=-1
   html=!n?tip('flag','Önce simit arabanı aç','İlk dükkânınla birlikte iki çeşit ek iş açılır.')+cta('Tezgâha dön','go',0):
    row('box','Hızlı kurye','Üç paketi sırayla teslim et. Her durak için Durağa git düğmesine bas. Ödül '+money(payout(11)),btn('Başlat','deliver'))+
    row('bag','Toplu sipariş','Ürünleri doğru sırayla hazırla. Ödül '+money(payout(7)),btn('Hazırla','puzzle'))+
    tip('coin','Yolda altın topla','Her altın en iyi işletmene göre değer kazanır. Arabayla daha hızlı teslimat yapabilirsin.')
+  html+='<h3>Günün işleri</h3><p>Her gece Türkiye saatiyle 00.00’da yenilenir.</p>'+
+   jobs.map(a=>row(a.icon,a.text,a.value+' / '+a.goal+' · '+money(a.amount),a.paid?svg('check'):a.value>=a.goal?btn('Ödülü al','daily',a.i):'',bar(a.value,a.goal),'#258f7d')).join('')
   break
+ }
  case 'route':
   if(!dispatch)return
   html=tip('flag','Durak '+(dispatch.step+1)+' / 3','Altın işarete yürü veya Durağa git düğmesine dokun. Süre işlemeye devam eder.')+cta('Rotaya devam et','close')+cta('İptal et','cancel')
@@ -232,15 +276,11 @@ function show(name){
   stat('Kıyafet',btn(s.cap?'Şapkayı çıkar':'Şapkayı tak','cap'))+'<div class="colors">'+palette.map((c,j)=>'<button aria-label="Renk '+(j+1)+'" style="background:'+c+'" data-op="shirt" data-index="'+j+'">'+(s.shirt===j?svg('check'):'')+'</button>').join('')+'</div>'
   break
  case 'crew':
-  html=tip('crew','Arkadaşlarınla şirket kur','Aynı odada en az iki kişi olunca şirketiniz kurulur. İlk bonus %10. Her 10 ortak satışta %10 daha kazanın. Üst sınır %50. Şirket oda oturumuna, işletmeler ve cüzdan sana ait.')
-  if(multi){
-   html+=stat('Ortaklık',room?.acik?room.kisiler.size?'+%'+company*10:'Ortak bekleniyor':'Bağlı değil')
-   if(room?.acik)html+=stat('Sen',points+' satış')+Array.from(room.kisiler.values(),k=>stat(safe(k.ad),contribution(k)+' satış')).join('')+go('Merkeze git',9)
-   html+=cta('Oda ve davetler','rooms')
-  }else html+=cta('Çok oyunculuya geç','multi')
+  html='<div id="roster"></div>'+tip('crew','Kıyı Ortaklık','İki kişiyle %10 bonus açılır. Her 10 ortak satışta %10 eklenir, en fazla %50 olur. İşletmeler ve cüzdan sana aittir.')
+  crewStamp=''
   break
  case 'stats':case 'win':
-  html=tip('star','Seviye '+rank(s)+' · Tur '+(s.wins+1),'Servet, bugüne dek kazandığın toplam oyun parasıdır. Alışverişler sadece cüzdandan düşer.')+stat('Servet',full(s.worth))+bar(s.worth,billion)+
+  html=(dispatch?'':'<div class="pair">'+btn('Kayıtlarım','saveMenu','','mini')+btn('Günün işleri','jobs','','mini')+'</div>')+tip('star','Seviye '+rank(s)+' · Tur '+(s.wins+1),'Servet, bugüne dek kazandığın toplam oyun parasıdır. Alışverişler sadece cüzdandan düşer.')+stat('Servet',full(s.worth))+bar(s.worth,billion)+
    '<p>Hedef 1.000.000.000 ₺</p>'+stat('Satış / En iyi seri',s.qty+' / '+s.chain)+stat('Teslimat / Sipariş',s.rides+' / '+s.deals)+stat('İşletme',n+' / 9')+
    (s.done&&s.wins<100?cta('Yeni tur · +%25 kazanç','again'):'')+cta('Devam et','close')
   break
@@ -248,7 +288,7 @@ function show(name){
   html=tip('flag','Tur '+(s.wins+2),'Bu turdaki dükkânlar, ödüller, varlıklar ve para sıfırlanır. 50 ₺ ve toplam %'+(s.wins+1)*25+' satış bonusuyla yeniden başlarsın.')+cta('Mevcut turda kal','close')+cta('Onayla ve yeniden başla','restart')
   break
  case 'help':
-  html=row('city','Sahilde dolaş',mobile?'Sol alttaki çubuğu sürükle veya gitmek istediğin yere dokun. Kamerayı çevirmek için ekranı sürükle.':'WASD veya yön tuşlarıyla yürü. Yere tıklayarak da gidebilirsin. Fareyi sürükle, tekerlekle yakınlaş.')+
+  html=(dispatch?'':btn('Kaydı taşı veya geri yükle','saveMenu','','mini'))+row('city','Sahilde dolaş',mobile?'Sol alttaki çubuğu sürükle veya gitmek istediğin yere dokun. Kamerayı çevirmek için ekranı sürükle.':'WASD veya yön tuşlarıyla yürü. Yere tıklayarak da gidebilirsin. Fareyi sürükle, tekerlekle yakınlaş.')+
   row('coin','Satış yap','Dükkânın önünde sarı düğmeye bas'+(mobile?'': ' veya E tuşunu kullan')+'. Çubuk altın bölgedeyken satarsan iki kat kazanırsın. Üç kez üst üste tuttur, vapuru çağır!')+
   row('up','1 milyar ₺ kazan','Dükkân menüsünden çalışan al. Şehirden sıradaki arsaya git. Üstteki hedefe basarak sıradaki adımı gör.')+
   tip('flag','Cihaz kaydı','İlerlemen bu tarayıcıda, '+(user==='konuk'?'misafir adına':'hesabına özel olarak')+' saklanır. Çalışanların çevrimdışıyken 2 saate kadar %15 verimle çalışır. KRYZE TL puanların harcanmaz.')+cta('Kamerayı düzelt','reset')
@@ -260,9 +300,10 @@ function show(name){
  default:return
  }
  panel(name,html)
+ if(name==='crew')updateCrew()
 }
 function panel(name,html){
- menu=name;release();destination=null
+ menu=name;release();destination=null;$('inlineNote').hidden=true;$('toast').hidden=true
  sheet.querySelector('h2').textContent=titles[name];sheet.querySelector('[data-close]').hidden=locked
  content.innerHTML=html;content.scrollTop=0
  if(!sheet.open)sheet.showModal()
@@ -282,7 +323,7 @@ function endDelivery(success){
  dispatch=null;destination=null
  if(menu==='route')close()
  if(success){
-  s.rides++;cash(data.prize,'','win');courierAt=t+18
+  s.rides++;advance(s,'rides');cash(data.prize,'','win');courierAt=t+18;s.waitCourier=Date.now()+18000
   toast('Teslimat tamam! '+money(data.prize));persist()
  }else toast('Teslimat sona erdi. Yeniden deneyebilirsin.')
  hud()
@@ -302,7 +343,7 @@ function pickOrder(i){
  sound();const arr=content.querySelectorAll('.order i')
  arr[order.index++].className='ok'
  if(order.index===arr.length){
-  s.deals++;readyAt=t+21;cash(order.prize,'','win');close();persist();toast('Sipariş hazır!');hud()
+  s.deals++;advance(s,'deals');readyAt=t+21;s.waitOrder=Date.now()+21000;cash(order.prize,'','win');close();persist();toast('Sipariş hazır!');hud()
  }else arr[order.index].className='now'
 }
 function action(op,j){
@@ -310,6 +351,14 @@ function action(op,j){
  switch(op){
  case 'close':close();break
  case 'reload':location.reload();break
+ case 'saveMenu':case 'previous':case 'export':case 'import':case 'restore':transferAction(op,j);break
+ case 'jobs':show('work');break
+ case 'daily':{
+  const prize=reward(s,j,workDay)
+  if(prize){persist();sound('win');close();toast('Günlük ödül +'+money(prize));game.burst(x,z,t);hud()}
+  else show('work')
+  break
+ }
  case 'go':travel(j);break
  case 'raise':case 'hire':case 'asset':purchase(op,j);break
  case 'collect':{
@@ -321,15 +370,13 @@ function action(op,j){
  case 'cancel':close();endDelivery(false);break
  case 'puzzle':puzzle();break
  case 'pick':pickOrder(j);break
- case 'multi':{
-  persist();const u=new URL(location.href);u.searchParams.set('mod','cok');location.assign(u);break
- }
- case 'rooms':close();if(room)room.pencere();else toast('Oda bağlantısı bekleniyor.');break
+ case 'multi':case 'private':case 'join':case 'solo':switchMode(op);break
+ case 'rooms':close();room?.pencere();break
  case 'again':show('again');break
  case 'restart':
   if(s.done&&s.wins<100&&menu==='again'){
-   const {cap,shirt,wins}=s
-   s={...fresh(),cap,shirt,wins:wins+1};init();rush=readyAt=courierAt=streak=0;travel(0);toast('Yeni tur başladı!')
+   const {cap,shirt,wins,daily}=s
+   s={...fresh(),cap,shirt,daily,wins:wins+1};init();rush=readyAt=courierAt=streak=0;travel(0);toast('Yeni tur başladı!')
   }break
  case 'view':travel(j);game.overview();overview=true;toast('Yaklaşmak için kamerayı sıfırla veya satış yap.');break
  case 'reset':game.reset();close();break
@@ -345,7 +392,10 @@ document.addEventListener('click',e=>{
 sheet.addEventListener('cancel',e=>{e.preventDefault();if(!locked)close()})
 sheet.addEventListener('click',e=>{if(e.target===sheet&&!locked){const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom)close()}})
 act.onclick=primary
-$('mute').onclick=()=>{muted=!muted;$('mute').innerHTML=svg(muted?'mute':'sound');if(!muted)sound()}
+try{muted=store?.getItem('milyarder-sessiz')==='1'}catch{}
+$('mute').innerHTML=svg(muted?'mute':'sound')
+$('mute').setAttribute('aria-pressed',String(!muted))
+$('mute').onclick=()=>{muted=!muted;try{store?.setItem('milyarder-sessiz',muted?'1':'0')}catch{}$('mute').setAttribute('aria-pressed',String(!muted));$('mute').innerHTML=svg(muted?'mute':'sound');if(!muted)sound()}
 function steer(e){
  const r=stick.getBoundingClientRect(),a=e.clientX-r.x-r.width/2,b=e.clientY-r.y-r.height/2,d=Math.max(r.width*.295,Math.hypot(a,b))
  jx=a/d;jz=b/d;stick.firstElementChild.style.transform='translate('+jx*r.width*.265+'px,'+jz*r.width*.265+'px)'
@@ -396,12 +446,12 @@ function move(dt){
  const angle=Math.atan2(vx,vz)
  yaw+=Math.atan2(Math.sin(angle-yaw),Math.cos(angle-yaw))*(1-Math.exp(-dt*17))
  if(Math.abs(yaw)>Math.PI*2)yaw%=Math.PI*2
- const step=Math.min(destination?dist:1,maxSpeed*dt*(destination?1:Math.min(dist,1)))/dist
+ const step=Math.min(destination?dist:Infinity,maxSpeed*dt*(destination?1:Math.min(dist,1)))/dist
  x=clamp(x+vx*step,x< -34?-57:-28,x< -34?-45:102)
  z=clamp(z+vz*step,2,x< -34?7:13)
  for(const g of game.coins){
   if((!g.userData.after||g.userData.after<t)&&Math.hypot(x-g.position.x,z-g.position.z)<.849){
-   g.userData.after=t+45;s.coins++;cash(Math.max(4,unit(s,top(s))*.336));persist()
+   g.userData.after=t+45;s.coins++;advance(s,'coins');cash(Math.max(4,unit(s,top(s))*.336));persist()
   }
  }
  if(dispatch&&Math.hypot(dispatch.x-x,dispatch.z-z)<1.67){
@@ -413,14 +463,69 @@ function move(dt){
   }
  }
 }
+function partnerSales(){
+ return room?.acik?Array.from(room.kisiler.values(),contribution):[]
+}
+function switchMode(op){
+ if(dispatch){toast('Önce teslimatı tamamla veya iptal et.');return}
+ if(!persist()){toast('Kayıt yapılamadı. Mod değişmedi.');return}
+ const u=new URL(location.href)
+ for(const k of ['kur','oda','katil'])u.searchParams.delete(k)
+ u.searchParams.set('mod',op==='solo'?'tek':'cok')
+ if(op==='private')u.searchParams.set('kur','1')
+ if(op==='join')u.searchParams.set('katil','1')
+ if(room&&(op==='private'||op==='join')){
+  close();room.cik();team()
+  history.replaceState(history.state,'',u)
+  room.pencere()
+  return
+ }
+ location.assign(u)
+}
+function updateCrew(){
+ const list=$('roster')
+ if(!list)return
+ const partners=partnerSales(),online=room?.acik,open=online&&room.kod()==='HERKES'
+ const mark=JSON.stringify([loadingRoom,online,room?.kod(),company,points,partners,shift,room&&Array.from(room.kisiler.values(),k=>k.ad)])
+ if(crewStamp===mark)return
+ crewStamp=mark
+ const html=[]
+ if(online){
+  html.push(stat(open?'Herkese açık oda':'Özel oda · '+safe(room.kod()),(partners.length+1)+' / 8'))
+  if(partners.length){
+   const score=points+partners.reduce((n,v)=>n+v,0),need=Math.min(40,company*10)
+   html.push(row('up','Ortaklık · +%'+company*10,company>=5?'En yüksek bonus':score+' / '+need+' satış', '',bar(score,need),'#1b9b76'))
+   const goal=(shift+1)*5
+   html.push(tip('flag','Ortak vardiya','Sen ve bir ortağın '+goal+' satışa ulaşınca 15 saniye çift satış geliri kazanırsınız.'))
+  }
+  html.push(stat('Sen',points+' satış'),...Array.from(room.kisiler.values(),k=>stat(safe(k.ad),contribution(k)+' satış')))
+  if(!open)html.push(cta('Davet bağlantısı ve oda','rooms'))
+  else html.push(btn('Oyuncular ve sohbet','rooms','','mini'))
+  if(!dispatch)html.push(btn('Merkeze git','go',9,'mini'))
+ }else if(loadingRoom)html.push(stat('Oda','Bağlanıyor…'))
+ if(!loadingRoom&&!dispatch){
+  if(!online||open)html.push('<div class="pair">'+btn('Özel oda kur','private','','mini')+btn('Kodla katıl','join','','mini')+'</div>')
+  if(open)html.push('<p>Özel odaya geçince bu odadaki ortaklığın sona erer.</p>')
+  if(!online)html.push(cta('Herkesle oyna','multi'))
+  if(multi)html.push(btn('Tek kişiliğe dön','solo','','mini'))
+ }
+ if(dispatch)html.push('<p>Oda değişikliği için teslimatı bitir.</p>')
+ list.innerHTML=html.join('')
+}
 function team(){
  if(!room)return
- if(room.kod()!==roomCode){points=0;roomCode=room.kod()}
- const score=points+Array.from(room.kisiler.values()).reduce((n,k)=>n+contribution(k),0)
- const lvl=room.kisiler.size?Math.min(5,1+Math.floor(score/10)):0
+ const code=room.acik?room.kod():''
+ if(code!==roomCode){points=0;roomCode=code;shift=0;sharedUntil=0}
+ const peers=partnerSales(),score=points+peers.reduce((n,a)=>n+a,0)
+ const lvl=peers.length?Math.min(5,1+Math.floor(score/10)):0
  if(lvl!==company){company=lvl;game.plot(9,lvl);if(lvl)toast('Ortaklık Sv. '+lvl+' · +%'+lvl*10+' satış kazancı')}
+ const round=Math.floor(Math.min(points,Math.max(0,...peers))/5)
+ if(round>shift){
+  shift=round;sharedUntil=t+15;game.burst(x,z,t);sound('win')
+  toast('Ortak vardiya! 15 saniye boyunca çift satış geliri.')
+ }
 }
-let before=performance.now(),remainder=0,uiAt=0
+let before=performance.now(),remainder=0,uiAt=0,lastDraw=-1
 function frame(now){
  requestAnimationFrame(frame)
  if(locked||document.hidden)return
@@ -444,7 +549,10 @@ function frame(now){
  move(dt)
  const index=at(),act=clamp(1-(t-lastSale)*2.54,0,1)
  hero.root.position.set(x,0,z);hero.root.rotation.y=yaw;hero.pose(t,+walking,act)
- game.draw({x,z,t,dt,index,act,ride:s.ride,dispatch,snap});snap=false
+ const paused=sheet.open||room?.pen?.open
+ if(!paused||snap||t-lastDraw>.1){
+  game.draw({x,z,t,dt,index,act,dispatch,snap,elapsed,paused});snap=false;lastDraw=t
+ }
  room?.kare(dt)
  if(t>uiAt){hud();uiAt=t+.103}
  if(!track.hidden)track.querySelector('b').style.left=marker()*100+'%'
@@ -464,11 +572,11 @@ document.addEventListener('visibilitychange',()=>{
  else{
   if(uid()!==user){locked=true;location.replace('/#oyunlar');return}
   if(locked)return
-  before=performance.now();offline()
+  before=performance.now();offline();timers()
  }
 })
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();persist();toast('Görüntü kesildi. Oyun yeniden yükleniyor…');setTimeout(()=>location.reload(),1600)})
 offline();hud();$('hud').hidden=false;$('splash').hidden=true
 if(initial.backup)toast('Son sağlam kayıt geri yüklendi.')
-if(multi)connect(game,()=>({x,z,t,yaw,walking,shirt:s.shirt,cap:s.cap,ride:s.ride,points}),toast).then(r=>room=r).catch(e=>{console.warn(e);toast('Oda hizmetine ulaşılamadı. Tek başına devam edebilirsin.')})
+if(multi)connect(game,()=>({x,z,t,yaw,walking,shirt:s.shirt,cap:s.cap,ride:s.ride,points}),toast).then(r=>{room=r;team()}).catch(e=>{console.warn(e);toast('Oda hizmetine ulaşılamadı. Tek başına devam edebilirsin.')}).finally(()=>loadingRoom=false)
 requestAnimationFrame(frame)
