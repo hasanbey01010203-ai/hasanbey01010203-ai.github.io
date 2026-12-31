@@ -10,9 +10,9 @@ export class Oyuncu {
   get dunyaYer() { return dunyaya(this.o.f, this.o.p, _a.clone()); }
   bak(G) { const z = this.zum ?? 1; this.o.yaw -= G.bx * z; this.pitch = cl(this.pitch - G.by * z * (G.ayar.ters ? -1 : 1), -1.5, 1.5); }
   // surucu: {p: vagon 0 yereli} ise orada durur
-  guncelle(dt, G, serbest, surucu) {
+  guncelle(dt, G, serbest, surucu, cf = 0) {
     const o = this.o; if (serbest || this.yat && G.acik) this.bak(G); this.egil = lerp(this.egil ?? 1, this.yat ? .2 : 1, 1 - Math.exp(-dt * 6)); const y = serbest ? G.yon() : { x: 0, y: 0, kos: false }; let hx = 0, hz = 0;
-    if (surucu) { if (o.f !== 0) cerceveDegis(o, 0); o.v.set(0, 0, 0); o.p.lerp(surucu, 1 - Math.exp(-dt * 14)); o.yer = 1; o.bas = 0; this.hizi = 0; }
+    if (surucu) { if (o.f !== cf) cerceveDegis(o, cf); o.v.set(0, 0, 0); o.p.lerp(surucu, 1 - Math.exp(-dt * 14)); o.yer = 1; o.bas = 0; this.hizi = 0; }
     else {
       const c = Math.cos(o.yaw), s = Math.sin(o.yaw), hiz = (y.kos && y.y > .1 ? O_.kos : O_.yuru * .5 + O_.yuru * .5 / this.kat.kos) * this.kat.kos; hx = (y.x * c - y.y * s) * hiz; hz = (-y.x * s - y.y * c) * hiz; this.kosuyor = y.kos && y.y > .1;
       const k = (o.yer ? O_.ivme : O_.havaIvme) * dt, dx = hx - o.v.x, dz = hz - o.v.z, L = Math.hypot(dx, dz); if (o.yer || Math.hypot(hx, hz) > .1) { const m = L > k ? k / L : 1; o.v.x += dx * m; o.v.z += dz * m; }

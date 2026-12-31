@@ -19,7 +19,9 @@ float desen(float t, vec2 p, float uz){
   if (t < 9.5) return .93 + .08 * vn(p * 1.7) + .03 * hs(floor(p * 14.)) * w;
   if (t < 10.5) return .7 + .7 * hs(floor(p * 7.) + floor(p.yx * 3.));
   if (t < 11.5) { float k = p.y * .9 + vn(p * .5) * .9; return (.84 + .24 * hs(vec2(floor(k * 1.7), 3.))) * (.86 + .16 * vn(p * vec2(2.2, .5))) * (.93 + .08 * vn(p * 5.) * w); }
-  return .74 + .4 * hs(floor(p * 11.)) * w + .16 * (1. - w);
+  if (t < 12.5) return .74 + .4 * hs(floor(p * 11.)) * w + .16 * (1. - w);
+  if (t < 13.5) { float a = vn(p * .5 + vec2(uT * .22, uT * .1)), b = vn(p * 1.3 - vec2(uT * .16, uT * .3)); return .78 + .3 * a + .5 * smoothstep(.66, .8, a * .5 + b * .55) * w; }
+  float q = vn(p * .42 + vec2(uT * .12, -uT * .06)) + .5 * vn(p * 1.5 + vec2(0., uT * .1)); return .22 + 1.15 * smoothstep(.55, 1.05, q);
 }
 float kenarla(vec4 k, float uz){ float m = min(min(k.x, k.y), min(k.z, k.w)), f = max(fwidth(m), .0005), a = 1. - smoothstep(.014, .014 + f * 1.5, m), g = 1. - smoothstep(.03, .16, m); return 1. + (a * .3 - g * .1) * smoothstep(34., 9., uz); }`;
 export function malzeme(o = {}) {
@@ -27,9 +29,9 @@ export function malzeme(o = {}) {
   m.onBeforeCompile = s => {
     s.uniforms.uIsik = U.isik; s.uniforms.uT = U.t;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float tip; attribute vec2 doku; attribute vec4 kenar; flat varying float vTip; varying vec4 vKn; varying vec2 vDk; varying float vUz;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvTip = tip; vKn = kenar; vDk = doku; vUz = -mvPosition.z;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + PARCA).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= desen(vTip, vDk, vUz) * kenarla(vKn, vUz);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vTip > 5.5 && vTip < 6.5) totalEmissiveRadiance += diffuseColor.rgb * uIsik;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + PARCA).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= desen(vTip, vDk, vUz) * kenarla(vKn, vUz);').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vTip > 5.5 && vTip < 6.5) totalEmissiveRadiance += diffuseColor.rgb * uIsik; else if (vTip > 13.5) totalEmissiveRadiance += diffuseColor.rgb * 1.6;');
   };
-  m.customProgramCacheKey = () => 'sr2'; return m;
+  m.customProgramCacheKey = () => 'sr3'; return m;
 }
 export const mal = malzeme();
 // ---- yazı atlası: tabelalar için ----

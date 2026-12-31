@@ -72,3 +72,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #yat{position:absolute;left:50%;top:56%;transform:translateX(-50%);text-align:center;width:min(480px,72vw);text-shadow:0 2px 5px #000,0 0 14px #000c;font-weight:700;font-size:clamp(15px,2.8vh,18px)}#yat b{display:block;font:400 clamp(28px,8vh,52px)/1.1 Tozluca,Zilla,serif;color:#ff8a72}
 #bek{position:fixed;left:50%;top:34%;transform:translateX(-50%);background:var(--kir);color:#fff;font-weight:700;font-size:18px;padding:8px 20px 7px;border-radius:4px;z-index:5;pointer-events:none}
 @media (max-height:460px){.oda .kods b{font-size:32px}.oda p{font-size:15px;margin-bottom:7px}}
+
+/* atölye, dürbün, tren canı */
+#durbun{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at center,#0000 0 min(43vh,43vw),#07090a min(44vh,44vw))}#durbun[hidden]{display:none}#durbun svg{width:min(87vh,87vw);height:min(87vh,87vw)}
+.cb.ze{color:#b7e06a}.cb.ze i::before{background:#8fc63d}#yara[data-t=sok]{filter:hue-rotate(205deg) brightness(1.5)}#yara[data-t=zehir]{filter:hue-rotate(95deg)}
+.ats{display:flex;gap:16px;align-items:center;margin-bottom:clamp(8px,1.8vh,14px)}.tcan{flex:1;display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;font-weight:700;font-size:18px}.tcan i{display:block;height:18px;border:2px solid var(--krem);border-radius:3px;overflow:hidden}.tcan i::before{content:'';display:block;height:100%;width:calc(var(--v)*100%);background:var(--krem)}.tcan span{font-variant-numeric:tabular-nums}.ats .dg:disabled{opacity:.5;cursor:default}.kut .alt p{align-self:center;font-weight:700;color:var(--soluk)}
+.dkl .tam{opacity:1!important;background:var(--krem);color:var(--demir)}.dkl .tam span{color:#4a453a}.dkl .tam em{color:var(--demir)}.dkl .tam:disabled i,.dkl .tam:disabled em{opacity:.8}
+.mobil #para{position:fixed;right:calc(var(--sa) + 2px);top:calc(max(10px,env(safe-area-inset-top)) + 53px)}.mobil #olc{gap:4px}
+.mobil .gen .alt{position:sticky;bottom:calc(-1*clamp(16px,3.6vh,30px));margin-bottom:calc(-1*clamp(16px,3.6vh,30px));padding:8px 0 clamp(10px,2.4vh,18px);background:var(--demir)}.mobil .ats{margin-bottom:6px}

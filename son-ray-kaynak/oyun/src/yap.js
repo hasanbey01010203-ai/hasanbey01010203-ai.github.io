@@ -1,6 +1,6 @@
 // Köşeli model kurucu: kutu, silindir ve yazılar tek ağda birleşir. renk + desen + metre cinsinden doku yeri her köşede durur.
 import * as THREE from 'three';
-export const D = { duz: 0, tahta: 1, metal: 2, tugla: 3, toprak: 4, tas: 5, isik: 6, oluk: 7, bez: 8, siva: 9, komur: 10, tas2: 11, yaprak: 12 };
+export const D = { duz: 0, tahta: 1, metal: 2, tugla: 3, toprak: 4, tas: 5, isik: 6, oluk: 7, bez: 8, siva: 9, komur: 10, tas2: 11, yaprak: 12, su: 13, kor: 14 };
 const V = () => new THREE.Vector3(), _a = V(), _b = V(), _c = V(), _r = new THREE.Color(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(1, 1, 1);
 const onb = new Map(); export const renk = h => { let c = onb.get(h); if (!c) { _r.setHex(h); onb.set(h, c = [_r.r, _r.g, _r.b]); } return c; }; // doğrusal
 export class Yap {
@@ -33,6 +33,8 @@ export class Yap {
   }
   // iki yüzlü ince yaprak: a'dan b'ye, ucu sivri. uc: sivri değilse uç genişliği
   serit(a, b, w, r, uc = 0, yan) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), n = yan ? new THREE.Vector3(...yan) : new THREE.Vector3(d.z, 0, -d.x); if (n.lengthSq() < 1e-6) n.set(1, 0, 0); n.normalize(); const e = v => v.multiplyScalar(1), P = (o, k) => o.clone().addScaledVector(n, k), c = renk(r); this.K.copy(this.M); const L = uc ? [P(A, -w / 2), P(A, w / 2), P(B, uc / 2), P(B, -uc / 2)] : [P(A, -w / 2), P(A, w / 2), B], N = new THREE.Vector3(d.x * .4, 1, d.z * .4).normalize(), uv = L.map(() => [0, 0]), nr = L.map(() => N); this.yuz(L, c.map(v => v), 0, uv, null, nr); this.yuz([...L].reverse(), c.map(v => v * .86), 0, uv, null, nr); return this; }
+  // düz üçgen: a b c köşeleri, yukarı bakar
+  yuz3(a, b, c, r, tip = 0) { this.K.copy(this.M); this.yuz([a, b, c].map(v => new THREE.Vector3(...v)), renk(r), tip, [[0, 0], [1, 0], [1, 1]]); return this; }
   // düzensiz taş/yaprak kümesi: bozulmuş küre. o: {t tohum, boz bozulma, yum yumuşak, ust üst renk, det ayrıntı}
   tas(x, y, z, w, h, d, r, tip = 0, o = {}) {
     const g = new THREE.IcosahedronGeometry(1, o.det ?? 1), P = g.attributes.position, c = renk(r), u = renk(o.ust ?? r), t = o.t || 1, a = o.boz ?? .22; this.K.compose(new THREE.Vector3(x, y, z), _q.setFromEuler(_e.set(0, o.ry || 0, o.rz || 0, 'YXZ')), _s).premultiply(this.M);

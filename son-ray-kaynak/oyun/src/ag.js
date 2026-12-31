@@ -3,11 +3,11 @@
 import * as THREE from 'three';
 import { C, dunyaya, yerele, adim as fizik } from './fizik.js';
 import { cl, lerp, ters } from './yol.js';
-import { COK, CANLI, ESYA, MESLEK } from './deger.js';
+import { COK, CANLI, ESYA, MESLEK, SILAH } from './deger.js';
 import { mal } from './malzeme.js';
 import { eldeGeo } from './esya.js';
-export const SURUM = 1, RENKY = ['#ff8a72', '#86c2f5', '#ffd05a', '#93dc8e'];
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), simdi = () => performance.now() / 1000, r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000, TIP = Object.keys(CANLI), SIL = [0, 'kurek', 'tabanca', 'pompali', 'tufek', 'balta', 'sargi', 'tonik'], Yaw = f => f < 0 ? 0 : C[f].yaw, sayi = L => Array.isArray(L) && L.every(Number.isFinite);
+export const SURUM = 2, RENKY = ['#ff8a72', '#86c2f5', '#ffd05a', '#93dc8e'];
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), simdi = () => performance.now() / 1000, r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000, TIP = Object.keys(CANLI), SIL = [0, 'kurek', 'tabanca', 'pompali', 'tufek', 'balta', 'sargi', 'tonik', 'bicak', 'kilic', 'cekic', 'durbunlu', 'makineli', 'dinamit', 'molotof'], Yaw = f => f < 0 ? 0 : C[f].yaw, sayi = L => Array.isArray(L) && L.every(Number.isFinite);
 export const paketle = v => v?.isVector3 ? { _: [r3(v.x), r3(v.y), r3(v.z)] } : Array.isArray(v) ? v.map(paketle) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(q => q[1] !== undefined).map(([k, x]) => [k, paketle(x)])) : typeof v === 'number' ? r3(v) : v;
 export const coz = (v, d = 0) => { if (d > 5 || typeof v === 'function') return null; if (typeof v === 'string') return v.slice(0, 80); if (!v || typeof v !== 'object') return v; if (Array.isArray(v._)) return sayi(v._) && v._.length === 3 ? V(...v._) : V(); if (Array.isArray(v)) return v.slice(0, 40).map(x => coz(x, d + 1)); return Object.fromEntries(Object.entries(v).slice(0, 20).map(([k, x]) => [k, coz(x, d + 1)])); };
 // uzaktaki cihazın saati: gösterilen an = son gelen an - gecikme payı. Pay, mesajların geliş düzenine göre ayarlanır
@@ -42,7 +42,7 @@ class Ag {
   ciz() {
     const O = this.O, S = this.S, K = O.kam, g = O.oy.goz, qi = K.quaternion.clone().invert(), ty = Math.tan(K.fov * Math.PI / 360);
     for (const m of this.A.values()) {
-      const k = S.kisi[m.kid]; if (!k) continue; const ad = m.hal === 'ol' || m.sur || m.tut ? 0 : m.sil === 'kurek' && m.kd ? 'kurekD' : m.sil; if (!m.mesh) { m.mesh = new THREE.Mesh(eldeGeo('kurek'), mal); m.mesh.matrixAutoUpdate = false; m.mesh.castShadow = true; m.mesh.frustumCulled = false; O.dunya.g.add(m.mesh); } m.mesh.visible = !!ad && !!m.elM; if (m.mesh.visible) { m.mesh.geometry = eldeGeo(ad); m.mesh.matrix.multiplyMatrices(m.elM, EL); m.mesh.matrixWorldNeedsUpdate = true; }
+      const k = S.kisi[m.kid]; if (!k) continue; const ad = m.hal === 'ol' || m.sur || m.tut || S.tren.kule === m.kid ? 0 : m.sil === 'kurek' && m.kd ? 'kurekD' : m.sil; if (!m.mesh) { m.mesh = new THREE.Mesh(eldeGeo('kurek'), mal); m.mesh.matrixAutoUpdate = false; m.mesh.castShadow = true; m.mesh.frustumCulled = false; O.dunya.g.add(m.mesh); } m.mesh.visible = !!ad && !!m.elM; if (m.mesh.visible) { m.mesh.geometry = eldeGeo(ad); m.mesh.matrix.multiplyMatrices(m.elM, EL); m.mesh.matrixWorldNeedsUpdate = true; }
       _a.copy(m.w); _a.y += m.hal === 'ol' ? .9 : 2.12; _a.sub(g); const u = _a.length(); _a.applyQuaternion(qi); const on = _a.z < -.3; O.ay.etiket(m.kid, on ? .5 + _a.x / (-_a.z * ty * K.aspect) / 2 : -1, on ? .5 - _a.y / (-_a.z * ty) / 2 : -1, k.ad, RENKY[m.no], k.yat > 0 ? 'Yerde, ' + Math.ceil(k.yat) + ' sn' : u > 26 ? Math.round(u) + ' m' : '', k.yat > 0, m.soz && m.sozT > simdi() ? m.soz : '');
     }
   }
@@ -56,7 +56,7 @@ class Ag {
 const EL = new THREE.Matrix4().makeRotationX(-Math.PI / 2).setPosition(0, -.68, 0);
 
 // ---- KURUCU ----
-const SAY = ['para', 'gunNo', 'gece', 'kizil', 'sonSiginak', 'yol'], HAR = ['kapi', 'sandik', 'arandi', 'kasaAcik', 'kod'];
+const SAY = ['para', 'gunNo', 'gece', 'kizil', 'sonSiginak', 'yol'], HAR = ['kapi', 'sandik', 'arandi', 'kasaAcik', 'kod', 'engel', 'parca'], AL = (S, h) => h === 'parca' ? S.tren.parca : S[h];
 export class Kurucu extends Ag {
   constructor(O, oda, kod, ad) {
     super(O, oda, kod, ad); this.host = 1; this.P = new Map(); this.B = new Map(); this.sifirla();
@@ -85,10 +85,10 @@ export class Kurucu extends Ag {
   yeniden() { const sim = this.O.sim; this.basladi = 1; this.sifirla(); sim.cok = 1; sim.kisi('ben').ad = this.ad; sim.kisi('ben').no = 0; for (const p of this.P.values()) { sim.gir(p.id, p.ad, p.is).no = p.no; p.tam = simdi(); p.iz = []; p.sonT = -1; p.saat = new Saat(); this.tamYolla(p); } for (const [i, b] of [...this.B]) { this.B.delete(i); this.katil(i, b.j); } }
   // ---- gidenler ----
   yay(ad, b) { if (this.basladi && this.P.size && this.ol.length < 400) this.ol.push([ad, paketle(b)]); }
-  kYaz(k) { return { is: k.is, ad: k.ad, no: k.no || 0, kurek: k.kurek, tasi: k.tasi, can: Math.ceil(k.can), yat: k.yat > 0 ? Math.ceil(k.yat) : 0, canta: k.canta, adet: k.adet, sarj: k.sarj, mermi: k.mermi, heybe: k.heybe, heybeMax: k.heybeMax }; }
-  eYaz(e) { const p = e.p, L = [e.id, e.tip, e.f, r2(p.x), r2(p.y), r2(p.z), r2(e.yaw), e.kim || 0, e.gor || 0, e.no || 0, e.n || 0]; while (L[L.length - 1] === 0 && L.length > 7) L.pop(); return L; }
+  kYaz(k) { return { is: k.is, ad: k.ad, no: k.no || 0, kurek: k.kurek, tasi: k.tasi, can: Math.ceil(k.can), yat: k.yat > 0 ? Math.ceil(k.yat) : 0, sok: k.sok > 0 ? 1 : 0, zehir: k.zehir > 0 ? 1 : 0, canta: k.canta, adet: k.adet, sarj: k.sarj, mermi: k.mermi, heybe: k.heybe, heybeMax: k.heybeMax }; }
+  eYaz(e) { const p = e.p, L = [e.id, e.tip, e.f, r2(p.x), r2(p.y), r2(p.z), r2(e.yaw), e.kim || 0, e.gor || 0, e.no || 0, e.n || 0, e.yan > 0 ? 1 : 0]; while (L[L.length - 1] === 0 && L.length > 7) L.pop(); return L; }
   ackler() { const a = {}; for (const p of this.P.values()) a[p.id] = p.ack; return a; }
-  genel(tam) { const S = this.S, g = {}; for (const a of SAY) if (tam || this.G[a] !== S[a]) g[a] = this.G[a] = S[a]; for (const h of HAR) { const o = S[h], e = this.G[h]; for (const a in o) { const v = h === 'kapi' ? Math.ceil(o[a] * 20) / 20 : o[a]; if (tam || e[a] !== v) { e[a] = v; (g[h] ??= {})[a] = v; } } } return g; }
+  genel(tam) { const S = this.S, g = {}; for (const a of SAY) if (tam || this.G[a] !== S[a]) g[a] = this.G[a] = S[a]; for (const h of HAR) { const o = AL(S, h), e = this.G[h]; for (const a in o) { const v = h === 'kapi' ? Math.ceil(o[a] * 20) / 20 : o[a]; if (tam || e[a] !== v) { e[a] = v; (g[h] ??= {})[a] = v; } } } return g; }
   kisiler(tam) { const S = this.S, k = {}; for (const id in S.kisi) { const o = this.kYaz(S.kisi[id]), j = JSON.stringify(o), p = [...this.P.values()].find(q => q.id === id); if (tam || this.K[id] !== j || p?.kir) { if (!tam) { this.K[id] = j; if (p) p.kir = 0; } k[id] = o; } } if (!tam) for (const id in this.K) if (!S.kisi[id]) { delete this.K[id]; k[id] = null; } return k; }
   tamYolla(p) { const S = this.S, L = [...S.esya.values()].map(e => this.eYaz(e)), g = { ...this.G }; this.tek(p.oda, { w: { id: p.id, tohum: S.tohum, t: r3(S.t), s: r3(S.tren.s), n: this.O.kayit?.n || 0, gun: S.gun } }); for (let i = 0; i < L.length; i += 110) this.tek(p.oda, { e: L.slice(i, i + 110) }); for (const h of HAR) g[h] = { ...this.G[h] }; const k = this.kisiler(1), gn = this.genel(1); this.G = g; this.tek(p.oda, { g: gn, k, tam: 1, z: 1 }); }
   degisen() {
@@ -102,7 +102,7 @@ export class Kurucu extends Ag {
   an() {
     const S = this.S, T = S.tren, P = [['ben', ...this.kendi()]], M = [], Y = []; for (const p of this.P.values()) { const m = this.A.get(p.id), s = p.iz[p.iz.length - 1]; if (!m || !s) continue; Y.push(m.w); P.push([p.id, m.f, r3(m.p.x), r3(m.p.y), r3(m.p.z), r2(m.yaw), r2(m.pi), s.bay, r2(m.hiz), s.sil]); }
     for (const m of S.canli.values()) { if (!Y.some(w => Math.abs(w.x - m.w.x) < 170 && Math.abs(w.z - m.w.z) < 170)) continue; const L = [m.id, TIP.indexOf(m.tip), m.f, r2(m.p.x), r2(m.p.y), r2(m.p.z), r2(m.yaw), (m.hal === 'ol' ? 1 : 0) | (m.uyan ? 2 : 0) | (m.nis > 0 ? 4 : 0) | (m.otla ? 8 : 0) | (m.vur > 0 ? 16 : 0) | (m.aci > 0 ? 32 : 0), r2(m.hiz || 0)]; if (m.bolge) L.push(m.bolge); M.push(L); }
-    return [r3(S.t), [r3(T.s), r3(T.v), r3(T.gaz), T.fren, r2(T.ocak), r2(T.komur), T.duduk, T.surucu, r2(T.buhar), r2(T.a || 0)], Math.round(S.gun * 1e5) / 1e5, P, M, this.ackler()];
+    return [r3(S.t), [r3(T.s), r3(T.v), r3(T.gaz), T.fren, r2(T.ocak), r2(T.komur), T.duduk, T.surucu, r2(T.buhar), r2(T.a || 0), Math.ceil(T.can * 10) / 10, T.bozuk, r2(T.isi), T.kizdi || 0, T.dolap, T.kule], Math.round(S.gun * 1e5) / 1e5, P, M, this.ackler()];
   }
   // ---- her kare, sim'den önce ----
   once(dt) {
@@ -119,8 +119,8 @@ export class Kurucu extends Ag {
 }
 
 // ---- KONUK ----
-const TAH = new Set(['sur', 'gaz', 'fren', 'duduk', 'kurekle', 'ocak', 'kurekBosalt', 'bosalt', 'al', 'birak', 'ates', 'sarj']), KOL = new Set(['sur', 'gaz', 'fren', 'duduk']), OCAK = new Set(['kurekle', 'ocak', 'kurekBosalt', 'bosalt']);
-const KEN = new Set(['kurekle', 'ocak', 'bosalt', 'dolu', 'al', 'birak', 'kol', 'fren', 'duduk', 'ates', 'sal']); // konuğun kendi yaptığı, sesi zaten çalınmış olaylar
+const TAH = new Set(['sur', 'gaz', 'fren', 'duduk', 'kurekle', 'ocak', 'kurekBosalt', 'bosalt', 'al', 'birak', 'ates', 'sarj', 'kule']), KOL = new Set(['sur', 'gaz', 'fren', 'duduk', 'kule']), OCAK = new Set(['kurekle', 'ocak', 'kurekBosalt', 'bosalt']);
+const KEN = new Set(['kurekle', 'ocak', 'bosalt', 'dolu', 'al', 'birak', 'kol', 'fren', 'duduk', 'ates', 'sal', 'attim', 'kizdi']); // konuğun kendi yaptığı, sesi zaten çalınmış olaylar
 export class Konuk extends Ag {
   constructor(O, oda, kod, ad, is) { super(O, oda, kod, ad); this.is = is; this.temizle(); this.bagla(oda); this.jz = setInterval(() => this.sor(), 1200); this.sor(); }
   temizle() { this.anL = []; this.saat = new Saat(); this.q = []; this.sq = this.ack = 0; this.sK = this.sG = this.sO = 0; this.sKt = this.sGt = this.sOt = 0; this.esq = new Map(); this.kapH = {}; this.tQ = 0; }
@@ -135,16 +135,16 @@ export class Konuk extends Ag {
   kur(L) { const w = L[0].w, O = this.O, sim = O.sim, ayni = this.kurulu && sim.S?.tohum === w.tohum && Math.abs(sim.S.tren.s - w.s) < 700 && this.don; for (const id of [...this.A.keys()]) this.arkSil(id); O.benSec(w.id); sim.konuk = 1; sim.cok = 1; const eg = sim.S?.gun; sim.basla(w.tohum); const S = sim.S; S.t = w.t; S.gun = w.gun ?? eg; S.tren.s = w.s; this.n = w.n; this.temizle(); this.kurulu = 1; for (const m of L.slice(1)) if (!m.s) this.isle(m); this.acik = 1; this.don = 0; this.O.konukBasla(ayni); }
   isle(m) {
     const S = this.S, ben = this.O.ben, n = simdi(); if (m.a && ben in m.a) this.ack = m.a[ben];
-    if (m.s) { const [t, tr, gun, P, M, a] = m.s; if (ben in a) this.ack = a[ben]; if (t <= (this.anL[this.anL.length - 1]?.t ?? -1)) return; this.saat.geldi(t); this.anL.push({ t, s: tr[0], v: tr[1], P: new Map(P.map(q => [q[0], Ag.an(q.slice(1), t)])), M: new Map(M.map(q => [q[0], { tip: TIP[q[1]], f: cer(q[2]), x: q[3], y: q[4], z: q[5], yaw: q[6], bay: q[7], hiz: q[8], bolge: q[9] }])) }); if (this.anL.length > 24) this.anL.shift(); S.gun = gun; const T = S.tren; T.buhar = tr[8]; T.a = tr[9]; if (this.ack >= this.sG || n - this.sGt > 1.6) { T.gaz = tr[2]; T.fren = tr[3]; T.duduk = tr[6]; T.surucu = tr[7]; } if (this.ack >= this.sO || n - this.sOt > 1.6) { T.ocak = tr[4]; T.komur = tr[5]; } }
-    if (m.g) for (const a in m.g) { if (a === 'kapi') { for (const b in m.g.kapi) { this.kapH[b] = m.g.kapi[b]; if (m.tam && S.kapi[b] === undefined) S.kapi[b] = m.g.kapi[b]; } } else if (HAR.includes(a)) Object.assign(S[a], m.g[a]); else if (SAY.includes(a)) S[a] = m.g[a]; }
+    if (m.s) { const [t, tr, gun, P, M, a] = m.s; if (ben in a) this.ack = a[ben]; if (t <= (this.anL[this.anL.length - 1]?.t ?? -1)) return; this.saat.geldi(t); this.anL.push({ t, s: tr[0], v: tr[1], P: new Map(P.map(q => [q[0], Ag.an(q.slice(1), t)])), M: new Map(M.map(q => [q[0], { tip: TIP[q[1]], f: cer(q[2]), x: q[3], y: q[4], z: q[5], yaw: q[6], bay: q[7], hiz: q[8], bolge: q[9] }])) }); if (this.anL.length > 24) this.anL.shift(); S.gun = gun; const T = S.tren; T.buhar = tr[8]; T.a = tr[9]; if (this.ack >= this.sG || n - this.sGt > 1.6) { T.gaz = tr[2]; T.fren = tr[3]; T.duduk = tr[6]; T.surucu = tr[7]; T.kule = tr[15]; } T.can = tr[10]; T.bozuk = tr[11]; if (T.kule !== ben) { T.isi = tr[12]; T.kizdi = tr[13]; } T.dolap = tr[14]; if (this.ack >= this.sO || n - this.sOt > 1.6) { T.ocak = tr[4]; T.komur = tr[5]; } }
+    if (m.g) for (const a in m.g) { if (a === 'kapi') { for (const b in m.g.kapi) { this.kapH[b] = m.g.kapi[b]; if (m.tam && S.kapi[b] === undefined) S.kapi[b] = m.g.kapi[b]; } } else if (HAR.includes(a)) Object.assign(AL(S, a), m.g[a]); else if (SAY.includes(a)) S[a] = m.g[a]; }
     if (m.k) { for (const id in m.k) { const o = m.k[id]; if (!o) { delete S.kisi[id]; continue; } const k = S.kisi[id]; if (!k) S.kisi[id] = { w: null, f: -1, trende: 0, ...o }; else if (id === ben && this.ack < this.sK && n - this.sKt < 1.6) { k.can = o.can; k.yat = o.yat; k.heybe = o.heybe; } else Object.assign(k, o); } if (m.tam) for (const id in S.kisi) if (!(id in m.k)) delete S.kisi[id]; }
     if (m.e) for (const q of m.e) this.esya(q); if (m.d) for (const id of m.d) { S.esya.delete(id); this.esq.delete(id); }
     if (m.yn) { const [a, b, L] = m.yn, v = new Set(); for (const q of L) { v.add(q[0]); this.esya(q); } for (const id of S.esya.keys()) if (id > a && id <= b && !v.has(id) && !((this.esq.get(id) || 0) > this.ack)) S.esya.delete(id); }
     if (m.o) for (const [ad, b] of m.o) { const c = coz(b) || {}; if (c.kim === ben && KEN.has(ad)) continue; if (ad === 'durdu') { S.tren.gaz = 0; S.tren.fren = 1; } if (ad === 'hasar' && c.kim === ben && Number.isFinite(c.can)) S.kisi[ben].can = c.can; this.O.olay(ad, c); }
   }
   esya(q) {
-    const S = this.S, [id, tip, f0, x, y, z, yaw, kim = 0, gor = 0, no = 0, n = 0] = q, f = cer(f0); if (!ESYA[tip]) return; const s = this.esq.get(id); if (s) { if (s > this.ack) return; this.esq.delete(id); } let e = S.esya.get(id);
-    if (!e) { e = { id, tip, f, p: V(x, y, z), v: V(), yaw, yer: 0, kim: kim || null, uyku: 0, h: null }; if (gor) e.gor = gor; if (no) e.no = no; if (n) e.n = n; S.esya.set(id, e); return; }
+    const S = this.S, [id, tip, f0, x, y, z, yaw, kim = 0, gor = 0, no = 0, n = 0, yan = 0] = q, f = cer(f0); if (!ESYA[tip]) return; const s = this.esq.get(id); if (s) { if (s > this.ack) return; this.esq.delete(id); } let e = S.esya.get(id);
+    if (!e) { e = { id, tip, f, p: V(x, y, z), v: V(), yaw, yer: 0, kim: kim || null, uyku: 0, h: null }; if (gor) e.gor = gor; if (no) e.no = no; if (n) e.n = n; if (yan) e.yan = 1; S.esya.set(id, e); return; }
     if (kim) { e.kim = kim; e.h = null; return; } if (e.kim || e.f !== f || e.p.distanceToSquared(_a.set(x, y, z)) > 9) { e.f = f; e.p.set(x, y, z); e.h = null; } else e.h = V(x, y, z); e.kim = null; e.yaw = yaw; e.yerel = 0;
   }
   // ---- istek: kendi elindeki işler hemen görünür, kurucu onaylar ya da düzeltir ----
@@ -154,7 +154,8 @@ export class Konuk extends Ag {
   }
   // ---- her kare ----
   adim(dt) {
-    const S = this.S, T = S.tren, ben = this.O.ben, n = simdi(); if (this.anL.length) {
+    const S = this.S, T = S.tren, ben = this.O.ben, n = simdi(); if (T.kule === ben) { if (!(T.isi > 0)) T.kizdi = 0; else T.isi = Math.max(0, T.isi - SILAH.kule.sogu * (T.kizdi ? .75 : S.t - (this.O.sim.kuT || 0) > .25 ? 1 : .2) * dt); }
+    if (this.anL.length) {
       const rt = this.saat.ilerle(dt), [a, b, u] = yanlar(this.anL, rt); S.t = Math.max(S.t, rt); if (a === b) { const g = cl(rt - a.t, 0, .5); T.v = a.v; T.s = a.s + a.v * g; } else { const h = b.t - a.t, u2 = u * u, u3 = u2 * u; T.s = (2 * u3 - 3 * u2 + 1) * a.s + (u3 - 2 * u2 + u) * h * a.v + (3 * u2 - 2 * u3) * b.s + (u3 - u2) * h * b.v; T.v = lerp(a.v, b.v, u); }
       for (const [id, q] of b.P) if (id !== ben && S.kisi[id]) this.yaz(this.ark(id), a.P.get(id) || q, q, u);
       for (const [id, q] of b.M) { if (!q.tip) continue; let m = S.canli.get(id); if (!m) { m = { id, tip: q.tip, f: q.f, p: V(q.x, q.y, q.z), w: V(), yaw: q.yaw, hal: 'bos', t: 0, vur: 0, aci: 0, hiz: 0, can: 1, bolge: q.bolge }; S.canli.set(id, m); dunyaya(m.f, m.p, m.w); } ara(a.M.get(id) || q, q, u, m); m.hiz = q.hiz; m.uyan = q.bay & 2; m.nis = q.bay & 4; m.otla = q.bay & 8; if (q.bay & 1) { m.hal = 'ol'; m.t += dt; } if (q.bay & 16 && !m.vb) m.vur = .45; m.vb = q.bay & 16; if (q.bay & 32 && !m.ab) m.aci = .14; m.ab = q.bay & 32; m.vur = Math.max(0, m.vur - dt); m.aci = Math.max(0, m.aci - dt); } for (const id of S.canli.keys()) if (!b.M.has(id)) S.canli.delete(id);

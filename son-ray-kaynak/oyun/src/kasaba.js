@@ -3,7 +3,7 @@
 import { D } from './yap.js';
 import { rast, bolgeNo } from './yol.js';
 import { R, oda, cati, pencere, fener, fici, sandikKutu, cit, araba, ahir, saman, fenerDirek } from './yapilar.js';
-import { SURU } from './deger.js';
+import { TUR, SURU } from './deger.js';
 export const KOY_AD = ['Rattler Gulch', 'Dry Bones', 'Coffin Creek', 'Tumbleweed Cross', 'Vulture Flats', 'Widow’s Rest', 'Mercy Hollow', 'Dustwater', 'Hangman’s Bend', 'Prairie Rose', 'Lost Mule', 'Silver Tongue', 'Whitepine', 'Avalanche', 'Icebound', 'Old Timber', 'Howling Pass', 'Northstar', 'Blackwillow', 'Croaker Bay', 'Fogmarsh', 'Drowned Oak', 'Lantern Bog', 'Mirewood', 'Cinderton', 'Scorched Hill', 'Burnt Chapel', 'Coalheart', 'Emberfall', 'Last Prayer'];
 // ---- ortak parçalar ----
 const sise = (y, x, a, z, r) => { y.sil(x, a, z, .045, .17, r, 0, { n: 6 }); y.sil(x, a + .17, z, .018, .08, r, 0, { n: 6 }); };
@@ -96,4 +96,5 @@ export function koyPlan(K, tohum) {
   const n = Math.min(SURU.koyEnCok, SURU.koy + leg * SURU.koyArt), C = []; for (let i = 0; i < n; i++) C.push([tur(r, leg), -42 + r() * 84, r() < .7 ? 13 + r() * 5 : 33 + r() * 6]); if (leg >= 1 && r() < .55 || leg === 0 && K.no === 1) for (let i = 0; i < 2 + (leg > 3); i++) C.push(['haydut', 34 + i * 3, 14 + i * 2]);
   return { L, S, C, tur: () => tur(r, leg) };
 }
-export const tur = (r, leg, gece) => { const x = r(); return x < (gece ? .07 : .03) + leg * .008 ? 'iri' : x < .16 + leg * .035 + (gece ? .12 : 0) ? 'kosan' : 'zombi'; };
+// bölgenin canavar payından bir tür seç; yeni bölgenin ilk 10 km'sinde eskisiyle karışık
+export const tur = (r, leg, gece) => { let b = Math.min(4, Math.floor(leg / 3)); if (b > 0 && leg % 3 === 0 && r() < .4) b--; const P = TUR[b][gece ? 1 : 0]; let x = 0; for (const k in P) x += P[k]; x *= r(); for (const k in P) if ((x -= P[k]) < 0) return k; return 'zombi'; };

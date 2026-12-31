@@ -19,35 +19,45 @@ export function yer(s, u, o = {}) { nokta(s, _n); o.x = _n.x + _n.cs * u; o.z = 
 export function ters(x, z, o = {}) { let a = 0, b = N - 1; while (b - a > 1) { const m = a + b >> 1; if (Z[m] > z) a = m; else b = m; } let s = T0 + a * AD; for (let k = 0; k < 7; k++) { nokta(s, _n); const d = (x - _n.x) * _n.sn - (z - _n.z) * _n.cs; s += d * .9; if (Math.abs(d) < 1e-4) break; } nokta(s, _n); o.s = s; o.u = (x - _n.x) * _n.cs + (z - _n.z) * _n.sn; return o; }
 
 // ---- arazi ----
-export let tohum = 1; const DERE = [], KOY = [];
+export let tohum = 1; const DERE = [], KOY = [], TUNEL = [], ENGEL = []; export const SU = -1.6; // bataklık su yüzeyi, ray üstüne göre
 export function kur(t) {
-  tohum = t; DERE.length = KOY.length = 0; const r = rast(t * 7 + 11);
-  for (let i = 0; i < 15; i++) DERE.push({ s: i * ARALIK + 340 + r() * 300, w: 15 + r() * 8, d: 9 + r() * 4 }); // her 10 km'de bir köprü
+  tohum = t; DERE.length = KOY.length = TUNEL.length = ENGEL.length = 0; const r = rast(t * 7 + 11), r2 = rast(t * 19 + 5);
+  for (let i = 0; i < 15; i++) { const a = r(), b = r(), c = r(), g = i / 3 | 0; DERE.push(g === 2 ? { s: i * ARALIK + 372 + a * 26, w: 36, d: 25 } : g === 3 ? { s: i * ARALIK + 350 + a * 280, w: 22 + b * 8, d: 5.5 } : { s: i * ARALIK + 340 + a * 300, w: 15 + b * 8, d: 9 + c * 4 }); } // her 10 km'de bir köprü; dağda uzun ve yüksek
+  for (let i = 6; i < 9; i++) TUNEL.push({ a: i * ARALIK + 496, b: i * ARALIK + 496 + 4 * Math.round(28 + r2() * 11) }); // karlı dağın üç tüneli
+  // raydaki engeller: ilk 10 km'de yok, sonra gittikçe çok
+  for (let i = 1; i < 15; i++) { const g = i / 3 | 0, Y = [118 + r2() * 30, 884 + r2() * 40, 556 + r2() * 44], n = i < 4 ? 1 : i < 9 ? 2 : 3, x = r2(); for (let j = 0; j < n; j++) { const q = n === 1 ? +(x < .5) : j, s = i * ARALIK + Y[q], T = [['agac'], ['agac', 'barikat'], ['kaya', 'agac'], ['agac', 'agac', 'barikat'], ['barikat', 'kaya']][g], tip = T[r2() * T.length | 0], d = DERE[i]; if (Math.abs(s - d.s) < d.w + 18) continue; ENGEL.push({ no: i * 10 + q, s, tip }); } }
   for (let i = 0; i < 30; i++) KOY.push({ no: i, s: (i >> 1) * ARALIK + (i % 2 ? 762 : 250) + (r() - .5) * 22, yn: r() < .5 ? -1 : 1 }); // iki sığınak arasında iki köy
 }
-export const dereler = () => DERE, koyler = () => KOY;
+export const dereler = () => DERE, koyler = () => KOY, tuneller = () => TUNEL, engeller = () => ENGEL, tunelAt = (s, m = 0) => { for (const t of TUNEL) if (s >= t.a - m && s <= t.b + m) return t; return null; };
+// bölge payı: n. bölgenin içinde 1, sınırda yumuşar
+const BB = 30 * KM, pay = (n, s) => { const x = s - n * BB; return x < -80 || x > BB + 80 ? 0 : yum((x + 80) / 160) * (1 - yum((x - BB + 80) / 160)); };
 export const koyAt = s => KOY[cl(Math.floor(s / ARALIK) * 2 + (((s % ARALIK) + ARALIK) % ARALIK > 500 ? 1 : 0), 0, 29)];
 const kpad = (s, u) => { if (s < 0) return 0; const k = koyAt(s), d = Math.abs(s - k.s); if (d > 76) return 0; const v = u * k.yn; return (1 - yum((d - 53) / 23)) * (v > 0 ? 1 - yum((v - 60) / 24) : 1 - yum((-v - 12) / 20)); };
 export const dereAt = s => DERE[cl(Math.floor(s / ARALIK), 0, 14)];
 const pad = (s, a) => { const d = Math.abs(s - Math.round(s / ARALIK) * ARALIK); return (1 - yum((d - 52) / 26)) * (1 - yum((a - 32) / 22)); };
 function ham(s, u) {
   const a = Math.abs(u), p = s > SON - 200 || s < -200 ? 1 : 1 - Math.max(pad(s, a), kpad(s, u)), k = yum((a - 6) / 26) * p, o = tohum % 977;
-  let h = ZEMIN - .16 * yum((a - 2.6) / 1.4) * (1 - yum((a - 5) / 3)) * p; if (k > 0) h += k * ((gur(s / 44 + o, u / 44) - .42) * 5.5 + (gur(s / 15 + 90, u / 15 + o) - .5) * 1.3);
-  if (a > 70) h += yum((a - 70) / 110) * (6 + 24 * gur(s / 90 + 33, u / 90 + o)) * (.45 + .55 * p);
-  const d = dereAt(s), e = Math.abs(s + (gur(u / 30, o) - .5) * 9 * cl(a / 14) - d.s); if (e < d.w) h -= d.d * yum((d.w - e) / (d.w * .62)); return h;
+  let h = ZEMIN - .16 * yum((a - 2.6) / 1.4) * (1 - yum((a - 5) / 3)) * p; const dag = pay(2, s), bat = pay(3, s); if (k > 0) h += k * ((gur(s / 44 + o, u / 44) - .42) * 5.5 + (gur(s / 15 + 90, u / 15 + o) - .5) * 1.3 - bat * .5);
+  if (a > 70) h += yum((a - 70) / 110) * (6 + 24 * gur(s / 90 + 33, u / 90 + o)) * (.45 + .55 * p) * (1 - .85 * bat); if (dag > 0 && a > 26) h += dag * p * (yum((a - 26) / 60) * (5 + 13 * gur(s / 60 + 11, u / 50 + o)) + yum((a - 80) / 90) * 34 * gur(s / 75 + 5, u / 80));
+  if (dag > 0 && a > 2.6) { const T = tunelAt(s); if (T) { h += 12.4 * yum((a - 3.4) / 2.8) * (1 - yum((a - 60) / 70)); if (a > 6.5) h += yum((a - 6.5) / 26) * (3 + 11 * gur(s / 28 + 7, u / 24)) * (1 - yum((a - 60) / 70)); } }
+  const d = dereAt(s), e = Math.abs(s + (gur(u / 30, o) - .5) * 9 * cl(a / 14) - d.s); if (e < d.w) h -= d.d * yum((d.w - e) / (d.w * .62)); if (bat > 0 && h < SU - 1.15) h = lerp(h, SU - 1.15, bat); return h;
 }
+// su yüksekliği (ray üstüne göre); su yoksa null
+export function suY(s, u) { const g = bolgeNo(s); if (g < 1) return null; const d = dereAt(s), ic = Math.abs(s - d.s) < d.w * .85; if (g === 3) return ic || Math.abs(u) > 7 ? SU : null; if (!ic || Math.abs(u) > 200) return null; return nokta(d.s, _w).y - nokta(s, _w).y + ZEMIN - d.d + 1.5; }
+const _w = {}; // elektrik direkleri 50 metrede bir; sığınakta duvarın dışından geçer
+export const direkU = s => { const S = Math.round(s / ARALIK) * ARALIK; return S > 0 && Math.abs(s - S) < 80 ? -28.5 : -8.6; }, direkS = s => Math.floor(s / 50) * 50 + 25;
 export const DS = 4, KOL = (() => { const p = [2.6, 4.2, 6.5, 9, 12, 16, 21, 27, 34, 42, 51, 61, 73, 88, 106, 130, 160, 200]; return [...p.slice().reverse().map(v => -v), 0, ...p]; })();
 export const hamY = ham;
 // ağın kendisiyle aynı üçgenler: ayak yere tam basar. dönen değer ray üstüne göre
 export function zemin(s, u) { const i = Math.floor(s / DS), a = i * DS; let j = 0; while (j < KOL.length - 2 && KOL[j + 1] <= u) j++; const f = cl((s - a) / DS), g = cl((u - KOL[j]) / (KOL[j + 1] - KOL[j])), A_ = ham(a, KOL[j]), D = ham(a + DS, KOL[j + 1]); if (f > g) { const B = ham(a + DS, KOL[j]); return A_ + (B - A_) * f + (D - B) * g; } const C = ham(a, KOL[j + 1]); return A_ + (C - A_) * g + (D - C) * f; }
 const _t = {}; export function zeminDunya(x, z) { ters(x, z, _t); return nokta(_t.s, _n).y + zemin(_t.s, _t.u); }
 
-// ---- bölgeler ----
+// ---- bölgeler ---- gor: görüş payı, hava: 1 kar 2 sis 3 kül, su rengi, dir: direk kıvılcımı
 export const BOLGE = [
-  { ad: 'Çöl', kum: 0xd9a066, kum2: 0xc98a55, kaya: 0xb8653f, kaya2: 0x96502f, sis: 0xf0cfa0 },
-  { ad: 'Bozkır', kum: 0xb9a860, kum2: 0x9c9650, kaya: 0x9c7f62, kaya2: 0x7d654e, sis: 0xe6d9b0 },
-  { ad: 'Kar Geçidi', kum: 0xe9eef2, kum2: 0xcfdbe4, kaya: 0x7d8792, kaya2: 0x626c78, sis: 0xd5e0ea },
-  { ad: 'Sisli Bataklık', kum: 0x5f6b43, kum2: 0x4d5a3a, kaya: 0x5b5f4c, kaya2: 0x474c3d, sis: 0xa8b59a },
-  { ad: 'Yanık Topraklar', kum: 0x5a4a44, kum2: 0x463a37, kaya: 0x3b3336, kaya2: 0x2c272a, sis: 0xb48a78 }
+  { ad: 'Rattlesnake Desert', tr: 'Çöl. Zombiler yavaş', kum: 0xd9a066, kum2: 0xc98a55, kaya: 0xb8653f, kaya2: 0x96502f, sis: 0xf0cfa0, gor: 1, hava: 0, su: 0x3f7f92 },
+  { ad: 'Buffalo Prairie', tr: 'Bozkır. Koşan zombiler ve atlı haydutlar', kum: 0xb4ab58, kum2: 0x959a4c, kaya: 0x9c7f62, kaya2: 0x7d654e, sis: 0xe6e6c0, gor: 1, hava: 0, su: 0x3f86a0 },
+  { ad: 'Frostfang Mountains', tr: 'Karlı dağ. Gece kurt adam avlanır', kum: 0xf0f4f7, kum2: 0xd6e2ec, kaya: 0x76828f, kaya2: 0x5c6875, sis: 0xd9e6f2, gor: .82, hava: 1, su: 0x9fd2e6 },
+  { ad: 'Hollowmoor Swamp', tr: 'Sisli bataklık. Zehirliden uzak dur', kum: 0x66733f, kum2: 0x505f36, kaya: 0x5b5f4c, kaya2: 0x474c3d, sis: 0xa3b596, gor: .5, hava: 2, su: 0x3c5140 },
+  { ad: 'The Scorched Land', tr: 'Yanık topraklar. Direklere yaklaşma', kum: 0x54443e, kum2: 0x3d3230, kaya: 0x3b3336, kaya2: 0x2a2528, sis: 0xc08a6c, gor: .74, hava: 3, su: 0xff6a1e }
 ];
 export const bolgeNo = s => cl(Math.floor(s / (30 * KM)), 0, 4);
