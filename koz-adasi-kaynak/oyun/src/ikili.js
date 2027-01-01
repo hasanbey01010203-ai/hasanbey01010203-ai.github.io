@@ -173,7 +173,7 @@ function cicek(d,f,r,h){
   d.alan(p,r,{h,it:5,yu:10,savur:1,merkez:1,tip:'kesik'});d.oy.ses('cam',p,1);
 }
 KISI.lal = {
-  isim:'Lâl',unvan:'Vitray Ustası',tz:'tekme',renk:CAM,can:100,hiz:8.65,zor:'Zor',ses:1.23,
+  isim:'Lâl',unvan:'Vitray Ustası',tz:'tekme',kosu:'vitray',renk:CAM,can:100,hiz:8.65,zor:'Zor',ses:1.23,
   erim:1.08,dur:bekle.lal,seri:vuruslar.lal,silah:[[[0,.11,0],[0,.649,.067]]],
   tanit:'Kristallerle kaçış yollarını kapat. Yaklaşan rakipten sıçrayarak uzaklaş.',
   yet:[

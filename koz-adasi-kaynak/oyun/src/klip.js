@@ -1,16 +1,19 @@
 // Hareketler: anahtar duruşlar. Açılar derece, R/L göğüs uzayında el yönü + kol açıklığı, Rk/Lk kök uzayında (vuruş yönü şaşmasın)
-import { T, V, cl, lp, D } from './mat.js'; import { P as P0, KN, ayna, NOTR, ONCE } from './iskelet.js';
+import { T, V, cl, lp, D } from './mat.js'; import { P as P0, KN, ayna, NOTR, ONCE, GECIK } from './iskelet.js';
 const eu = (x, y, z) => new T.Quaternion().setFromEuler(new T.Euler(x, y, z, 'YXZ'));
 export function P(o, taban) { const { Rk, Lk, ...q } = o, p = P0(q, taban); if (Rk || Lk) { const v = p.v, t = eu(v[3], v[4], v[5]).multiply(eu(v[6], v[7], v[8])).multiply(eu(v[9], v[10], v[11])).invert(); for (const [k, b] of [[Rk, 15], [Lk, 23]]) if (k) { const d = V(k[0], k[1], k[2]).normalize().applyQuaternion(t); v[b] = d.x; v[b + 1] = d.y; v[b + 2] = d.z; v[b + 3] = k[3] ?? 1; p.m.fill(1, b, b + 4); } } return p; }
 const KL = { s: u => u * u * (3 - 2 * u), x: u => u * u * u, o: u => 1 - (1 - u) ** 3, l: u => u, z: u => u < 1 ? 0 : 1 };
 // klip: anahtarlar [t, duruş, geçiş, sertlik]; taban: yazılmayan kanalların kaynağı
 export class Klip {
-  constructor(sure, K, o = {}) { const tb = o.taban || GARD; this.sure = sure; this.K = K.map(([t, p, e = 's', s = 1]) => ({ t, p: p.v ? p : P(p, tb), e: KL[e], s })); this.don = o.don; this.o = o; }
-  // hedef kanalları doldurur; sertliği döndürür
-  oku(t, h) { const K = this.K, n = K.length, D = this.sure; let s = 1; for (let g = 0; g < GR.length; g++) { let q = t + GR[g][0]; if (this.don) { q %= D; if (q < 0) q += D; } let i = 0; while (i < n - 1 && K[i + 1].t <= q) i++; const a = K[i], b = K[i + 1] || (this.don ? K[0] : a), ta = a.t, tb = K[i + 1] ? b.t : this.don ? D : ta + 1, u = b === a ? 0 : b.e(cl((q - ta) / (tb - ta || 1))), av = a.p.v, bv = b.p.v, L = GR[g][1]; for (let j = 0; j < L.length; j++) { const c = L[j]; h[c] = av[c] + (bv[c] - av[c]) * u; } if (!g) s = b === a ? a.s : b.s; } return s; }
+  constructor(sure, K, o = {}) { const tb = o.taban || GARD; this.sure = sure; this.K = K.map(([t, p, e = 's', s = 1]) => ({ t, p: p.v ? p : P(p, tb), e: KL[e], s })); this.don = o.don; this.o = o; this.tem = o.tem || this.K.filter(k => k.e === KL.x).map(k => k.t); }
+  // hedef kanalları doldurur; sertliği döndürür. Her kanal kendi yay gecikmesi kadar önden okunur (görünen poz saatine oturur);
+  // kalça önde, silah arkada gider, temas anında (tem) aradaki fark kapanır: uç, temastan hemen önce en hızlı hâline ulaşır
+  oku(t, h) { const K = this.K, n = K.length, D = this.sure, T_ = this.tem; let w = 1, i0 = 0; if (T_.length) { let m = 9; for (let i = 0; i < T_.length; i++) { const f = T_[i] - t, a = f > -.03 ? Math.abs(f) : Math.abs(f) * 1.5; if (a < m) m = a; } w = m > .2 ? 1 : 1 - Math.exp(-((m / .075) ** 2)); } while (i0 < n - 1 && K[i0 + 1].t <= t) i0++; const k0 = K[i0 + 1] || K[i0], s = k0.s, gs = 1 / Math.max(.8, s);
+    for (let g = 0; g < GR.length; g++) { let q = t + GR[g][0] * w + GR[g][2] * gs + .011 * (1 - w); if (this.don) { q %= D; if (q < 0) q += D; } else if (q < 0) q = 0; let i = 0; while (i < n - 1 && K[i + 1].t <= q) i++; const a = K[i], b = K[i + 1] || (this.don ? K[0] : a), ta = a.t, tb = K[i + 1] ? b.t : this.don ? D : ta + 1, u = b === a ? 0 : b.e(cl((q - ta) / (tb - ta || 1))), av = a.p.v, bv = b.p.v, L = GR[g][1]; for (let j = 0; j < L.length; j++) { const c = L[j]; h[c] = av[c] + (bv[c] - av[c]) * u; } } return s; }
   ters() { const k = new Klip(this.sure, [], this.o); k.K = this.K.map(a => ({ ...a, p: ayna(a.p) })); return k; }
 }
-const GR = (() => { const m = new Map(); for (let i = 0; i < KN; i++) { const o = +ONCE[i].toFixed(3); if (!m.has(o)) m.set(o, []); m.get(o).push(i); } return [...m].sort((a, b) => b[0] - a[0]); })();
+// aynı ön okuma ve gecikmeye sahip kanallar birlikte okunur: [ön, kanallar, gecikme]
+const GR = (() => { const m = new Map(); for (let i = 0; i < KN; i++) { const o = +ONCE[i].toFixed(3), g = +GECIK[i].toFixed(3), a = o + '|' + g; if (!m.has(a)) m.set(a, [o, [], g]); m.get(a)[1].push(i); } return [...m.values()]; })();
 // ───── duruşlar
 export const GARD = P({ k: [0, -.07, 0], kr: [4, -28, 0], b: [6, -4, 0], g: [6, -4, 0], h: [-10, 32, 0], Rk: [-.28, -.28, .55, .62], Lk: [.22, -.02, .8, .72], Re: -10, Le: 10, Rw: [-10, 0, 0], Lw: [-10, 0, 0], fR: [-.17, 0, -.24], fL: [.13, 0, .22], Ra: [0, -28], La: [0, 6] });
 const dg = (o, t = GARD) => P(o, t);
@@ -44,6 +47,8 @@ export const KOS = {
   eldiven: kos({ e: 16, a: 1.1, A: { R: [-.5, -.5, .5, .7] }, D: { R: [-.6, -.5, -.6, .8] } }),
   kukla: (() => { const q = { R: [-.55, .2, -.55, .8], L: [.55, .2, -.55, .8] }; return kos({ e: 26, a: .4, dz: .5, A: q, B: q, C: q, D: q }); })(),
   kum: (() => { const q = { R: [-.6, -.5, -.6, .86], L: [.6, -.5, -.6, .86], yR: 0, yL: 0, eLb: 0 }; return kos({ e: 28, a: .5, A: q, B: q, C: q, D: q }); })(),
+  // hafif, uzun adım; bıçak arkada, sol kol öne dengeler
+  vitray: (() => { const q = { R: [-.66, -.42, -.58, .9], eR: [-20, 0, -40] }; return kos({ e: 22, a: 1.15, dz: 1.05, A: q, B: q, C: q, D: q }); })(),
   asa: (() => { const q = { R: [-.6, -.6, -.4, .8], eR: [60, 0, 0], eLb: 0 }, l = { eLb: 0 }; return kos({ e: 18, a: .9, A: q, B: q, C: q, D: q }); })(),
 };
 // buz pateni: uzun kayış, kollar açık, gövde alçak

@@ -193,7 +193,7 @@ button.yr:hover{background:var(--nar)}
 #tk{width:46px;height:46px;right:calc(var(--s) + 26px);bottom:calc(var(--b) + 180px);font-size:12px}
 #ty{position:absolute;right:calc(var(--s) + 180px);bottom:var(--b);display:grid;grid-template-columns:78px 78px;gap:6px}
 #ty .y{width:78px;height:46px;font-size:12px;padding:3px 4px;touch-action:none}#ty .y em{display:none}
-#ty #tkoz{grid-column:1/3;width:auto;height:40px;margin:0}#ty #tkoz b{font-size:18px}#ty #tkoz br,#ty #tkoz small{display:none}
+#ty #tkoz{grid-column:1/3;width:auto;height:40px;margin:0}#ty #tkoz b{font-size:16px;white-space:nowrap}#ty #tkoz br,#ty #tkoz small{display:none}
 .mob #ust2{display:grid}#ust2{display:none;gap:4px;width:190px}
 #ust2 .cubuk{height:15px}#ust2 .cubuk+.cubuk{height:9px}#ust2 .cubuk+.cubuk u{background:var(--kag)}
 .mob #kisi{min-height:48px}.mob #kisi i{width:48px}.mob #kisi b{font-size:15px}.mob #kisi small{font-size:12px}
@@ -215,6 +215,7 @@ button.yr:hover{background:var(--nar)}
 #tan p.ua{margin-bottom:10px}#tan ul.u li b{color:var(--kag);box-shadow:inset 4px 0 var(--nar);padding-left:10px}
 .mob #tan h4{font-size:19px;margin-top:12px;padding-top:10px}
 
+#gorYok{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:var(--mur);color:var(--kag);padding:24px;text-align:center}#gorYok>div{max-width:460px}#gorYok h2{font:400 clamp(30px,7vw,54px)/1.1 Dela,sans-serif;margin:0 0 14px}#gorYok p{margin:0 0 24px;font-size:17px;line-height:1.5;color:var(--kag2)}#gorYok .sira{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 /* Karakter, yetenek ve kostüm bilgileri */
 #acilis #yukl{max-width:min(86vw,52ch);margin:auto;line-height:1.55}#acilis .dg{margin:22px auto 0}
 #sec{scrollbar-color:var(--mur2) var(--mur);scrollbar-width:thin;padding-top:0}
@@ -234,7 +235,7 @@ button.yr:hover{background:var(--nar)}
 #tan #kyf{max-width:none;margin:9px 0 10px}#kyf button{min-height:34px}
 #tan p.kn{color:#c6bcdc;font-size:12px;margin:0 0 4px}
 #incele{display:flex;position:fixed;z-index:31;left:calc(50vw + min(280px,29vw));bottom:var(--b);transform:translateX(-50%);padding:4px;align-items:center;gap:3px;border-radius:15px;background:#1b1730ed;box-shadow:0 4px 18px #100e203d}
-#incele button{background:var(--mur2);color:var(--kag);border-radius:11px;min-width:41px;min-height:40px;font:700 21px sans-serif}
+#incele button{display:grid;place-items:center;padding:0;background:var(--mur2);color:var(--kag);border-radius:11px;min-width:41px;min-height:40px;font:700 21px sans-serif}
 #incele #buyut{font:700 14px Rubik,sans-serif;min-width:88px;background:var(--kag);color:var(--mur)}
 #incele button:hover{filter:brightness(1.22)}
 @media(max-width:800px),(max-height:540px){

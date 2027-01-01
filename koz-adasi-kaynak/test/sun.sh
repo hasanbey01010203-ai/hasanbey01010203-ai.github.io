@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/992365255659/scratchpad/koz/oyun; nohup node node_modules/vite/bin/vite.js --port 8360 --strictPort > ../_vite.log 2>&1 & echo $! > /tmp/claude-0/s/992365255659/scratchpad/koz/_vite.pid

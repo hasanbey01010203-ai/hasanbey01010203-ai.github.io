@@ -1,0 +1,2 @@
+# yan yana: eski | yeni
+for i in "$@"; do ffmpeg -y -loglevel error -i _v/${i}_eski.mp4 -i _v/${i}_src.mp4 -filter_complex "[0]drawbox=0:0:150:34:black@.65:fill,drawtext=text='ÖNCE':x=14:y=8:fontsize=20:fontcolor=white:fontfile=$F[a];[1]drawbox=0:0:150:34:black@.65:fill,drawtext=text='SONRA':x=14:y=8:fontsize=20:fontcolor=white:fontfile=$F[b];[a][b]hstack" -c:v libx264 -crf 25 -preset slow -pix_fmt yuv420p -movflags +faststart _v/yan_$i.mp4; done
