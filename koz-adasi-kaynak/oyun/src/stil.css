@@ -127,15 +127,15 @@ kbd{font:700 11px/1 Rubik,sans-serif;background:var(--kag);color:var(--mur);bord
 @keyframes sol{from{transform:translateX(-100%)}}
 .bas{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .bas h2{font:400 26px/1.1 Dela,sans-serif;margin:0}
-#izg{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+#izg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
 #izg button{position:relative;aspect-ratio:4/5;border-radius:9px;background:var(--kag2);overflow:hidden;border:3px solid transparent}
 #izg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(1.35);transform-origin:50% 0;pointer-events:none}
 #izg span{position:absolute;left:0;right:0;bottom:0;background:var(--mur);font:700 13px/1 Rubik,sans-serif;text-align:center;padding:6px 2px 5px}
 #izg button[aria-pressed=true]{background:var(--kag);border-color:var(--nar)}
 #izg button[aria-pressed=true] span{background:var(--nar)}
 #izg button:hover img{transform:scale(1.45)}
-#tan{margin-top:16px}
-#tan h3{font:400 38px/1 Dela,sans-serif;margin:0 0 4px}
+#tan{margin-top:14px}
+#tan h3{font:400 32px/1.08 Dela,sans-serif;margin:0}
 #tan p{margin:0 0 12px;color:var(--kag2);max-width:52ch}
 #tan ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
 #tan li{display:grid;grid-template-columns:138px 1fr;gap:12px;font-size:14px;color:var(--kag2)}
@@ -214,3 +214,37 @@ button.yr:hover{background:var(--nar)}
 #tan h4{font:400 24px/1.1 Dela,sans-serif;margin:18px 0 6px;padding-top:14px;border-top:5px solid var(--nar)}
 #tan p.ua{margin-bottom:10px}#tan ul.u li b{color:var(--kag);box-shadow:inset 4px 0 var(--nar);padding-left:10px}
 .mob #tan h4{font-size:19px;margin-top:12px;padding-top:10px}
+
+/* Karakter, yetenek ve kostüm bilgileri */
+#acilis #yukl{max-width:min(86vw,52ch);margin:auto;line-height:1.55}#acilis .dg{margin:22px auto 0}
+#sec{scrollbar-color:var(--mur2) var(--mur);scrollbar-width:thin;padding-top:0}
+#sec .bas{position:sticky;top:0;z-index:3;background:var(--mur);padding:13px 0 10px;margin:0}
+#izg button{aspect-ratio:.89;transition:border-color .16s,background .18s}
+#izg img{transition:transform .21s}
+#izg span{padding:5px 0;font-size:clamp(10px,1.13vw,13px)}
+.kimlik{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kimlik span{font-weight:700;color:var(--kag2);font-size:14px;text-align:right}
+.ozet{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:13px;color:var(--kag2);margin:9px 0}
+.ozet span{white-space:nowrap}.ozet b{color:var(--kag);margin-left:2px}
+#tan .taktik{font-size:14px;line-height:1.36;margin:9px 0;max-width:100%}
+#tan ul.hamleler{display:block}#tan .hamleler li{grid-template-columns:23px minmax(88px,25%) 1fr max-content;align-items:center;gap:8px;border-top:1px solid #ffffff1a;padding:7px 0;font-size:13px;line-height:1.27}
+.hamleler strong{display:grid;place-items:center;color:var(--kag);background:var(--mur2);height:23px;border-radius:7px}
+.hamleler li.son strong{background:var(--nar)}
+.hamleler small{font:700 12px Rubik,sans-serif;font-variant-numeric:tabular-nums;color:#91e7d0}
+#tan #kyf{max-width:none;margin:9px 0 10px}#kyf button{min-height:34px}
+#tan p.kn{color:#c6bcdc;font-size:12px;margin:0 0 4px}
+#incele{display:flex;position:fixed;z-index:31;left:calc(50vw + min(280px,29vw));bottom:var(--b);transform:translateX(-50%);padding:4px;align-items:center;gap:3px;border-radius:15px;background:#1b1730ed;box-shadow:0 4px 18px #100e203d}
+#incele button{background:var(--mur2);color:var(--kag);border-radius:11px;min-width:41px;min-height:40px;font:700 21px sans-serif}
+#incele #buyut{font:700 14px Rubik,sans-serif;min-width:88px;background:var(--kag);color:var(--mur)}
+#incele button:hover{filter:brightness(1.22)}
+@media(max-width:800px),(max-height:540px){
+  .mob #sec,#sec{padding-top:0}#sec .bas{padding:8px 0}#sec .bas h2{font-size:19px}
+  #sec .bas button{font-size:13px;padding:9px 11px}#izg{gap:4px}
+  #izg button{border-width:2px;aspect-ratio:.94}#izg span{font-size:clamp(9px,2.35vw,11px);padding:4px 0}
+  #tan .hamleler li{grid-template-columns:21px 1fr max-content;gap:2px 8px;padding:6px 0}
+  #tan .hamleler li strong{grid-row:span 2}#tan .hamleler li span{grid-column:2/-1;grid-row:2;font-size:12px}
+  #tan .hamleler li small{grid-row:1;grid-column:3}#tan #kgo button,#tan #kyf button{font-size:12px;padding:7px 2px}
+  #tan .taktik,.ozet{font-size:12px}#tan .kimlik span{font-size:13px}
+}
+@media(orientation:portrait){#incele{left:50%;bottom:calc(62% + 6px);padding:3px}#incele button{min-height:34px;min-width:38px;font-size:19px}}
+@media(max-width:360px){#izg{grid-template-columns:repeat(4,1fr)}.ozet{font-size:11px}}

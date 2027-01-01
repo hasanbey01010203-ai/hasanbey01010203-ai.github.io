@@ -1,4 +1,4 @@
-// Çizgi film boyaması: iki tonlu gölge, kenar ışığı, saç parlaması, yüz dokusu, vuruş parlaması
+// Yumuşak gölge, gökyüzü ışığı, metal ve kumaş yansıması, yüz dokusu.
 import { T, V } from './mat.js';
 export const ISIK = { yon: { value: V(.45, .72, .52).normalize() }, renk: { value: new T.Color(1.06, 1.01, .93) }, golge: { value: new T.Color(.5, .52, .74) }, kenar: { value: new T.Color(.85, .93, 1) }, sis: { value: new T.Color(.62, .8, .93) }, sisY: { value: 260 }, sisU: { value: 900 }, zaman: { value: 0 }, golgeT: { value: null }, golgeX: { value: new T.Matrix4() }, golgeA: { value: 0 }, golgeP: { value: 1 / 1024 }, carp: { value: 0 }, los: { value: 0 }, nokta: { value: V(0, -999, 0) }, noktaR: { value: new T.Color(0, 0, 0) } };
 export const SIS = `uniform vec3 sis; uniform float sisY,sisU,carp,los; vec3 sisle(vec3 c,float d){ float a=clamp((d-sisY)/(sisU-sisY),0.,1.); c=mix(c,sis,a*a*(3.-2.*a)*.92); if(carp>0.){ float l=dot(c,vec3(.3,.59,.11)); c=mix(c,mix(vec3(.035,.02,.07),vec3(.93,.84,.68),smoothstep(.2,.24,l)),carp); } if(los>0.) c*=mix(vec3(1.),vec3(.2,.17,.36),los); return c; }`;
@@ -41,11 +41,21 @@ void main(){ if(saydam<.99){ vec2 q=floor(gl_FragCoord.xy); if(fract(52.98*fract
  if(kod>4.&&kod<6.){ vec2 q=floor(gl_FragCoord.xy); if(mod(q.x+q.y,2.)<.5) discard; }
  if(vU.x>0.){ vec4 t=texture2D(yuz,(vec2(vU.x,1.-vU.y)+kare)*vec2(.25,.5)); me=t.a; c=mix(c,t.rgb/max(t.a,.001),t.a); }
  c=mix(c,dot(c,vec3(.3,.59,.11))*1.7*lin(ton),tonK*(1.-me));
- float d=dot(n,yon); float g=smoothstep(.02,.07,d)*golgele(vW+n*.09), g2=smoothstep(-.42,-.36,d); vec3 r=c*mix(golge*mix(.8,1.,g2),renk,g);
- if(kod>1.&&kod<3.){ float s=smoothstep(.9,.93,dot(n,normalize(yon+v*.9+vec3(0.,.25,0.)))); r+=c*s*.45*(.4+.6*g)+vec3(.02)*s; }
- float k=1.-max(dot(n,v),0.); r+=kenar*smoothstep(.66,.74,k)*(.10+.22*g)*(1.-me);
- vec3 p=nokta-vW; float pd=length(p); r+=c*noktaR*smoothstep(-.1,.25,dot(n,p/pd))/(1.+pd*pd*.04);
- if(kod>=10.) r=mix(r,c*(1.3+.25*sin(zaman*5.+vW.y*6.)),min(1.,kod/140.));
+ float d=dot(n,yon), sky=.5+.5*n.y;
+ float g=golgele(vW+n*.048)*smoothstep(-.18,.52,d);
+ vec3 amb=mix(golge*vec3(.76,.69,.59),golge*vec3(1.07,1.1,1.17),sky);
+ vec3 r=c*mix(amb,renk*(.86+.2*max(0.,d)),g);
+ float k=1.-clamp(dot(n,v),0.,1.);
+ float metal=smoothstep(10.,27.,kod)*(1.-smoothstep(75.,99.,kod));
+ float par=max(dot(n,normalize(yon+v)),0.);
+ float p2=par*par,p4=p2*p2,p8=p4*p4,p16=p8*p8;
+ float sac=step(1.1,kod)*(1.-step(2.9,kod));
+ r+=(1.-me)*(.12+.88*g)*(mix(vec3(.028)*p8+(.43*c+.036)*sac*p16,
+     (.4+.63*c)*p16*p16+.1*c*p4,metal));
+ r+=kenar*k*k*smoothstep(.16,.95,sky)*(.11+.19*g+.17*metal)*(1.-me);
+ r=mix(r,c*(.84+.24*g),me*.56);
+ vec3 p=nokta-vW; float pd=length(p); r+=c*noktaR*smoothstep(-.1,.25,dot(n,p/max(pd,.001)))/(1.+pd*pd*.04);
+ if(kod>=10. && metal<.9) r=mix(r,c*(1.3+.25*sin(zaman*5.+vW.y*6.)),min(1.,kod/140.));
  if(aura>0.){ float f=smoothstep(.38,.8,k+.1*sin(vW.y*9.-zaman*9.)); r+=auraR*f*aura*1.1; r=mix(r,r*(.75+auraR*.6),aura*.35); }
  if(kod>.5&&kod<1.5&&me<.5) r=mix(r,desenR*(1.25+.3*sin(zaman*4.+vW.y*5.)),desenle(vP));
  if(kozY>-.9&&kozY<2.6) r=mix(r,auraR*1.3+.75,1.-smoothstep(.02,.075,abs(ks)));

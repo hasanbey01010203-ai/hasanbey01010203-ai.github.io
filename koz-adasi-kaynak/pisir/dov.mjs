@@ -1,8 +1,9 @@
+import { ikili } from './ikili.mjs';
 import { Kur, K, jest, TEN, kap, elp, kutu, hex, kar, sm, lp, cl, V, cift } from './yap.mjs';
 const { kalca, bel, gogus, boyun, bas, kolSag, onSag, elSag, kolSol, onSol, elSol, butSag, butSol, balSag, balSol, esyaSag, esyaSol } = K;
 const H = hex, abs = Math.abs, mx = Math.max, mn = Math.min;
 const gecis = (a, b, x = 0, y = 1) => t => kar(H(a), H(b), sm(x, y, t));
-export const DOV = {
+export const DOV = { ...ikili,
   // 1 ─ BOĞAÇ: pehlivan. Deri kispet, kızıl kuşak, tepede toplu saç, pala bıyık, boynunda boynuz
   bogac() { const J = jest({ boy: 1.94, omuz: .218, kalca: .106, kol: 1.03, bacak: .515 }), d = new Kur({ J, g: 1.06 }), T = 0xd39a68; const g = d.J, G = d.govde({ w: .158, bel: .138, z: .84, kas: 1 }), kol = d.kol({ r: .069, kas: 1.16, omz: 1.18 }), ba = d.bacak({ r: .116, kas: 1.1 });
     d.kafa(T, { g: 1.06, cen: .016, cw: .038, ck: .054, boyunW: .076 }); d.kat(T, [...G, ...kol], { h: .0155, k: .042, az: .4 }); d.eller(T, 1.34);

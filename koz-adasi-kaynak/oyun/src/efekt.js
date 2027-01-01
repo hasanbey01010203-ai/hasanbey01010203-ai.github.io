@@ -41,7 +41,7 @@ const SEK = {
 };
 export class Efekt {
   constructor(sahne, dunya, guc) { this.s = sahne; this.d = dunya; this.guc = guc; this.toz = new Toz(guc > 1 ? 3000 : guc ? 1800 : 900); sahne.add(this.toz.M); this.L = []; this.H = {}; this.t = 0; this.izler = []; this.nes = []; this.kam = { s: 0, x: 0, y: 0 }; this.mol = this.molozYap(); this.mat = yapiM(); this.matI = yapiM({ iki: 1 }); this.cz = guc ? yapiC() : 0; this.NG = {}; this.ek = guc > 1 ? 1 : guc ? .7 : .45; }
-  sars(g, p) { const u = p && this.goz ? p.distanceTo(this.goz) : 0; this.kam.s = Math.max(this.kam.s, g * cl(1.25 - u / 34)); }
+  sars(g, p) { if (this.sade) g *= .2; const u = p && this.goz ? p.distanceTo(this.goz) : 0; this.kam.s = Math.max(this.kam.s, g * cl(1.25 - u / 34)); }
   // ---- şekil: tip, yer, {s ölçek(sayı/dizi), t ömür, r1, r2, q dönüş, pr, takip, fn}
   // ilk kullanımda takılmasın: her şeklin gölgeleyicisi açılışta bir kez derlenir
   isit() { for (const k in SEK) this.sek(k, V(0, -80, 0), { s: .01, t: .02, r1: 0xffffff, r2: 0xffffff }); }

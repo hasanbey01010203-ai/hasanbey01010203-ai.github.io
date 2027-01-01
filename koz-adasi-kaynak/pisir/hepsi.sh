@@ -1,1 +1,1 @@
-cd "$(dirname "$0")/.."; for q in ".62 " ".26 _d"; do set -- $q; export KALITE=$1 EK=$2; node pisir/pis.mjs bogac poyraz koz ${DUS1:-} & node pisir/pis.mjs ayaz gumbur mercan ${DUS2:-} & node pisir/pis.mjs hurda perde & node pisir/pis.mjs zerre sureyya & wait; done
+cd "$(dirname "$0")/.."; for q in ".62 " ".26 _d"; do set -- $q; export KALITE=$1 EK=$2; node pisir/pis.mjs bogac poyraz koz ${DUS1:-} & node pisir/pis.mjs ayaz gumbur mercan ${DUS2:-} & node pisir/pis.mjs hurda perde & node pisir/pis.mjs zerre sureyya yanki lal & wait; done

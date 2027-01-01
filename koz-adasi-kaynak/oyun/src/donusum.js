@@ -6,7 +6,8 @@ export const KALIS = 22, DOL = { ver: .34, al: .2 }; // değişmiş hâlde kalma
 export const cevre = (d, n, r) => cevir(n, (u, i) => { const a = d.yon + .3 + .85 + (i / (n - 1)) * (PI2 - 1.7), p = V(d.p.x + Math.sin(a) * r, 0, d.p.z + Math.cos(a) * r); p.y = d.oy.dunya.yer(p.x, p.z, d.p.y + 2); return p; });
 const IKI = [-1, 1], kolU = (r, k) => r; // bağlama pozunda kol ve bacak noktaları gövdeden gelir
 const gorev = (tz, dur, K) => new Klip(SURE, [[0, DUR[tz]], ...K, [SURE, dur]], { taban: DUR[tz] });
-export const DONUSUM = {
+import { bicimler } from './yanki-lal.js';
+export const DONUSUM = { ...bicimler,
   // ═══ Boğaç: ulu çınar. Deri kabuğa döner, damarlarında özsu parlar, başından dallar çıkar, boyu uzar
   bogac: {
     tz: 'pehlivan', olc: 1.24, desen: [1, 9, 0xb4f56a], sac: ['2f8a35', '86d84a', 2],

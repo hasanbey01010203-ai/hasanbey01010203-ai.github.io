@@ -1,6 +1,8 @@
 // İkinci kıyafet: gövdenin renkleri tek tek değişir, ten ve saç kalır. Dövüşçüyü yenince açılır.
 import { T } from './mat.js'; import { yukle } from './model.js'; import { boyaK } from './donusum.js';
 export const KIYAFET = {
+  yanki:{ad:'Gün Batımı',m:{'14293c':'351b2c','087e82':'bc4338',e5a453:'ecce8b','49f6d9':'ffd884'}},
+  lal:{ad:'Mavi Vitray',m:{'281e42':'122146',a21949:'294fac',cac8f6:'ddf5ff',ff5b86:'67eafe'}},
   bogac: { ad: 'Gece Güreşi', m: { d6a23f: 'c9d2da', '2a2024': '16324a', e9dcc4: '3b4a5c', b3262d: '1d8f86', f0e6cf: 'dfe8ec', '8f1d24': '136660', '3b2a24': '22303d' } },
   poyraz: { ad: 'Lodos', m: { f1eee8: '2b2436', '2796ad': 'd9553a', '26304e': '5a2333', d9a84e: 'f0c96a', '1f6682': 'a33a28', '2b8ea6': 'c94b33' } },
   koz: { ad: 'Buz Ocağı', m: { '4b4350': '27406b', '5a3527': '1f2f4a', '6d717d': '9fb4c8', c4452c: '2f7fc0', '474a56': '35506f', '6f4633': '3a5678', c98a4b: 'cfe0ec', ff8a2a: '58c8ff', e0ad4a: 'd8e6f0', '50372d': '2c4a6c', c66f2b: '3f9ad6' } },

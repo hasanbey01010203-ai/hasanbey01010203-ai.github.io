@@ -1,5 +1,12 @@
 import { YUZLER } from './model.js';
 Object.assign(YUZLER, {
+  yanki:{iris:['#0a4147','#1baea2','#98fcda'],kas:'#1c1523',kk:.0085,gw:.024,gh:.018,gy:.11,ek(g){
+    g.strokeStyle='#ffcc78';g.lineWidth=.003;
+    for(const s of [-1,1])for(let i=0;i<2;i++){g.beginPath();g.moveTo(s*(.05+i*.013),.082);g.lineTo(s*(.069+i*.013),.063);g.stroke();}
+  }},
+  lal:{iris:['#57112f','#c42259','#ffb3b0'],kas:'#623548',gw:.027,gh:.024,kk:.0056,gy:.109,ek(g){
+    g.fillStyle='#aa1843';g.beginPath();g.moveTo(.057,.082);g.lineTo(.064,.072);g.lineTo(.057,.06);g.lineTo(.05,.072);g.fill();
+  }},
   bogac: { iris: ['#2c1408', '#7a4218', '#c98b4a'], kas: '#2a1a16', kk: .0105, gw: .0225, gh: .0148, gy: .11, ay: .0355, by: .067 },
   poyraz: { iris: ['#0f4a66', '#2aa3b8', '#b6f5ee'], kas: '#7f9db4', kk: .0058 },
   koz: { iris: ['#7a2208', '#e06a14', '#ffd36a'], kas: '#231a20', kk: .0098, gw: .0228, gh: .0152, gy: .112, by: .068, ay: .043, ek(g) { g.strokeStyle = 'rgba(226,152,112,.95)'; g.lineWidth = .0036; g.beginPath(); g.moveTo(.03, .17); g.lineTo(.062, .068); g.stroke(); } },
