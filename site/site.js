@@ -138,7 +138,7 @@ function controls(o){
      'kripto-garaj':'Meydanda altın topla. Garajda ilk kartını alıp boş bir yuvaya tak.',
      abyssal:'İskeleden denize bak. Atış için basılı tut ve bırak. Isırma işaretinde çek.',
      moto:'Motorunu seç. Gazı kademeli artır ve ilk viraja girmeden frenle.',
-     'koz-adasi':'Dört yeteneğini sırayla kullan, KOZ dolunca dönüş.',
+     'koz-adasi':'Dört yeteneğini sırayla kullan. Çubuk dolunca Üstün Değişim’e geç, özelliklerin yenilenir.',
      'son-ray':'Arkadaki vagondan kömür al, ocağa at. Gaz kolunu ileri it, köylerde dur ve yağmala.',
      'black-ridge':'Torpido gözünden feneri al, yoldan aşağıdaki kasabaya in. Üşümeden ateş yak.',
      'blood-mirror':'Fenerini yak, ayna kırıklarını ara ve sesleri takip et.',
