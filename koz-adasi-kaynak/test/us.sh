@@ -1,0 +1,2 @@
+# üstün özellik şeritleri: us.sh ad,ad [özellik no'ları] [ek json] [çıktı eki]
+cd /tmp/claude-0/s/992365255659/scratchpad/koz/test; export NODE_PATH=$(npm root -g); L=$(A="$1" Y="${2:-0123}" X="${3:-{\}}" E="$4" node -e "console.log(JSON.stringify(process.env.A.split(',').map(a=>({ad:'us_'+a+process.env.E,L:process.env.Y.split('').map(y=>({a,b:a==='gumbur'?'ayaz':'gumbur',m:6,us:1,y:+y,say:8,cam:[10.5,3.6,.4],bak:[0,1.5,1.6],fov:50,...JSON.parse(process.env.X)}))}))))"); timeout 170 node ds.cjs "$L" "${5:-w=230&h=170&s=8}" 2>&1 | cut -c1-260

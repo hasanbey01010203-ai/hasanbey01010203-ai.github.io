@@ -7,4 +7,4 @@ s=s.replace(a,a+'''
 <script src="/cihaz.js?v=koz1"></script><script src="/online.js"></script>
 <link rel="icon" href="/kryze-192.png">'''); open(p,'w').write(s)
 P
-rm -rf $W/koz-adasi $W/koz-adasi-kaynak; mkdir -p $W/koz-adasi-kaynak/oyun $W/koz-adasi-kaynak/test; cp -r $S/cik $W/koz-adasi; cp -r $S/oyun/src $S/oyun/*.html $S/oyun/vite.config.js $W/koz-adasi-kaynak/oyun/; cp -r $S/pisir $W/koz-adasi-kaynak/; cp $S/test/*.cjs $S/test/*.mjs $S/test/oto.js $W/koz-adasi-kaynak/test/; cp $S/koy.sh $W/koz-adasi-kaynak/; du -sh $W/koz-adasi $W/koz-adasi-kaynak
+rm -rf $W/koz-adasi $W/koz-adasi-kaynak; mkdir -p $W/koz-adasi-kaynak/oyun $W/koz-adasi-kaynak/test; cp -r $S/cik $W/koz-adasi; cp -r $S/oyun/src $S/oyun/*.html $S/oyun/vite.config.js $W/koz-adasi-kaynak/oyun/; cp -r $S/pisir $W/koz-adasi-kaynak/; cp $S/test/*.cjs $S/test/*.mjs $S/test/kapak.json $S/test/*.sh $S/test/oto.js $W/koz-adasi-kaynak/test/; cp $S/koy.sh $W/koz-adasi-kaynak/; du -sh $W/koz-adasi $W/koz-adasi-kaynak

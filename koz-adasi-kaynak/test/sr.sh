@@ -1,0 +1,2 @@
+# dörtlü seri şeritleri: sr.sh ad,ad "kareler" [ek json] [çıktı adı] [boyut]
+cd /tmp/claude-0/s/992365255659/scratchpad/koz/test; export NODE_PATH=$(npm root -g); L=$(A="$1" K="$2" X="${3:-{\}}" E="${4:-sr}" node -e "console.log(JSON.stringify([{ad:process.env.E,L:process.env.A.split(',').map(a=>({a,b:a==='gumbur'?'ayaz':'gumbur',m:2.6,kz:1,seri:1,cam:[6.6,2.9,-2.6],bak:[0,1.25,-.6],fov:50,kare:process.env.K.split(',').map(Number),...JSON.parse(process.env.X)}))}]))"); timeout 170 node ds.cjs "$L" "${5:-w=184&h=190&s=10}" 2>&1 | cut -c1-260

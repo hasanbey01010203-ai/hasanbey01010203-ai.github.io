@@ -1,0 +1,2 @@
+# değişim sahnesi, tek ya da birkaç dövüşçü: kd1.sh ad,ad "kareler" çıktı [boyut] [ek json]
+cd /tmp/claude-0/s/992365255659/scratchpad/koz/test; export NODE_PATH=$(npm root -g); L=$(A="$1" K="$2" E="$3" X="${5:-{\}}" node -e "console.log(JSON.stringify([{ad:process.env.E,L:process.env.A.split(',').map(x=>({a:x,b:x==='gumbur'?'ayaz':'gumbur',m:9,koz:1,ger:1,kare:process.env.K.split(',').map(Number),...JSON.parse(process.env.X)}))}]))"); timeout 110 node ds.cjs "$L" "${4:-w=230&h=150&s=8}" 2>&1 | cut -c1-220

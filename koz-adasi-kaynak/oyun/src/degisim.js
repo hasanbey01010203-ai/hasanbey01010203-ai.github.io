@@ -1,5 +1,5 @@
 // Üstün Değişim sahneleri: her dövüşçünün kendi hazırlığı, el planı, göz planı, üstüne kapanan kabuğu, patlaması ve kapanış duruşu. Hepsi bu oyuna özgü.
-import { T, V, cl, lp, rs, PI2, eg, GENIS, HAVADA, ip } from './yd.js';
+import { T, V, cl, lp, rs, PI2, eg, GENIS, HAVADA, ip } from './yd.js'; import { acFark } from './mat.js';
 export const SURE = 3.7, PAT = 2.35; // sahnenin süresi, patlama anı
 const HZ = u => u * u * u, YV = u => 1 - (1 - u) ** 3, UC = { fR: [-.07, .44, -.1], Ra: [58, 0], fL: [.07, .3, .04], La: [58, 0] };
 const saat = (d, t0, t) => d.st === 'kozac' ? d.kozT : t0 + t; // sahne saati; sahne bölünürse yerel saatle sürer
@@ -51,7 +51,7 @@ export const SAHNE = Object.fromEntries(Object.entries(SAHNELER).map(([k, s]) =>
 const P_ = V(), L_ = V(), Y_ = V(), Z_ = V(), sm = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 export function sahneKam(oy, q, dt, k, bk, fv) {
   const d = q.d, is = d.is, t = q.t, o = d.p, S = SAHNE[q.ad ||= d.k.sade || d.ad] || SAHNE.bogac; if (!is) { oy.sin = 0; return fv; }
-  const sar = d.st !== 'kozac' ? (q.c = (q.c || 0) + dt) / .26 : cl((t - 3.4) / .3); if (sar >= 1) { oy.sin = 0; return fv; }
+  const sar = d.st !== 'kozac' ? (q.c = (q.c || 0) + dt) / .26 : cl((t - 3.12) / .58); if (sar >= 1) { oy.sin = 0; return fv; }
   const yon = (a, r, y, hdf) => hdf.clone().add(Y_.set(Math.sin(d.yon + a) * r, y, Math.cos(d.yon + a) * r)), dik = oy.dik;
   if (!q.s_) { const u = a => oy.dunya.isin(V(o.x, o.y + 1.1, o.z), V(Math.sin(d.yon + a), .02, Math.cos(d.yon + a)), 7); const A = Math.min(u(.8), u(.4)), B = Math.min(u(-.8), u(-.4)); q.s_ = B > A + .6 ? -1 : 1; }
   const s = q.s_, n = t < .75 ? 0 : t < 1.35 ? 1 : t < 1.8 ? 2 : t < PAT ? 3 : 4; if (q.n !== n) { q.n = n; q.y = 0; } q.y += dt;
@@ -63,5 +63,7 @@ export function sahneKam(oy, q, dt, k, bk, fv) {
   else { const u = (t - PAT) / (SURE - PAT); L_.set(o.x, o.y + 1.35 * ol, o.z); P_.copy(yon(s * lp(-.42, .12, YV(u)), lp(2.9, 3.6, YV(cl(u * 1.4))) * (d.D?.kam || 1) * ol ** .4 * (dik ? 1.42 : 1), lp(-.95, -.6, u), L_)); f = 50; }
   const v = Z_.copy(P_).sub(L_), m = v.length(), b = oy.dunya.isin(L_, v.divideScalar(m), m); if (b < m) P_.copy(L_).addScaledVector(v, Math.max(n === 2 ? .7 : .9, b - .15)); const y0 = oy.dunya.h(P_.x, P_.z) + .22; if (P_.y < y0) P_.y = y0;
   f *= 1 + (n === 4 ? .34 : .2) * Math.exp(-q.y * 11); const w = (n ? 1 : sm(0, .16, t)) * (1 - sm(0, 1, sar));
-  k.position.lerp(P_, w); bk.lerp(L_, w); if (w > .999) k.fov = f; return lp(fv, f, w);
+  // oyun kamerası ile sahne kamerası arasında düz gitmez, dövüşçünün çevresinden boş olan yandan dolanır
+  if (w < 1) { const x0 = k.position.x - o.x, z0 = k.position.z - o.z, x1 = P_.x - o.x, z1 = P_.z - o.z; let a0 = acFark(d.yon, Math.atan2(x0, z0)); const a1 = acFark(d.yon, Math.atan2(x1, z1)); if (Math.abs(a0) > 1.2 && a0 * s < 0) a0 += PI2 * s; const a = d.yon + lp(a0, a1, w), r = lp(Math.hypot(x0, z0), Math.hypot(x1, z1), w); k.position.set(o.x + Math.sin(a) * r, lp(k.position.y, P_.y, w), o.z + Math.cos(a) * r); } else k.position.copy(P_);
+  bk.lerp(L_, w); if (w > .999) k.fov = f; return lp(fv, f, w);
 }
