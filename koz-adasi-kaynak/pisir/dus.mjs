@@ -1,38 +1,103 @@
-// Görev düşmanları: haydut, korsan, tahta kukla, taş bekçi
-import { Kur, K, jest, kap, elp, kutu, hex, kar, sm, cift } from './yap.mjs';
-const { kalca, bel, gogus, boyun, bas, kolSag, onSag, elSag, kolSol, onSol, elSol, butSag, butSol, balSag, balSol, esyaSag, esyaSol } = K;
-const H = hex, abs = Math.abs, mx = Math.max, mn = Math.min;
-export const DUS = {
-  // haydut: kukuletalı yelek, yüzünde bez, elinde budaklı sopa
-  haydut() { const J = jest({ boy: 1.82, omuz: .19, kalca: .095, bacak: .52 }), d = new Kur({ J, g: 1.05 }), T = 0xc48a5e, Y = 0x4d5b38, B = 0x2f2a33; const G = d.govde({ w: .138, bel: .124 }), kol = d.kol({ r: .058, kas: 1.08 }), ba = d.bacak({ r: .1 }), y0 = J.bel[1];
-    d.kafa(T, { g: 1.05 }).eller(T, 1.12); d.kat(T, kol, { h: .0135, kes: (x, y, z, q) => mx(q, .24 - abs(x)) }); d.kat(0xb9a98a, [...G, ...kol], { d: .008, h: .0145, k: .045, kes: (x, y, z, q) => mx(q, abs(x) - .4, y0 - .08 - y), az: .4 });
-    d.kat(Y, G.filter(p => [bel, gogus, kalca].includes(p.k)), { d: .02, h: .0145, k: .05, kes: (x, y, z, q) => mx(q, y0 - .15 - y, y - J.omuz[1] - .02, z > 0 ? .05 + (y - y0) * .05 - abs(x) : -1) }).kat(0x7a5a2e, [kap(bel, [0, y0 - .06, 0], [0, y0 - .01, 0], .146, .144, 1.1, .86)], { h: .012, kes: (x, y, z, q) => mx(q, abs(y - y0 + .035) - .03) });
-    d.kat(B, [...G.filter(p => p.k === kalca), ...ba], { d: .012, h: .0155, kes: (x, y, z, q) => mx(q, y - y0 + .05, .28 - y), az: .4 }).ayakkabi(0x5a3c28, 0x1c1518, { r: 1.24, boy: .3 });
-    d.sacKap(0x241a18, { g: 1.05, al: .17 }); d.kat(0xa8382c, [elp(bas, [0, J.bas[1] + .06, .008], [.104, .07, .112]), kap(bas, [0, J.bas[1] + .06, .06], [0, J.bas[1] - .03, .062], .055, .03)], { h: .0095, k: .02, renk: (x, y, z) => H(Math.sin(y * 210 + x * 30) > .75 ? 0x7d2620 : 0xa8382c), kes: (x, y, z, q) => mx(q, y - J.bas[1] - .098 + abs(x) * .12) }); // yüz bezi
-    d.kat(Y, [elp(bas, [0, J.bas[1] + .165, -.03], [.128, .132, .13]), elp(bas, [0, J.bas[1] + .05, -.06], [.118, .11, .1]), kap(gogus, [0, J.boyun[1] - .02, -.03], [0, J.boyun[1] + .02, -.02], .12, .11)], { h: .0125, k: .03, kes: (x, y, z, q) => mx(q, z > 0 ? .098 - Math.hypot(x * .98, (y - J.bas[1] - .115) * .86) : -1, -.2) });
-    d.esya(esyaSag, () => { d.kat(0x7a5636, [kap(esyaSag, [0, -.12, 0], [0, .62, 0], .026, .052), elp(esyaSag, [.03, .5, .02], [.05, .05, .05]), elp(esyaSag, [-.03, .62, -.01], [.055, .06, .055])], { h: .0115, k: .02 }).kat(0x8a93a3, [.36, .47, .58].flatMap((y, i) => [0, 2.1, 4.2].map(a => kap(esyaSag, [Math.cos(a + i) * .04, y, Math.sin(a + i) * .04], [Math.cos(a + i) * .085, y, Math.sin(a + i) * .085], .012, .004))), { h: .0085, k: .001 }); }); return d; },
-  // korsan: çizgili fanila, al bandana, iki eğri bıçak
-  korsan() { const J = jest({ boy: 1.8, omuz: .182, kalca: .092, bacak: .53 }), d = new Kur({ J, g: 1.06 }), T = 0xb5774c; const G = d.govde({ w: .13, bel: .115 }), kol = d.kol({ r: .056, kas: 1.1 }), ba = d.bacak({ r: .096 }), y0 = J.bel[1];
-    d.kafa(T, { g: 1.06 }).eller(T, 1.1); d.kat(T, kol, { h: .0135, kes: (x, y, z, q) => mx(q, .26 - abs(x)) });
-    d.kat(0xf2ecdc, [...G, ...kol], { d: .0085, h: .014, k: .045, renk: (x, y, z) => H(Math.sin((abs(x) > .2 ? abs(x) * 1.2 + .3 : y) * 88) > .1 ? 0xf2ecdc : 0x2a4a7a), kes: (x, y, z, q) => mx(q, abs(x) - .36, y0 - .08 - y, .17 - Math.hypot(x, (y - J.boyun[1] - .02) * 1.1) + (z < 0 ? -.2 : -.08)), az: .7 });
-    d.kat(0x3a3f52, [...G.filter(p => p.k === kalca), ...ba], { d: .018, h: .0155, kes: (x, y, z, q) => mx(q - .003 * Math.sin(abs(x) * 160), y - y0 + .05, .5 - y - .012 * Math.sin(x * 120)), az: .4 }).kat(T, ba, { h: .0135, kes: (x, y, z, q) => mx(q, y - .56, .07 - y) });
-    d.kat(0xc4382c, [kap(bel, [0, y0 - .06, 0], [0, y0 + .02, 0], .14, .138, 1.12, .87)], { h: .0125, kes: (x, y, z, q) => mx(q, abs(y - y0 + .02) - .042) }).zincir({ bag: kalca, yer: [-.12, y0 - .04, .07], yon: [-.2, -1, .1], yan: [1, 0, .4], n: 3, boy: .34, w: t => .04 + .01 * t, r: () => H(0xc4382c) });
-    d.ayakkabi(0x4a3226, 0x1c1518, { r: 1.15 }); d.sacKap(0x2a1d18, { g: 1.06, al: .17 }); d.kat(0xc4382c, [elp(bas, [0, J.bas[1] + .175, -.015], [.118, .11, .122])], { h: .0115, renk: (x, y, z) => H(Math.hypot((x * 26) % 1.4 - .5, (y * 26) % 1.4 - .5) < .3 ? 0xf2ecdc : 0xc4382c), kes: (x, y, z, q) => mx(q, J.bas[1] + .155 - y - z * .14) }).zincir({ bag: bas, yer: [.02, J.bas[1] + .15, -.13], yon: [.3, -1, -.5], yan: [1, 0, 0], n: 3, boy: .26, w: t => .034 - .008 * t, r: () => H(0xa82e24) });
-    for (const [e, s] of [[esyaSag, 1], [esyaSol, -1]]) d.esya(e, () => { d.kat(0x5a3a28, [kap(e, [0, -.07, 0], [0, .06, 0], .018, .02)], { h: .0085 }).kat(0xe0b04a, [kutu(e, [0, .075, .01], [.018, .014, .05], .008)], { h: .0085 }); const n = 7, P = t => [0, .09 + t * .48, .02 + Math.sin(t * 2.4) * .075]; d.kat(0xd6dfe8, Array.from({ length: n }, (_, i) => { const a = i / n, b = (i + 1) / n; return kap(e, P(a), P(b), .036 * (1 - a * a * .8), .036 * (1 - b * b * .8), .28, 1); }), { h: .0095, k: .012, par: 60 }); }); return d; },
-  // tahta kukla: eklemli talim mankeni
-  kukla() { const J = jest({ boy: 1.8, omuz: .185, kalca: .09, bacak: .53 }), d = new Kur({ J, g: 1.1 }), A = 0xc99a62, K1 = 0x8a5c34, Z = 0x5e3d24, HL = (x, y, z) => H(Math.sin(y * 70 + Math.sin(x * 22) * 2.2 + z * 14) > .72 ? 0xb5854f : A); const y0 = J.bel[1];
-    d.kat(A, [elp(gogus, [0, J.gogus[1] + .13, -.005], [.168, .175, .118]), elp(kalca, [0, J.kalca[1] + .015, 0], [.125, .1, .105])], { h: .0145, k: .004, renk: HL }).kat(K1, [elp(bel, [0, y0 + .045, 0], [.085, .085, .078]), kap(boyun, [0, J.boyun[1] - .03, 0], [0, J.boyun[1] + .06, 0], .038, .036)], { h: .012 });
-    d.kat(A, d.kol({ r: .05, kas: 1.05 }).filter((p, i) => i % 1 === 0), { h: .013, k: .012, renk: HL, kes: (x, y, z, q) => mx(q, .012 - abs(Math.hypot(abs(x) - J.dirsek[0], y - J.dirsek[1]) - .058)) }); d.kat(K1, cift((s, k) => [elp(k.u, [s * J.omuz[0], J.omuz[1], J.omuz[2]], [.068, .068, .068]), elp(k.f, [s * J.dirsek[0], J.dirsek[1], J.dirsek[2]], [.05, .05, .05])]), { h: .012, k: .001 }).eller(A, 1.12);
-    d.kat(A, d.bacak({ r: .086 }), { h: .0145, k: .012, renk: HL, kes: (x, y, z, q) => mx(q, .012 - abs(Math.hypot(abs(x) - J.diz[0], y - J.diz[1]) - .076)) }).kat(K1, cift((s, k) => [elp(k.b, [s * J.but[0], J.but[1], 0], [.084, .084, .084]), elp(k.s, [s * J.diz[0], J.diz[1], J.diz[2]], [.066, .066, .066])]), { h: .012, k: .001 }).ayakkabi(A, Z, { r: 1.2 });
-    d.kat(A, [elp(bas, [0, J.bas[1] + .14, 0], [.112, .135, .12]), kap(bas, [0, J.bas[1] + .08, .02], [0, J.bas[1] + .03, .045], .07, .036)], { h: .0105, k: .03, renk: HL }).kat(Z, [-1, 1].map(s => elp(bas, [s * .042, J.bas[1] + .15, .107], [.02, .026, .02])), { h: .0075, par: 120, renk: () => H(0xff5a3a) }).kat(0xc4382c, [elp(bas, [0, J.bas[1] + .19, 0], [.116, .12, .124])], { h: .01, kes: (x, y, z, q) => mx(q, abs(y - J.bas[1] - .205) - .018) }).zincir({ bag: bas, yer: [0, J.bas[1] + .2, -.12], yon: [.2, -1, -.6], yan: [1, 0, 0], n: 3, boy: .34, w: () => .03, r: () => H(0xc4382c) });
-    d.kat(0xd6402e, [elp(gogus, [0, J.gogus[1] + .15, .1], [.075, .075, .035])], { h: .0095, renk: (x, y) => { const r = Math.hypot(x, y - J.gogus[1] - .15); return H(r < .024 ? 0xd6402e : r < .048 ? 0xf2e8d4 : 0xd6402e); } }); return d; },
-  // taş bekçi: yosunlu dev, gövdesinde ışıyan yarıklar
-  bekci() { const J = jest({ boy: 1.95, omuz: .285, kalca: .13, kol: 1.2, bacak: .43 }), d = new Kur({ J, g: 1.05 }), y0 = J.bel[1], g = J.omuz[0]; const T = (x, y, z) => H(Math.sin(x * 31 + 1) * Math.sin(y * 27) * Math.sin(z * 29 + 2) > .22 ? 0x8d8578 : y > J.gogus[1] + .1 && z < .06 && Math.sin(x * 14 + z * 9) > -.2 ? 0x7f9a4c : 0xa79d8d), bo = (x, y, z) => .008 * (Math.sin(x * 47) * Math.sin(y * 41 + 1) + Math.sin(z * 39 + 2) * .6);
-    const GV = [kutu(gogus, [0, J.gogus[1] + .14, -.01], [.235, .185, .165], .09), elp(gogus, [0, J.omuz[1] + .02, -.05], [.25, .13, .15]), elp(bel, [0, y0 + .03, 0], [.2, .17, .155]), kutu(kalca, [0, J.kalca[1] - .02, 0], [.17, .1, .13], .06)];
-    d.kat(0xa79d8d, GV, { h: .0165, k: .05, renk: T, kes: (x, y, z, q) => q + bo(x, y, z), az: .4 });
-    d.kat(0xa79d8d, cift((s, k) => [elp(k.u, [s * (g + .03), J.omuz[1] + .015, -.01], [.14, .13, .14]), kap(k.u, [s * (g + .05), J.omuz[1] - .04, -.01], [s * J.dirsek[0], J.dirsek[1], J.dirsek[2]], .085, .07), elp(k.f, [s * (J.dirsek[0] + J.bilek[0]) / 2, (J.dirsek[1] + J.bilek[1]) / 2, -.01], [.13, .125, .12]), kap(k.f, [s * J.dirsek[0], J.dirsek[1], -.01], [s * J.bilek[0], J.bilek[1], -.01], .09, .12)]), { h: .0165, k: .02, renk: T, kes: (x, y, z, q) => q + bo(x, y, z), az: .4 }).eller(0x958c7e, 2.1);
-    d.kat(0xa79d8d, cift((s, k) => [kap(k.b, [s * J.but[0], J.but[1], 0], [s * J.diz[0], J.diz[1], .008], .125, .1), kap(k.s, [s * J.diz[0], J.diz[1] - .02, 0], [s * J.topuk[0], .16, 0], .1, .118), elp(k.s, [s * J.diz[0], J.diz[1] - .17, .01], [.128, .17, .132]), kutu(k.a, [s * (J.topuk[0] + .01), .055, .03], [.1, .055, .15], .035)]), { h: .0165, k: .02, renk: T, kes: (x, y, z, q) => q + bo(x, y, z), az: .4 });
-    d.kat(0xa79d8d, [kutu(bas, [0, J.bas[1] + .11, .02], [.115, .115, .115], .045), kutu(bas, [0, J.bas[1] + .165, .1], [.12, .025, .045], .015), kutu(bas, [0, J.bas[1] + .035, .06], [.095, .04, .09], .02)], { h: .0115, k: .012, renk: T, kes: (x, y, z, q) => q + bo(x, y, z) * .6 }).kat(0x7ff0d0, [-1, 1].map(s => elp(bas, [s * .05, J.bas[1] + .118, .125], [.028, .017, .02])), { h: .0075, par: 220 });
-    d.kat(0x7ff0d0, GV.slice(0, 1), { h: .0115, par: 210, d: .003, az: .5, kes: (x, y, z, q) => { const X = abs(x), Y = y - J.gogus[1] - .14; return mx(q, .05 - z, mn(abs(Math.hypot(X, Y) - .085) - .011, mx(abs(X - abs(Y) * .4) - .009, abs(Y) - .06), mx(abs(Y + .13 - X * .5) - .008, X - .15))); } });
-    d.kat(0x6f9440, [elp(gogus, [-.12, J.omuz[1] + .12, -.06], [.13, .05, .1]), elp(kolSol, [g + .05, J.omuz[1] + .12, -.02], [.1, .04, .09]), elp(bas, [.02, J.bas[1] + .235, -.01], [.1, .035, .1])], { h: .0125, k: .02, renk: (x, y, z) => H(Math.sin(x * 60) * Math.sin(z * 55) > .2 ? 0x8fb552 : 0x6f9440) }); return d; },
-};
+// Görev kadrosu. İki insan, bir eklemli ahşap kukla ve bağımsız kaya dilimleri.
+import {kur} from './dov.mjs';
+import {base} from './kalip.mjs';
+import {iki,tau,nok} from './yontu.mjs';
+const {sin,cos}=Math;
+const kaydir=([x,y,z],u,v,w)=>[x+u,y+v,z+w];
+function mekanizma(ad){
+  const d=base(ad),{Y:y,O:o,B:b,H:h,a,r}=d;
+  const {ana,koyu,metal,acik,oz}=a, tas=ad==='bekci';
+  const civata=(k,c,p,u)=>d.yum(k,c,p,[u,u,u],18,null,10);
+  const kaya=(k,p,w,h,z,c=ana,t=.23)=>d.katman(k,c,
+    [[-.5,.68],[-.31,1],[.26,.98],[.5,.69]].map(([v,m])=>[p[1]+v*h,w*m,z*m,p[0],p[2],t]),8,12);
+  const dik=(k,c,x,y,z,u,v,w,m)=>d.kusak(k,c,y,u,v,w,m,z,null,x,16);
+  // Koyu iç milin üstüne bağımsız parçalar oturur. Kafa kendi boyun ekseninden döner.
+  d.cubuk(1,koyu,[0,h-.062,0],[0,b+.16,0],a.bel*.74);
+  d.cubuk(2,koyu,[0,b+.07,0],[0,o+.064,0],a.bel*.79);
+  d.cubuk(3,koyu,[0,o-.035,0],[0,y+.077,0],a.bel*.49);
+  if(tas){
+    kaya(0,[0,h-.011,0],.219,.222,.169);
+    for(let i=0;i<3;i++){
+      const t=b+.025+i*.096;
+      kaya(i?2:1,[0,t,0],.181+.021*i,.103,.159+i*.009,i===1?metal:ana);
+      d.kes(i?2:1,oz,[0,t,.161+i*.009],.05,.014,.012,109);
+    }
+    kaya(2,[0,o-.133,0],.301,.33,.223);
+    for(const s of iki){
+      const p=[0,o-.145,.23*s];
+      d.kes(2,koyu,p,.152,.153,.03,18);
+      d.kes(2,metal,[0,p[1],s*.247],.118,.13,.022,35);
+      d.kes(2,koyu,[0,p[1],s*.263],.088,.102,.015,34);
+      d.kes(2,oz,[0,p[1],s*.276],.061,.081,.023,156);
+      d.kes(2,acik,[s*.188,o-.104,.206],.054,.127,.047,13,[0,0,-s*.76]);
+    }
+    kaya(4,[0,y+.117,.001],.158,.306,.152);
+    kaya(4,[0,y+.123,.13],.127,.155,.046,koyu);
+    kaya(4,[0,y+.018,.12],.091,.088,.059,metal);
+    d.kes(4,oz,[0,y+.116,.182],.105,.032,.019,147);
+    d.kes(4,0xfdfce8,[0,y+.116,.195],.012,.027,.01,148);
+    for(const s of iki){
+      d.kup(4,acik,[s*.071,y+.171,.166],[.149,.044,.072],7,[0,0,s*.23]);
+      d.yol(4,metal,[[s*.103,y+.209,.026],[s*.145,y+.248,-.011],[s*.181,y+.331,-.041]],[.06,.047,.002],24,6);
+    }
+    d.kes(4,oz,[0,y+.222,.16],.031,.047,.016,91);
+  }else{
+    for(const [k,t,x,z,u] of [[0,h,.154,.118,.135],[1,b,.106,.092,.114],[2,o-.126,.18,.128,.309],[4,y+.12,.122,.112,.234]]){
+      dik(k,ana,0,t,0,x,z,u,0);
+      for(const s of iki)dik(k,metal,0,t+s*(u*.5-.02),0,x*1.01,z*1.025,.031,22);
+      if(k===2)for(let i=0;i<13;i++){
+        const t=tau*i/13;
+        d.cubuk(2,metal,[sin(t)*x,o-.25,cos(t)*z],[sin(t)*x,o,cos(t)*z],.0035,0,5);
+      }
+    }
+    for (const s of iki){
+      const p=[0,o-.132,s*.128];
+      d.yum(2,acik,p,[.123,.123,.022]);
+      for(const rr of [.036,.093])d.cember(2,oz,kaydir(p,0,0,s*(rr>.08?.013:.023)),rr,.011,0);
+      civata(4,koyu,[s*.044,y+.118,.1],.019);
+      d.kup(4,koyu,[s*.046,y+.161,.104],[.063,.014,.017],0,[0,0,.31*s],.002);
+      d.cubuk(4,metal,[s*.116,y+.104,0],[s*.141,y+.104,0],.036,22);
+      d.kes(4,oz,[s*.074,y+.092,.092],.02,.011,.01,0,[0,s*.53,0]);
+    }
+    d.tel(4,koyu,[[-.036,y+.069,.109],[0,y+.062,.115],[.036,y+.069,.109]],.005);
+    dik(4,oz,0,y+.206,0,.129,.12,.053,1);
+    d.kes(4,acik,[0,y+.205,.123],.024,.024,.01);
+    d.yol(4,oz,[[0,y+.21,0],[0,y+.29,0],[.047,y+.326,0],[.089,y+.299,0]],[.028,.05,.035,.001],0,10,.43);
+    d.sallan(4,[.095,y+.21,-.06],[.41,-.46,-.78],.314,.036,oz);
+  }
+  for(const s of iki){
+    const k=s<0?5:8,f=k+8;
+    for(const j of [k,k+1,k+6,k+7]){
+      const p=r[j],q=r[j+1],c=t=>nok(p,q,t),u=(j<11?a.kol:a.but)*(j===k+1?1.27:1);
+      civata(j,koyu,p,u*.93);
+      d.cubuk(j,koyu,p,q,u*.57);
+      if(tas){
+        d.yol(j,ana,[.079,.203,.46,.786,.938].map(c),[.83,1.11,1.22,1.11,.78].map(x=>u*x),4,8);
+        for(const t of [.235,.771])d.cubuk(j,metal,c(t-.06),c(t+.06),u*1.24,18,8);
+        if(j===k){
+          kaya(j,kaydir(p,s*.041,.012,0),.178,.262,.211);
+          for(const v of [-1,0,1])d.kes(j,acik,kaydir(p,s*(.08+v*.064),.102-v*.045,-.026),.075,.135,.136,12,[0,0,-s*(.34+v*.27)]);
+        }
+        d.kes(j,oz,kaydir(c(.5),0,0,u*1.199),u*.43,u*.64,.012,108,[0,0,j<11?s*.98:0]);
+      }else{
+        d.yol(j,acik,[.125,.193,.74,.881].map(c),[.82,1,.96,.81].map(x=>u*x),0,14);
+        for(const t of [.212,.758])d.cubuk(j,metal,c(t-.058),c(t+.058),u*1.054,21);
+        d.cubuk(j,acik,kaydir(p,0,0,-u),kaydir(p,0,0,u),u*.606,0);
+        d.cubuk(j,koyu,kaydir(p,0,0,u),kaydir(p,0,0,u*1.054),u*.23,22,6);
+      }
+    }
+    for(const j of [k+2,s<0?17:18]){
+      const p=r[j],open=j>16,u=tas?1.72:1;
+      d.kup(j,tas?koyu:ana,kaydir(p,s*.039*u,-.021*u,0),[.132*u,.112*u,.136*u],6,[0,0,-.62*s],.027);
+      for(let i=-1;i<2;i++)d.kup(j,tas?ana:acik,kaydir(p,s*(open?.125:.097)*u,-(open?.087:.054)*u,i*.045*u),
+        [(open?.111:.066)*u,.064*u,.043*u],5,[0,0,-.64*s],.012);
+    }
+    const x=r[f][0],w=tas?.135:.079;
+    kaya(f,[x,.072,.047],w,.143,w*1.37,ana,.36);
+    dik(f,koyu,x,.019,.047,w*1.05,w*1.45,.038,9);
+    dik(f,metal,x,.113,0,w*.89,w*.94,.055,26);
+  }
+  return d.bitir();
+}
+export const DUS={haydut:()=>kur('haydut'),korsan:()=>kur('korsan'),
+  kukla:()=>mekanizma('kukla'),bekci:()=>mekanizma('bekci')};
