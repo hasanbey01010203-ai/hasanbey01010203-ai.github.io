@@ -245,12 +245,14 @@
     yaz(key,JSON.stringify(book));yaz('kryze-son-oyun',recentId);
   }
   if(recentId){
-    import('/site/sezon.js?v=2').then(x=>x.track(recentId,user)).catch(()=>{});
+    import('/site/sezon.js?v=3').then(x=>x.track(recentId,user)).catch(()=>{});
     sorunDugmesi();
   }
-  if(recentId && !SADE){
+  if(recentId && (!SADE||['black-ridge','milyarder','koz-adasi','son-ray'].includes(recentId))){
     // Dört tarayıcı aşaması. Dosya boyutunu ya da oyunun iç yükleyicisini tahmin etmiyoruz.
-    const tips={apex:'Virajdan önce yavaşla, çıkışta gaz ver.',moto:'Kalkışta gazı kademeli artır.',honey:'Çantandaki poleni kovanda bala çevir.',
+    const tips={'koz-adasi':'Kozları son ellere saklamayı dene.','son-ray':'Yola çıkmadan önce ekipmanına göz at.',
+      milyarder:'İlk kazancını yeni gelir kaynaklarına yatır.','black-ridge':'Çevreni kontrol ederek ilerle.',
+      'anime-dle':'Her tahminden sonra renkleri karşılaştır.','futbolcu-dle':'İpuçlarını kullanarak adayları ele.',apex:'Virajdan önce yavaşla, çıkışta gaz ver.',moto:'Kalkışta gazı kademeli artır.',honey:'Çantandaki poleni kovanda bala çevir.',
       abyssal:'Atış için basılı tut. Isırma işaretinde çek.',ucak:'Hızlanınca burnu hafifçe kaldır.',ulke:'Önce başkentinin yerini seç.',
       'kripto-garaj':'İlk kartını garajdaki boş yuvaya tak.','blood-mirror':'Fenerini yak ve ayna kırıklarını ara.',
       hirt:'İlk görevini haritadan seç.',yilan:'İlk elmayı alınca yukarı dön.',satranc:'Bir merkez piyonuyla başla.',
@@ -265,8 +267,9 @@
     stage(1);
     const show=()=>{if(document.body){document.body.append(tip);return}requestAnimationFrame(show)};
     show();
-    document.addEventListener('DOMContentLoaded',()=>stage(2),{once:true});
-    addEventListener('load',()=>{stage(3);requestAnimationFrame(()=>requestAnimationFrame(()=>{stage(4);setTimeout(()=>tip.remove(),500)}))},{once:true});
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>stage(2),{once:true});else stage(2);
+    const loaded=()=>{stage(3);requestAnimationFrame(()=>requestAnimationFrame(()=>{stage(4);setTimeout(()=>tip.remove(),500)}))};
+    if(document.readyState==='complete')loaded();else addEventListener('load',loaded,{once:true});
     addEventListener('pointerdown',()=>tip.remove(),{once:true,capture:true});
     setTimeout(()=>tip.remove(),20000);
   }

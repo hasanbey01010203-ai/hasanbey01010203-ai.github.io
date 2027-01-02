@@ -313,11 +313,11 @@ function personalize(list,saved){
  if(!uid)return list;
  const done=readSet(doneKey()),seen=new Set(historyTV().map(r=>r.id));
  const weight=t=>Number(saved.has(t[0]))+Number(seen.has(t[0]))+Number(t[5].some((_,i)=>done.has(episodeKey(t,i))));
- const prefs=items.filter(weight);
+ const prefs=items.filter(weight),unseen=list.filter(t=>!weight(t));
  const score=t=>prefs.reduce((s,a)=>s+(a===t?-2:weight(a)*(Number(a[2]===t[2])*3+Number(story(a)[0]===story(t)[0])*2)),0);
- if(!list.some(t=>score(t)>0))return list;
+ if(!unseen.some(t=>score(t)>0))return list;
  $('summary').textContent='Senin için';
- return [...list].sort((a,b)=>score(b)-score(a));
+ return unseen.filter(t=>score(t)>0).sort((a,b)=>score(b)-score(a));
 }
 function draw(){
  cycle?.cancel();cycle=null;rotation=null;
@@ -351,7 +351,7 @@ function draw(){
  if(!searching&&cat==='Keşfet'){
    box.className='raflar';
    const sorted=personalize(list,saved);
-   if(sorted!==list)shelf(box,'Senin için',sorted.filter(t=>!saved.has(t[0])&&!historyTV().some(r=>r.id===t[0])).slice(0,5));
+   if(sorted!==list)shelf(box,'Senin için',sorted.slice(0,5));
    summary.hidden=true;
    for(const [kind,title] of [['Anime','Animeler'],['Film','Filmler'],['Dizi','Diziler']])shelf(box,title,list.filter(t=>t[2]===kind));
    for(const r of new Set(list.flatMap(t=>t[7]?.raf||[])))shelf(box,r,list.filter(t=>t[7]?.raf?.includes(r)));
