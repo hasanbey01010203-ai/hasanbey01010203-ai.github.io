@@ -22,7 +22,7 @@ export function stats(user,now=Date.now()){
   return {day:day(now),week:week(now),all:clean(s.all),today:s.day===day(now)?clean(s.today):{},
     weekly:s.week===week(now)?clean(s.weekly):{},bonus:count(s.bonus),wins:count(s.wins),
     hb:s.week===week(now)?count(s.hb):0,gunler:s.week===week(now)?count(s.gunler):0,
-    seri:{g:count(s.seri?.g),n:count(s.seri?.n)}};
+    best:Math.max(count(s.best),count(s.seri?.n)),seri:{g:count(s.seri?.g),n:count(s.seri?.n)}};
 }
 export const DAILY=3;
 // Haftalık sıralama puanı: bu hafta kazanılan XP.
@@ -45,7 +45,7 @@ export function advance(s,id,ms){
   const before=missions(s),came=total(s.today)>=60000,won=[];
   for(const bucket of [s.today,s.weekly,s.all])bucket[id]=(bucket[id]||0)+ms;
   if(!came&&total(s.today)>=60000&&s.seri.g!==s.day){
-    s.seri={g:s.day,n:s.seri.g===s.day-1?s.seri.n+1:1};s.gunler++;
+    s.seri={g:s.day,n:s.seri.g===s.day-1?s.seri.n+1:1};s.gunler++;s.best=Math.max(s.best||0,s.seri.n);
     const xp=5*Math.min(7,s.seri.n);s.bonus+=xp;s.hb+=xp;
   }
   missions(s).forEach(([name,n,max,xp],i)=>{if(n>=max&&before[i][1]<max){s.bonus+=xp;s.hb+=xp;s.wins++;won.push([name,xp])}});
@@ -55,7 +55,7 @@ export function advance(s,id,ms){
 export function profile(s){
   const time=total(s.all), xp=5*Math.floor(time/60000)+s.bonus, level=1+Math.floor(xp/100);
   const badges=[['İlk adım',time>=60000,'1 dakika oyna'],['Gezgin',variety(s.all)>=3,'3 oyun dene'],
-    ['Görev ustası',s.wins>=5,'5 görev tamamla'],['Veteran',time>=36e5,'1 saat oyna'],['Sadık',s.seri.n>=7,'7 gün üst üste oyna'],['Yıldız',level>=10,'10. seviyeye ulaş']];
+    ['Görev ustası',s.wins>=5,'5 görev tamamla'],['Veteran',time>=36e5,'1 saat oyna'],['Sadık',Math.max(s.best||0,s.seri.n)>=7,'7 gün üst üste oyna'],['Yıldız',level>=10,'10. seviyeye ulaş']];
   return {time,xp,level,badges,titles:['Oyuncu',...badges.filter(b=>b[1]).map(b=>b[0])]};
 }
 // Görev bitince üstte birkaç saniye görünür, tıklamayı engellemez.
@@ -94,5 +94,5 @@ export function track(id,user){
   addEventListener('pagehide',()=>{tick();prev=false;if(read(lease)?.tab===tab)write(lease,null)});
   addEventListener('pageshow',()=>{last=performance.now()});
   if(user!=='konuk'&&read('kryze-visible:'+user))
-    import('./sosyal.js?v=3').then(m=>m.gameSession(user,id,alive)).catch(()=>{});
+    import('./sosyal.js?v=5').then(m=>m.gameSession(user,id,alive)).catch(()=>{});
 }

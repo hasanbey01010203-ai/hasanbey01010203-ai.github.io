@@ -1,7 +1,7 @@
-import {read} from './sezon.js?v=2';
-export const roomGames=['milyarder','black-ridge','apex','honey','moto','ucak','abyssal','kripto-garaj'];
+import {read} from './sezon.js?v=3';
+export const roomGames=['milyarder','black-ridge','apex','honey','hirt','son-ray','blood-mirror','moto','ucak','abyssal','kripto-garaj'];
 // Oda kurulabilen oyunlar. Davet listesi (roomGames) sunucu kurallarıyla aynı kalmalı; bunlar yalnız "Oda kur" düğmesinde görünür.
-export const openGames=[...roomGames,'blood-mirror','ulke','son-ray'];
+export const openGames=[...roomGames,'ulke'];
 export const validCode=c=>/^([A-Z0-9]{5}|Y[A-Z0-9]{8})$/.test(c);
 export const linkName=(v,u)=>v.from===u?v.target:v.ad;
 export const pair=(v,u)=>v.from===u?v.to:v.from;
@@ -19,7 +19,7 @@ export function beat({F,db,uid},game){
   return F.setDoc(F.doc(db,'clubLive',uid),{game,t:F.serverTimestamp()});
 }
 export async function connect(uid){
-  if(!window.KRYZE)await import('/ayar.js?v=apex4');
+  if(!window.KRYZE)await import('/ayar.js?v=koz3');
   const F=await import('./fb.js'),app=F.getApps()[0]||F.initializeApp(window.KRYZE.firebase),au=F.getAuth(app),db=F.getFirestore(app);
   if(/^(localhost|127\.)/.test(location.hostname)&&!window.KRYZE_FB&&new URLSearchParams(location.search).has('deneme')){
     window.KRYZE_FB=1;F.connectAuthEmulator(au,'http://127.0.0.1:9099',{disableWarnings:true});F.connectFirestoreEmulator(db,'127.0.0.1',8088);
@@ -46,13 +46,22 @@ export async function invite(box,code){
   const status=document.createElement('p'),slot=document.createElement('div');
   status.textContent='Arkadaşlar aranıyor…';
   box.replaceChildren(status,slot);
+  const copy=document.createElement('button');copy.type='button';copy.textContent='Oda bağlantısını kopyala';
+  copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(url.href);copy.textContent='Bağlantı kopyalandı'}
+    catch{
+      const field=document.createElement('input');field.readOnly=true;field.value=url.href;field.ariaLabel='Oda bağlantısı';
+      field.style.cssText='display:block;width:100%;font-size:16px';field.onclick=()=>field.select();
+      copy.replaceWith(field);field.select()
+    }
+  };if(!box.closest('#kop'))box.prepend(copy);
   if(navigator.share){
     const b=document.createElement('button');b.textContent='Bağlantıyı paylaş';b.type='button';
     b.onclick=()=>navigator.share({title:'KRYZE • Odaya katıl',url:url.href}).catch(()=>{});box.prepend(b);
   }
   try{
     const uid=localStorage.getItem('kryze-uid');
-    if(!uid)throw Error();
+    if(!uid){status.textContent='Arkadaş listene ulaşmak için Kryze’ye giriş yap. Kodu şimdi paylaşabilirsin.';return}
     const {F,db}=await connect(uid);
     const game=window.KRYZE.oyunlar.find(o=>new URL(o.url,location.href).pathname===location.pathname)?.id;
     if(!roomGames.includes(game))throw Error();

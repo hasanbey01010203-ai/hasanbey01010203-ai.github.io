@@ -15,7 +15,9 @@ let F, db, au, ben = null, yonetici = false, sec = '', kapat = [];
 const HR=matchMedia('(prefers-reduced-motion:reduce)');
 const cardToggle=el('button','klip-dugme');
 $('#oyun-bas').after(cardToggle);
-let cardsPaused=HR.matches||!!navigator.connection?.saveData;
+const economize=HR.matches||!!navigator.connection?.saveData||['slow-2g','2g'].includes(navigator.connection?.effectiveType)||
+  (navigator.deviceMemory<=4&&matchMedia('(pointer: coarse)').matches);
+let cardsPaused=economize;
 try{
   const pref=localStorage.getItem('kryze-grid-pause');
   if(pref!==null)cardsPaused=pref==='1';
@@ -100,8 +102,9 @@ const words=text=>clean(text).replace(/[^a-z0-9]+/g,' ').trim();
 const keywords=new Map(OY.map(o=>[o.id,words([o.ad,o.tur,category(o),o.yapimci,o.yazi,o.yeni,tags[o.id]].join(' '))]));
 let trends=new Map();
 const find=$('#ara'),filter=$('#kategori'),order=$('#sirala');
-let SA={gizli:[],duyuru:'',...read('kryze-site',{})};
-if(!Array.isArray(SA.gizli))SA.gizli=[];
+const initialHidden=["ulke","yildiz-avcisi","yilan","kripto-garaj","abyssal","siber-arena","oyun-merkezi"];
+let SA={duyuru:'',...read('kryze-site',{})};
+if(!Array.isArray(SA.gizli))SA.gizli=initialHidden.slice();
 const visible=o=>!Array.isArray(SA.gizli)||!SA.gizli.includes(o.id);
 // Yalnız sitede görünen oyunların türleri listelenir.
 function kinds(){
@@ -186,7 +189,7 @@ function list(){
    if(!o.yeni.startsWith('Yapımcı'))a.append(el('span','oy-yazar','Yapımcı · '+o.yapimci));
    const score=el('button','krate'),online=el('span','konline'),tools=controls(o);
    score.dataset.rate=online.dataset.kcount=o.id;online.hidden=true;online.title='Son 90 saniyede görünür olan üyeler';
-   score.ariaLabel=o.ad+' değerlendir';score.title='Son 200 yorum içindeki en güncel üye puanları';
+   score.ariaLabel=o.ad+' değerlendir';score.title='Son 300 yorum içindeki en güncel üye puanları';
    score.onclick=()=>{tools.lastElementChild.click();$('#pen .kreview').scrollIntoView({block:'center'})};
    card.append(a,tools,el('div','kmeta'));card.lastChild.append(score,online);return card;
  }));
@@ -213,7 +216,7 @@ function reel(box,games){
  });
  link.append(captions,frame);box.append(link,bar);
  let queue=[],current,video,tools,timer,seen=false,held=false;
- let paused=HR.matches||navigator.connection?.saveData||read('kryze-kesit-dur',false);
+ let paused=read('kryze-kesit-dur',economize);
  const allowed=()=>seen&&!paused&&!document.hidden&&!document.querySelector('dialog[open]');
  function sync(){
    clearTimeout(timer);
@@ -627,7 +630,7 @@ if (K.firebase) (async () => {
     for(const c of L)trends.set(c.oyun,(trends.get(c.oyun)||0)+1);
     if(order.value==='discuss')list();
   }); din('istek', 100, L => { IS = L; }, 'oy'); din('yakinda', 30, L => { YK = L; }); din('efsane', 60, L => { EF = L; efsCiz(); });
-  F.onSnapshot(F.doc(db, 'site', 'ayar'), s => { SA = { gizli: [], duyuru: '', ...s.data() }; try { localStorage.setItem('kryze-site', JSON.stringify(SA)); } catch { /* gizli pencere */ } oyCiz(); yorumCiz(); club?.announce(); club?.home(); yolCiz(); magazaCiz();if(yonetici)yonetimCiz(); }, e => console.warn('site', e.code));
+  F.onSnapshot(F.doc(db, 'site', 'ayar'), s => { if(s.metadata.fromCache&&!s.exists())return; SA = { gizli: [], duyuru: '', ...s.data() }; try { localStorage.setItem('kryze-site', JSON.stringify(SA)); } catch { /* gizli pencere */ } oyCiz(); yorumCiz(); club?.announce(); club?.home(); yolCiz(); magazaCiz();if(yonetici)yonetimCiz(); }, e => console.warn('site', e.code));
   F.onAuthStateChanged(au, async u => {
     if(au.currentUser?.uid!==u?.uid)return;
     if((u?.uid||'konuk')!==who()){pen.close();try{localStorage.removeItem("kryze-uid");localStorage.removeItem("kryze-ad")}catch{}oyCiz()}
@@ -658,7 +661,7 @@ function review(o){
     b.onclick=()=>{n=i;draw()};stars.append(b);
   }
   draw();
-  wrap.append(el('h3','',rating(o.id)),el('small','','Son 200 yorumda kişi başına son oy. Puan ve yorum herkese açıktır.'),stars,text,send);
+  wrap.append(el('h3','',rating(o.id)),el('small','','Son 300 yorumda kişi başına son oy. Puan ve yorum herkese açıktır.'),stars,text,send);
   for(const {r} of [...(ratings.get(o.id)?.values()||[])].slice(0,3))wrap.append(el('p','s',r.ad+' · '+r.y));
   send.onclick=async()=>{
     if(!ben)return girisPen(false);
@@ -679,7 +682,7 @@ async function showClub(){
   if(club||clubLoading||document.documentElement.dataset.zone!=='games')return;
   clubLoading=true;
   try{
-    const {mount}=await import('./kulup.js?v=4');
+    const {mount}=await import('./kulup.js?v=5');
     club=mount({games:()=>OY.filter(visible),login:()=>girisPen(false),auth:()=>({F,db,ad:ben?.ad,
       vip:duzey(ben),uid:ben&&!banli(ben)&&au?.currentUser?.uid===who()?who():null})});
   }catch{

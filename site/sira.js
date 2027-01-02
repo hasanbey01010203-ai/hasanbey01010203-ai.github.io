@@ -1,5 +1,5 @@
 // Haftalık sıralama. Her üyenin haftada tek kaydı olur; yorum kurallarıyla (ad, ban, 20 saniye) korunur ve yorumlarda gösterilmez.
-import {read,write,week,monday} from './sezon.js?v=2';
+import {read,write,week,monday} from './sezon.js?v=3';
 const PRE='lig:';
 const flag=u=>'kryze-lig:'+u;
 export const joined=u=>Number.isSafeInteger(read(flag(u)));

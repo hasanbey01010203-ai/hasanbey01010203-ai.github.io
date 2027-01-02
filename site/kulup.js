@@ -1,6 +1,7 @@
-import {day,week,monday,midnight,read,write,key,stats,profile,missions,total,points,streak,DAILY} from './sezon.js?v=2';
-import {top,post,leave,joined} from './sira.js?v=1';
-import {links,beat,roomGames,openGames,validCode,linkName,pair} from './sosyal.js?v=3';
+import {cup} from './kupa.js?v=1';
+import {pickOf,day,week,monday,midnight,read,write,key,stats,profile,missions,total,points,streak,DAILY} from './sezon.js?v=3';
+import {top,post,leave,joined} from './sira.js?v=2';
+import {links,beat,roomGames,openGames,validCode,linkName,pair} from './sosyal.js?v=5';
 
 const make=(tag,cl='',...children)=>{
   const n=document.createElement(tag);n.className=cl;n.append(...children);return n;
@@ -112,7 +113,7 @@ export function mount({auth,games,login}){
   root.replaceChildren(nav,live);
   // En yeni oyun üstte kalsın: kart, öne çıkan oyunun hemen altında durur.
   document.getElementById('liste-b').before(today);document.body.append(panel);
-  const labels=['Arkadaşlar','Görevler','Sıralama','Takvim','Profilim'],profileBtn=btn('Profil',()=>open(4),'kprofile');
+  const labels=['Arkadaşlar','Görevler','Sıralama','Takvim','Profilim','Sayı sprinti'],profileBtn=btn('Profil',()=>open(4),'kprofile');
   const level=make('div','klevel'),hud=make('div','khud',landscape(),level);
   profileBtn.prepend(icon(4));
   profileBtn.ariaLabel='Oyuncu profili';
@@ -138,6 +139,7 @@ export function mount({auth,games,login}){
   function face(p){return make('span','kface '+look(p).frame,getName().slice(0,1).toLocaleUpperCase('tr'))}
   function summary(){
     const s=stats(user),p=profile(s);
+    profileBtn.title=getName()+' · '+look(p).title;profileBtn.replaceChildren(face(p),document.createTextNode('Profil'));
     const value=p.xp%100;
     level.replaceChildren(make('b','','Seviye '+p.level),bar(value,100,'Bir sonraki seviye'),
       make('span','kxp',make('strong','',String(value)),' / 100 XP'));
@@ -156,7 +158,7 @@ export function mount({auth,games,login}){
       left.append(line);
     }
     left.append(small(n?n+' gün üst üste geldin. '+(s.seri.g===s.day?'Yarın da uğra, seri büyüsün.':'Bugün 1 dakika oyna, serin bozulmasın.'):'Her gün 1 dakika oyna, seri bonusu kazan.'));
-    right.append(row(heading('Haftanın sıralaması'),clock(monday(s.week+1))),...places(3));
+    right.append(row(heading('Haftanın sıralaması'),clock(monday(s.week+1))),...places(3),row(small('Sayı sprinti'),btn('Haftalık kupa',()=>open(5),'dg')));
     today.replaceChildren(left,right);
   }
   // Sıralama satırları. Ana sayfada ilk 3, pencerede ilk 20; üye daha gerideyse kendi satırı da eklenir.
@@ -211,11 +213,11 @@ export function mount({auth,games,login}){
   }
   function open(i){
     view=i;msg('');caption.textContent=labels[i];content.replaceChildren();
-    [friends,tasks,tournament,calendar,identity][i]();
+    [friends,tasks,tournament,calendar,identity,()=>cup(content,{account,week,monday,clock,small,row,make,heading,btn,back:()=>open(2),login:connectPrompt,msg})][i]();
     if(!panel.open)panel.showModal();
     panel.scrollTop=0;
   }
-  panel.onclose=()=>{view=-1};
+  panel.onclose=()=>{if(!panel.open){view=-1;content.replaceChildren()}};
   panel.onclick=e=>{if(e.target===panel&&e.clientX<panel.getBoundingClientRect().left)panel.close()};
   function identity(){
     const s=stats(user),p=profile(s),pref=look(p);
@@ -240,7 +242,7 @@ export function mount({auth,games,login}){
         small(done?'Tamamlandı · XP eklendi':Math.min(x,max)+' / '+max+' '+unit+(unit==='oyun'?' · Her birinde 1 dakika oyna':''))));
     });
     content.append(heading('Seri · '+n+' gün'),small('Her gün en az 1 dakika oyna. Seri uzadıkça günlük bonus büyür: 5 XP’den başlar, 7. günden sonra 35 XP olur.'));
-    const next=find(missions(s)[0][5])||list().find(o=>!(s.today[o.id]>=60000));
+    const next=missions(s)[0][1]<5?find(missions(s)[0][5]):list().find(o=>!(s.today[o.id]>=60000));
     if(next)content.append(anchor(next,next.ad+' oyna'));
     content.append(small('Günlük görevler her gece 00.00’da değişir ve herkeste aynıdır. Ödüller kendiliğinden eklenir.'));
   }
@@ -248,13 +250,27 @@ export function mount({auth,games,login}){
     const c=make('time','',remaining(end));c.dataset.end=end;return c;
   }
   function rooms(){
-    const options=list().filter(o=>openGames.includes(o.id));
+    const options=list().filter(o=>openGames.includes(o.id)).sort((a,b)=>Number(b.id==='honey')-Number(a.id==='honey'));
     if(!options.length)return;
     const a=anchor(options[0],'Oda kur',{kur:1});
     const select=pick(options.map(o=>[o.id,o.ad]),options[0].id,'Oda oyunu',v=>{
       const next=anchor(find(v),'',{kur:1});a.href=next.href;a.dataset.oyun=v;
     });
-    content.append(heading('Özel oda'),row(select,a),small('Oyun açıldığında Online menüsünden arkadaş çağır veya oda kodunu paylaş. Kodu alan herkes katılabilir.'));
+    const code=make('input'),enter=make('a','ka','Kodla katıl');
+    code.placeholder=code.ariaLabel='Oda kodu';code.maxLength=9;code.autocomplete='off';code.spellcheck=false;
+    enter.href='#';enter.setAttribute('role','button');
+    enter.onclick=e=>{
+      const value=code.value.trim().toUpperCase();
+      if(!validCode(value)){e.preventDefault();msg('5 karakterli kod veya Y ile başlayan 9 karakterli yedek kod gir.');code.focus();return}
+      const o=find(select.value);
+      if(!o){e.preventDefault();return msg('Bu oyun şu anda açık değil.')}
+      const target=anchor(o,'',{oda:value});
+      enter.href=target.href;enter.dataset.oyun=o.id;
+      panel.close()
+    };
+    code.oninput=()=>msg('');code.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();enter.click()}};
+    content.append(heading('Özel oda'),row(select,a),make('div','krow kc-room',code,enter),
+      small('Önce aynı oyunu seçin. Oyun içindeki oda menüsünde kodu onaylayın. Kodu alan herkes katılabilir.'));
   }
   function friends(){
     rooms();
@@ -306,20 +322,31 @@ export function mount({auth,games,login}){
         if(!v.accepted&&v.to===uid){
           const yes=btn('Kabul et',()=>act(yes,()=>F.updateDoc(ref,{accepted:true,t:F.serverTimestamp()}),'Arkadaş eklendi.'),'ka');actions.prepend(yes);
         }
-        if(invite(v))actions.prepend(anchor(find(v.game),find(v.game).ad+' · Katıl',{oda:v.code}));
-        card.append(actions);dest.append(card);
+        if(invite(v)||v.host===uid&&v.code&&v.t?.toMillis()>Date.now()-600000&&find(v.game)){
+          if(invite(v))card.append(row(anchor(find(v.game),find(v.game).ad+' · Katıl',{oda:v.code})));
+          const dismiss=btn(v.host===uid?'Daveti geri çek':'Daveti reddet',()=>act(dismiss,()=>F.runTransaction(db,async tx=>{
+            const fresh=await tx.get(ref),d=fresh.data();
+            if(!d?.accepted||d.host!==v.host||d.code!==v.code||!v.t.isEqual(d.t))throw {custom:'Davet değişti. Listeyi kontrol et.'};
+            const {from,to,ad,target,accepted}=d;
+            tx.set(ref,{from,to,ad,target,accepted,t:F.serverTimestamp()})
+          }),'Davet kaldırıldı.'));
+          card.append(row(small(find(v.game).ad+' · '+v.code),clock(v.t.toMillis()+600000)),row(dismiss))
+        }
+        card.append(actions);if(invite(v)||!v.accepted&&v.to===uid)dest.prepend(card);else dest.append(card);
       }
     }else dest.append(small(mode?'Sosyal bağlantı kapalı. Kullanıcı adını yalnız bu cihazdaki listene kaydedebilirsin.':'Üyelik denetleniyor…'));
     const k='kryze-contacts:'+uid;
     for(const ad of read(k,[])){
       const actions=row(small(ad+' · Cihazda'),btn('Sil',()=>{write(k,read(k,[]).filter(v=>v!==ad));directory()}));
-      if(mode==='on')actions.append(btn('Seç',()=>{content.querySelector('input').value=ad}));
+      if(mode==='on')actions.append(btn('Seç',()=>{const field=content.querySelector('form input');field.value=ad;field.focus()}));
       dest.append(actions);
     }
   }
   function tournament(){
     const s=stats(user),rows=make('div','kboard',...places(20));
-    content.append(row(heading('Bu hafta'),clock(monday(s.week+1))),
+    content.append(make('div','kc-preview',make('span','kc-tag','HAFTALIK KUPA'),make('b','kc-title','Sayı sprinti'),
+      small('İki tur, 24 dokunuş. En hızlı sürenle yarış.'),btn('Turnuvayı aç',()=>open(5),'ka')),
+      row(heading('Haftalık XP'),clock(monday(s.week+1))),
       small('Her oynadığın dakika 5 puan, bitirdiğin görev de ödülü kadar puan getirir. Pazartesi 00.00’da sıfırlanır.'),rows);
     if(account.uid&&joined(account.uid)&&board?.some(v=>v.uid===user)){
       const b=btn('Sıralamadan ayrıl',()=>{if(confirm('Bu haftaki puanın sıralamadan silinsin mi?'))act(b,async()=>{await leave({...account,...auth()});await refresh(true)},'Sıralamadan ayrıldın.')});
@@ -335,7 +362,11 @@ export function mount({auth,games,login}){
   }
   function announce(){
     live.replaceChildren();const game=find('honey');
-    if(festival&&game)live.append(make('b','','Honey Legends · '+eventText()),clock(ending),anchor(game,'Katıl'));
+    if(festival&&game){
+      const sky=['Doğal','Kehribar','Aurora','Kızıl gece','Kiraz çiçeği','Prizma','Ay gölgesi'][festival.sky];
+      const mutation=['Normal','Altın','Buzul','Kor','Çiçek','Gökkuşağı'][festival.mutation];
+      live.append(make('b','','Honey Legends · '+eventText()),clock(ending),anchor(game,'Katıl'),make('span','kc-note',sky+' gökyüzü · '+mutation+' mutasyonu'));
+    }
     if(view===3)open(3);
   }
   function calendar(){
@@ -343,6 +374,13 @@ export function mount({auth,games,login}){
       content.append(heading('Honey Legends · Kovan Festivali'),small(eventText()));
       if(festival)content.append(row(clock(ending),anchor(find('honey'),'Etkinliğe katıl')));
     }
+    content.append(heading('Günün oyunları'),small('5 dakika oyna, 30 XP kazan. Gece yarısı sıradaki oyun açılır.'));
+    for(let i=0;i<4;i++){
+      const o=find(pickOf(day()+i));if(!o)continue;
+      const line=make('div','kc-day',make('small','',i?date(midnight(day()+i)):'Bugün'),i?make('b','',o.ad):anchor(o,o.ad));
+      content.append(line);
+    }
+    content.append(row(heading('Sayı sprinti'),clock(monday(week()+1))),btn('Kupaya git',()=>open(5),'ka'));
     content.append(heading('Etkinlik takvimi'),row('Yeni günlük görevler',small(date(midnight(day()+1))+' · 00.00')),
       row('Haftalık görev ve sıralama',small(date(monday(week()+1))+' · 00.00')),small('Türkiye saati'),heading('Güncelleme haberleri'));
     for(const o of list().sort((a,b)=>b.tarih.localeCompare(a.tarih)))content.append(make('div','kmission',row(anchor(o,o.ad),small(date(o.tarih+'T12:00:00+03:00'))),small(o.yeni)));
@@ -354,7 +392,7 @@ export function mount({auth,games,login}){
     for(const e of document.querySelectorAll('[data-kcount]')){
       e.hidden=!activity||!navigator.onLine;
       const t=e.hidden?'':(totals.get(e.dataset.kcount)||0)+' çevrim içi';
-      if(e.textContent!==t)e.textContent=t;
+      e.title='Son 90 saniyede görünür durumdaki üyeler';if(e.textContent!==t)e.textContent=t;
     }
   }
   function watch(){
@@ -390,7 +428,7 @@ export function mount({auth,games,login}){
         ending=festival?t+v.seconds*1000:0;announce();
       },()=>{source=false;festival=null;announce()});
     }
-    if(a.uid===account.uid&&account.db===a.db)return;
+    if(a.uid===account.uid&&account.db===a.db){account=a;return}
     stops.forEach(f=>f());stops=[];watchStop?.();watchStop=null;
     if(panel.open)panel.close();
     account=a;user=a.uid||'konuk';sentAt=0;
@@ -412,11 +450,11 @@ export function mount({auth,games,login}){
   }
   setInterval(()=>{
     if(document.hidden)return;
-    if(currentDay!==day()){currentDay=day();summary();if([1,2,3].includes(view))open(view)}
+    if(currentDay!==day()){currentDay=day();board=null;boardAt=0;summary();refresh(true);if([1,2,3,5].includes(view))open(view)}
     if(festival&&Date.now()>=ending){festival=null;announce()}
     for(const t of document.querySelectorAll('#kulup [data-end],#kpanel [data-end],.ktoday [data-end]'))t.textContent=remaining(+t.dataset.end);
   },1000);
-  setInterval(()=>{if(online()){notify();counts();pulse();if(view===0)directory()}},10000);
+  setInterval(()=>{if(online()){notify();counts();pulse();if(view===0&&!content.querySelector('.kpeople :focus'))directory()}},10000);
   document.addEventListener('visibilitychange',()=>{if(online()){sync();summary();watch();pulse();refresh();send(false).catch(()=>{})}else{watchStop?.();watchStop=null}});
   addEventListener('online',()=>{
     // Yeniden bağlanırken belge değişmemiş olsa bile sunucudan güncel durum iste.

@@ -173,3 +173,36 @@
 .kcol button.ka{flex:none;min-height:44px;border:0;border-radius:13px;padding:8px 14px;background:var(--mist);color:var(--ink);font:700 14px/1.2 inherit;font-family:inherit;cursor:pointer}
 @media(max-width:810px){.ktoday{grid-template-columns:1fr;gap:8px;margin:18px 0 26px}.kcol{padding:10px 12px 12px;gap:6px}}
 .sorunl li{align-items:flex-start;flex-wrap:wrap}.sorunl li>span:first-child{flex:1 1 260px;white-space:pre-line}.sorunl .kp .s{color:inherit}
+
+/* Kulüp • haftalık kupa ve oda bağlantıları */
+#kpanel .kcup,.kc-preview {
+  background:radial-gradient(ellipse at 100% 0,#784fb852,transparent 70%),linear-gradient(150deg,#102c3b,#15182d);
+  border:1px solid #8bdad344;color:#fbfcff;border-radius:18px;display:grid;padding:16px;gap:12px;
+}
+#kpanel .kcup .knote,#kpanel .kc-preview .knote{color:#c7d5e9}
+#kpanel .kcup p{color:#eef4fd;line-height:1.45;margin:0;font-size:14px}
+#kpanel .kcup button.ka,#kpanel .kc-preview button.ka{background:#ffda7d;color:#221a0d;font-weight:750}
+.kc-title{font-size:25px;line-height:1.06;letter-spacing:-.7px}
+.kc-tag{font-size:11px;font-weight:800;letter-spacing:1.9px;color:#9bece0}
+.kc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#kpanel .kc-grid button{background:#283c57;color:#f7fbff;border:1px solid #ffffff29;font-size:21px;font-weight:750;padding:3px;min-height:clamp(42px,9vh,64px);touch-action:manipulation;font-variant-numeric:tabular-nums}
+#kpanel .kc-grid button.hit{background:#46d3b1;color:#08241f;opacity:.64;cursor:default}
+#kpanel .kc-grid button.miss{background:#a0394a}
+#kpanel .kc-result{color:#ffda7d}
+#kpanel .kcup .krow{font-variant-numeric:tabular-nums}
+#kpanel .kcup progress{accent-color:#6cffe1;width:100%;height:7px}
+#kpanel .kcup[hidden],#kpanel button[hidden],#kpanel .kboard[hidden]{display:none}
+#kpanel .kc-room input{min-width:0;max-width:100%;text-transform:uppercase;letter-spacing:1px}
+#kpanel .kc-day small{color:var(--v)}
+#kpanel .kc-day{display:grid;grid-template-columns:minmax(72px,auto) 1fr;gap:8px;align-items:center}
+.kfestival .kc-note{flex:1 1 100%;font-size:14px}
+.kquick[data-count]::after{font-variant-numeric:tabular-nums}
+@media(max-width:400px){#kpanel{padding-inline:12px}.kc-grid{gap:5px}#kpanel .kcup{padding:12px}}
+@media(prefers-reduced-motion:no-preference){
+  .kc-preview,.kcup{animation:kin .28s ease-out}
+  .kc-grid button{transition:background .16s,transform .16s}
+  .kc-grid button:active{transform:scale(.93)}
+}
+
+
+#kulup .kprofile .kface{width:24px;height:24px;min-width:24px;font-size:12px} .ktoday .dg{font-size:14px;min-height:38px}
